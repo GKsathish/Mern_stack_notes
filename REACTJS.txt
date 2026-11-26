@@ -9,6 +9,15 @@ Definition -> Example -> Use case -> Internal working -> Follow-up questions -> 
 DAY 1: REACT FUNDAMENTALS
 ====================================================================
 
+
+In a React project, main.js (or main.jsx) is the entry point that starts React, while App.js (or App.jsx) is usually the main/root component that contains your app’s UI.
+
+main.js / main.jsx
+This file connects React to the HTML page. It finds the <div id="root"> in index.html, creates a React root, and renders <App /> inside it.
+
+
+
+
 1. WHAT IS REACT?
 
 Definition:
@@ -41,12 +50,19 @@ Definition:
 SPA means Single Page Application. MPA means Multi Page Application.
 
 SPA:
+An SPA loads one HTML page initially. After that, JavaScript updates the visible content using APIs such as fetch, so the browser does not reload the full page for every user action.
+
+
 - One HTML page is loaded initially.
 - JavaScript updates the UI without full page reload.
 - Routing is handled on the client side.
-- Example: React, Angular, Vue applications.
+
+Example: React, Angular, Vue applications.
 
 MPA:
+An MPA is the traditional website model. Every link, form submission, or page change sends a request to the server, which returns a complete new HTML document; the browser then reloads the page.
+
+
 - Every navigation loads a new HTML page from the server.
 - Browser refreshes the entire page.
 - Example: Traditional websites, many PHP or server-rendered websites.
@@ -70,11 +86,28 @@ Follow-up questions:
 Interview-ready answer:
 An SPA loads once and updates the UI through JavaScript without full page reloads. An MPA loads a new page for every route. I use SPA for interactive applications and MPA or SSR when SEO and initial content delivery are critical.
 
+
+| Choose SPA                 | Choose MPA                                     |
+| -------------------------- | ---------------------------------------------- |
+| Dashboard or admin panel   | Blog or news website                           |
+| Social media application   | Documentation site                             |
+| Real-time chat application | Corporate website                              |
+| Highly interactive product | E-commerce catalog with many SEO-focused pages |
+| App-like experience        | Simple multi-page website                      |
 --------------------------------------------------------------------
 3. COMPONENTS AND JSX
 
 Definition:
 A component is a reusable, independent piece of UI. JSX is JavaScript XML syntax that lets us write HTML-like code inside JavaScript.
+
+A React component is a reusable JavaScript function that receives props, optionally holds state, returns JSX/React elements, and describes a part of the UI that React renders and updates.
+
+
+JSX means JavaScript XML. It is a syntax extension for JavaScript that lets you write HTML-like markup inside JavaScript, mainly used in React to describe the UI.
+
+Babel is a JavaScript compiler (also called a transpiler). It converts modern JavaScript and JSX into JavaScript that browsers can understand and run.
+
+
 
 Example:
 function UserCard({ name, email }) {
@@ -177,6 +210,14 @@ DAY 2: REACT FUNDAMENTALS CONTINUED
 
 Definition:
 Conditional rendering means showing different UI based on a condition.
+
+| Method               | When to use                             | Example                                                      |
+| -------------------- | --------------------------------------- | ------------------------------------------------------------ |
+| if / else            | Complex logic before return             | if (isLoggedIn) return <Home />; return <Login />;           |
+| Ternary operator ? : | Choose between two UIs                  | isLoggedIn ? <Dashboard /> : <Login />                       |
+| Logical AND &&       | Show something only when true           | {error && <p>Error!</p>}                                     |
+| switch               | Multiple fixed cases                    | Switch on status like "loading", "success", "error"          |
+| Element variables    | Store JSX in a variable, then render it | let content; if (...) content = <A />; else content = <B />; |
 
 Example:
 {isLoggedIn ? <Dashboard /> : <Login />}

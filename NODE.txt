@@ -57,6 +57,15 @@ Follow-up questions:
 Interview-ready answer:
 Node.js JavaScript execution is single-threaded, but libuv uses a thread pool for certain blocking I/O and CPU-heavy native operations. V8 executes JavaScript while libuv manages asynchronous system-level work.
 
+| Responsibility             | Example                                                             |
+| -------------------------- | ------------------------------------------------------------------- |
+| Event loop                 | Runs callbacks when events are ready                                |
+| Async I/O                  | File reads/writes, network sockets, DNS                             |
+| Thread pool                | Offloads some blocking work, such as certain file-system operations |
+| Timers                     | Supports setTimeout() and setInterval()                             |
+| Cross-platform abstraction | Uses epoll on Linux, kqueue on macOS, and IOCP on Windows           |
+
+
 --------------------------------------------------------------------
 3. SINGLE-THREADED JAVASCRIPT VS CONCURRENT I/O
 
