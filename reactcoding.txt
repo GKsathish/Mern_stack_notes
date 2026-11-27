@@ -257,3 +257,97 @@ function UsersList() {
 export default UsersList;
 
 
+
+import { useState } from "react";
+
+function ProgressBar() {
+  const [progress, setProgress] = useState(0);
+
+  const startUpload = () => {
+    const interval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          return 100;
+        }
+
+        return prev + 10;
+      });
+    }, 500);
+  };
+
+  return (
+    <div>
+      <div
+        style={{
+          width: "100%",
+          height: "10px",
+          background: "#e5e7eb",
+          borderRadius: "5px"
+        }}
+      >
+        <div
+          style={{
+            width: `${progress}%`,
+            height: "100%",
+            background: "#2563eb",
+            borderRadius: "5px",
+            transition: "width 0.3s ease"
+          }}
+        />
+      </div>
+
+      <p>{progress}% completed</p>
+
+      <button onClick={startUpload}>Start upload</button>
+    </div>
+  );
+}
+
+export default ProgressBar;
+
+
+
+
+import { useState } from "react";
+
+function Accordion() {
+  const [openIndex, setOpenIndex] = useState(null);
+
+  const items = [
+    {
+      title: "What is React?",
+      content: "React is a JavaScript library for building user interfaces."
+    },
+    {
+      title: "What is useState?",
+      content: "useState is a React Hook used to add state to a function component."
+    },
+    {
+      title: "What is useEffect?",
+      content: "useEffect is a React Hook used to handle side effects."
+    }
+  ];
+
+  return (
+    <div>
+      {items.map((item, index) => (
+        <div key={index}>
+          <button
+            onClick={() =>
+              setOpenIndex(openIndex === index ? null : index)
+            }
+          >
+            {item.title}
+          </button>
+
+          {openIndex === index && (
+            <p>{item.content}</p>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default Accordion;
