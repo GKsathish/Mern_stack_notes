@@ -276,13 +276,64 @@ Keys help React identify list items during reconciliation. Stable unique keys pr
 Definition:
 In controlled components, form data is controlled by React state. In uncontrolled components, form data is handled by the DOM itself, usually using refs.
 
+A controlled component is a component whose value or UI state is fully managed by React through props and state.
+ The component receives its current value as a prop and notifies the parent of changes through a callback, making React the single source of truth.
+
 Controlled example:
 const [name, setName] = useState("");
 <input value={name} onChange={e => setName(e.target.value)} />
 
+import { useState } from "react";
+
+function ControlledInput() {
+  const [name, setName] = useState("");
+
+  return (
+    <div>
+      <input
+        type="text"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+
+      <p>React state value: {name}</p>
+    </div>
+  );
+}
+
+export default ControlledInput;
+
+
+An uncontrolled component is a component that manages its own internal state or DOM value. 
+React does not control every update; it can access the current value only when needed, commonly through a ref.
+
 Uncontrolled example:
 const nameRef = useRef();
 <input ref={nameRef} />
+
+import { useRef } from "react";
+
+function UncontrolledInput() {
+  const nameRef = useRef(null);
+
+  const showValue = () => {
+    console.log(nameRef.current.value);
+  };
+
+  return (
+    <div>
+      <input
+        type="text"
+        defaultValue=""
+        ref={nameRef}
+      />
+
+      <button onClick={showValue}>Show value</button>
+    </div>
+  );
+}
+
+export default UncontrolledInput;
 
 Use case:
 Controlled: validation, conditional fields, live search, dependent dropdowns.
@@ -303,14 +354,97 @@ Controlled components keep form values in React state and are best for validatio
 --------------------------------------------------------------------
 4. COMPOSITION, LIFTING STATE AND PROP DRILLING
 
-Definition:
-Composition means building complex UI from smaller components. Lifting state means moving shared state to the closest common parent. Prop drilling means passing props through multiple intermediate components.
+Composition:
+Composition means building a complex UI by combining smaller, reusable components instead of writing one huge component.
 
 Example:
 function App() {
-  const [user, setUser] = useState(null);
+  return (
+    <div>
+      <Navbar />
+      <Sidebar />
+      <ProductList />
+      <Footer />
+    </div>
+  );
+}
+function ProductList() {
+  return (
+    <div>
+      <ProductCard name="Phone" price={20000} />
+      <ProductCard name="Laptop" price={50000} />
+    </div>
+  );
+}
+
+LiftingState up:
+
+Lifting state up means moving state that is needed by two or more components into their closest common parent. The parent owns the state and passes it down to the children through props.
+
+ function App() {
+  const [search, setSearch] = useState("");
+
+  return (
+    <div>
+      <SearchBar search={search} onSearch={setSearch} />
+      <UserList search={search} />
+    </div>
+  );
+}
+
+function SearchBar({ search, onSearch }) {
+  return (
+    <input
+      value={search}
+      onChange={(e) => onSearch(e.target.value)}
+    />
+  );
+}
+
+function UserList({ search }) {
+  const users = ["Asha", "Ravi", "Kiran"];
+
+  const filteredUsers = users.filter((user) =>
+    user.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <ul>
+      {filteredUsers.map((user) => (
+        <li key={user}>{user}</li>
+      ))}
+    </ul>
+  );
+}
+Prop Drilling:
+
+Prop drilling means passing a prop through several intermediate components only to reach a deeply nested child component, even when those intermediate components do not use the prop themselves.
+
+
+Example:
+function App() {
+  const user = { name: "Asha" };
+
   return <Layout user={user} />;
 }
+
+function Layout({ user }) {
+  return <Sidebar user={user} />;
+}
+
+function Sidebar({ user }) {
+  return <Menu user={user} />;
+}
+
+function Menu({ user }) {
+  return <DeepChild user={user} />;
+}
+
+function DeepChild({ user }) {
+  return <p>{user.name}</p>;
+}
+
+
 
 Use case:
 Shared user data, theme, filters, selected items.
@@ -328,6 +462,14 @@ Follow-up questions:
 
 Interview-ready answer:
 I lift shared state to the closest common parent. For deep prop drilling, I use composition, Context API or a state management library depending on the complexity.
+
+
+| Concept          | Meaning                                            | Example                                                      |
+| ---------------- | -------------------------------------------------- | ------------------------------------------------------------ |
+| Composition      | Build UI using smaller components                  | App contains Navbar, Sidebar, ProductList                    |
+| Lifting state up | Move shared state to the closest common parent     | search state in App, used by SearchBar and UserList          |
+| Prop drilling    | Pass props through components that do not use them | user passed from App to DeepChild through several components |
+
 
 --------------------------------------------------------------------
 5. FRAGMENTS AND SYNTHETIC EVENTS
@@ -376,6 +518,11 @@ DAY 3: IMPORTANT HOOKS
 Definition:
 useState is a React hook that adds state to functional components. 
 It returns the current state and a function to update it.
+
+useState is a React Hook that adds local, component-specific state to a function component.
+It returns the current state value and a setter function. Calling the setter does not mutate the existing state; it schedules a re-render with a new state value. React batches multiple state updates within the same event handler, so when the next state depends on the previous state, I use the functional updater form to avoid stale state issues.”
+
+
 syntax:
 const [state, setState] = useState(initialValue);
 

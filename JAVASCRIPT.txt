@@ -241,13 +241,10 @@ Q. Are let and const hoisted?
 
 Yes. Their bindings are established as part of lexical environment setup, but they remain inaccessible during the TDZ until initialization. Saying they are “not hoisted” is an oversimplification.
 
+
 closure:
 
-A closure is a function together with access to the lexical environment in which it was created.
-
-A closure is a feature in JavaScript where an inner function retains access to the variables of its outer (enclosing) function, even after the outer function has finished executing.
-
-A closure is the combination of a function and its lexical environment, allowing the function to access variables from its outer scope even after the outer function has finished executing.
+Interview definition: A closure is a function that retains access to variables from its lexical environment, even after the outer function has finished executing.
 
 
 Real-time use case: Closures can preserve state, support function factories, and help implement private internal state. In React, they are also relevant to understanding callbacks and stale state.
@@ -274,6 +271,9 @@ Interview definition:
 - undefined generally indicates that a value has not been assigned or that a requested property does not exist.
 
 - null is an intentional absence of a value, explicitly represented by the programmer or application.
+
+In JavaScript, undefined means a variable has been declared but not assigned a value, 
+while null is an intentional assignment representing "no value".
 
 let name;
 
@@ -321,7 +321,39 @@ console.log(String(100)); // "100"
 
 The + operator may perform string concatenation, whereas subtraction converts operands to numeric values.
 
+// String + number => string
+"5" + 5;        // "55"
 
+// Number operators convert strings to numbers
+"5" - 2;        // 3
+"5" * "2";      // 10
+"10" / 2;       // 5
+
+// Boolean context
+if ("hello") { }  // "hello" is truthy
+if (0) { }        // 0 is falsy
+
+
+// String vs number
+"5" == 5;    // true  — "5" becomes 5
+"5" === 5;   // false — different types
+
+// Boolean vs number
+true == 1;   // true  — true becomes 1
+false == 0;  // true  — false becomes 0
+true === 1;  // false — boolean vs number
+
+// Float / decimal
+5.5 == "5.5";  // true
+5.5 === "5.5"; // false
+
+// null and undefined
+null == undefined;  // true
+null === undefined; // false
+
+// NaN
+NaN == NaN;   // false
+NaN === NaN;  // false
 
 What are truthy and falsy values?
 A falsy value becomes false when converted to a boolean. Other values are truthy.
@@ -354,7 +386,7 @@ console.log(Number.isNaN(NaN)); // true
 
 
 
-optional chaining?
+optional chaining?:
 
 Interview definition:
 
@@ -374,10 +406,20 @@ Without optional chaining, attempting to access city on an undefined address wou
 
 
 
-nullish coalescing?
+nullish coalescing??:
+
 Interview definition:
 
 The nullish coalescing operator ?? returns its right-hand operand only when the left-hand operand is null or undefined.
+
+
+In JavaScript, ||, ??, and ?. solve different problems:
+
+|| — OR: falls back when the left value is any falsy value
+
+?? — nullish coalescing: falls back only for null or undefined
+
+?. — optional chaining: safely accesses a property/method without error if the value before it is null or undefined
 
 
 JavaScript Interview Notes — Day 2
@@ -403,7 +445,9 @@ Real-time use case: Defining reusable business logic, utility functions and API 
 
 Function Expression:
 
-Interview definition: A function expression creates a function as part of an expression and assigns or passes that function as a value. The variable's declaration rules determine when it can be accessed.
+Interview definition: A function expression creates a function as part of an expression and assigns or passes that function as a value. 
+The variable's declaration rules determine when it can be accessed.
+
 // greet(); // ReferenceError
 
 const greet = function () {
