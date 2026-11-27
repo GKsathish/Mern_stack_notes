@@ -562,8 +562,29 @@ EventEmitter vs Event-driven architecture
 Buffer:
 Temporary memory area used to handle binary data. or A Buffer is a Node.js class used to handle binary data directly in memory, especially when working with files, streams, and network communication.
 
+A buffer is temporary memory that holds data during transfer, allowing systems with different speeds to communicate smoothly.
+
+
 const buffer = Buffer.from("hello");
 console.log(buffer.toString());
+| Method               | Purpose                                                                        | Example                     |
+| -------------------- | ------------------------------------------------------------------------------ | --------------------------- |
+| Buffer.from()        | Creates a Buffer from existing data such as a string, array, or another Buffer | Buffer.from("hello")        |
+| Buffer.alloc()       | Creates a zero-initialized Buffer of a specified size                          | Buffer.alloc(10)            |
+| buffer.toString()    | Converts Buffer contents into text using an encoding                           | buffer.toString("utf-8")    |
+| buffer.length        | Returns the Buffer size in bytes                                               | buffer.length               |
+| Buffer.isBuffer()    | Checks whether a value is a Buffer                                             | Buffer.isBuffer(buffer)     |
+| Buffer.concat()      | Combines multiple Buffers into one new Buffer                                  | Buffer.concat([buf1, buf2]) |
+| Buffer.allocUnsafe() | Creates an uninitialized Buffer of a specified size                            | Buffer.allocUnsafe(10)      |
+| buffer.write()       | Writes a string into an existing Buffer                                        | buffer.write("hello")       |
+| buffer.fill()        | Fills a Buffer with a specified value                                          | buffer.fill("a")            |
+| buffer.slice()       | Returns a portion of the Buffer                                                | buffer.slice(0, 5)          |
+| buffer.copy()        | Copies data from one Buffer into another                                       | source.copy(target)         |
+| buffer.indexOf()     | Finds the first occurrence of a value                                          | buffer.indexOf("world")     |
+| buffer.includes()    | Checks whether a Buffer contains a value                                       | buffer.includes("world")    |
+| buffer.equals()      | Checks whether two Buffers have the same bytes                                 | buffer1.equals(buffer2)     |
+| buffer.compare()     | Compares two Buffers                                                           | buffer1.compare(buffer2)    |
+| buffer.toJSON()      | Converts Buffer data into a JSON-compatible object                             | buffer.toJSON()             |
 
 File System module:
 The File System module (node:fs) is a built-in Node.js module that provides APIs to interact with files and directories, including reading, writing, updating, deleting, and managing file metadata.
@@ -572,12 +593,23 @@ const fs = require("fs/promises");
 
 await fs.readFile("data.txt", "utf-8");
 await fs.writeFile("output.txt", "Hello");
-Method	Purpose
-Buffer.from()	Creates a buffer from existing data
-Buffer.alloc()	Creates a zero-initialized buffer
-buffer.toString()	Converts buffer contents to text
-buffer.length	Returns the buffer size in bytes
-Buffer.isBuffer()	Checks whether a value is a Buffer
+
+| Method                 | Purpose                                |
+| ---------------------- | -------------------------------------- |
+| fs.readFile()          | Reads the contents of a file           |
+| fs.writeFile()         | Creates or overwrites a file           |
+| fs.appendFile()        | Adds data to an existing file          |
+| fs.unlink()            | Deletes a file                         |
+| fs.rename()            | Renames or moves a file                |
+| fs.mkdir()             | Creates a directory                    |
+| fs.rmdir()             | Removes a directory                    |
+| fs.readdir()           | Reads files and folders in a directory |
+| fs.stat()              | Gets file or folder information        |
+| fs.existsSync()        | Checks whether a file or folder exists |
+| fs.copyFile()          | Copies a file                          |
+| fs.createReadStream()  | Reads large files in chunks            |
+| fs.createWriteStream() | Writes large files in chunks           |
+
 
 Use case:
 File uploads, image processing, logs, CSV/PDF processing.
@@ -607,17 +639,7 @@ fs.readFile("sample.txt", "utf8", (err, data) => {
   console.log(data);
 });
 
-Other important methods
-Method	Purpose
-fs.readFile()	Reads the complete file into memory
-fs.writeFile()	Writes data to a file
-fs.appendFile()	Appends data to a file
-fs.unlink()	Deletes a file
-fs.mkdir()	Creates a directory
-fs.readdir()	Lists directory contents
-fs.stat()	Retrieves file metadata
-fs.createReadStream()	Reads a file incrementally
-fs.createWriteStream()	Writes data incrementally
+
 
 --------------------------------------------------------------------
 4. STREAMS: READABLE, WRITABLE, DUPLEX AND TRANSFORM

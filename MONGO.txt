@@ -37,11 +37,23 @@ Follow-up questions:
 3. Does MongoDB support joins?
 4. What is schema-less database?
 
+“MongoDB is a NoSQL, document-oriented database that stores data in flexible JSON-like documents instead of tables and rows. A database contains collections, and each collection contains documents. It is useful when the data structure may change frequently or when handling large-scale, semi-structured data. In the MERN stack, MongoDB is the database layer and is commonly used with Mongoose in Node.js applications.”
+
+
 Interview-ready answer:
-MongoDB is a document database using BSON, suitable for flexible and hierarchical data. SQL is better for highly relational data requiring strict constraints and complex joins. MongoDB supports joins through $lookup but they are generally more expensive than relational joins.
+MongoDB is a document database using BSON, suitable for flexible and hierarchical data. 
+SQL is better for highly relational data requiring strict constraints and complex joins. MongoDB supports joins through $lookup but they are generally more expensive than relational joins.
 
 --------------------------------------------------------------------
 2. DATABASE, COLLECTION, DOCUMENT AND BSON
+
+in mongodb we can create database using "use" command
+
+syntax: use myDatabase
+
+example:
+ use test  // means  test database is createdAt
+
 
 Database:
 Database: A container that holds collections.
