@@ -601,6 +601,9 @@ useLayoutEffect(() => {
   console.log("Measure DOM before paint");
 }, []);
 
+useLayoutEffect is a built-in React Hook that fires synchronously after all DOM mutations are complete, 
+right before the browser repaints the screen.
+
 Use case:
 useLayoutEffect: measuring DOM elements, preventing visual flicker.
 useEffect: API calls, subscriptions, most side effects.
@@ -621,6 +624,9 @@ I use useEffect for most side effects. I use useLayoutEffect only when I need to
 
 Definition:
 useRef returns a mutable object with a current property. It can hold a DOM reference or any mutable value without causing re-render.
+      or 
+useRef is a built-in React Hook that returns a mutable ref object whose .current property persists across component re-renders without triggering a new render when updated.
+
 
 Example:
 const inputRef = useRef();
@@ -648,6 +654,9 @@ useRef stores mutable values or DOM references without triggering re-render. I u
 
 Definition:
 useMemo memoizes the result of an expensive calculation between renders.
+             or 
+useMemo is a built-in React Hook that caches the result of a calculation between re-renders.
+ It only recomputes the memoized value when one of its specified dependencies changes, preventing expensive operations from running on every render.
 
 Example:
 const filtered = useMemo(() => {
@@ -673,6 +682,8 @@ useMemo caches a calculated value. I use it only for expensive calculations or w
 
 Definition:
 useCallback memoizes a function reference between renders.
+                     or 
+useCallback is a React Hook that caches a function definition between re-renders, returning the same function reference until any value in its dependency array changes (compared using Object.is).
 
 Example:
 const handleClick = useCallback(() => {
