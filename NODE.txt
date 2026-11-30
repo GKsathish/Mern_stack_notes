@@ -567,6 +567,7 @@ A buffer is temporary memory that holds data during transfer, allowing systems w
 
 const buffer = Buffer.from("hello");
 console.log(buffer.toString());
+
 | Method               | Purpose                                                                        | Example                     |
 | -------------------- | ------------------------------------------------------------------------------ | --------------------------- |
 | Buffer.from()        | Creates a Buffer from existing data such as a string, array, or another Buffer | Buffer.from("hello")        |

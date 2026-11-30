@@ -30,10 +30,25 @@ PART 1 : AWS
 1.1 AWS (Cloud Computing)
 --------------------------------------------------------------
 DEFINITION
-AWS (Amazon Web Services) is a cloud platform that gives on-demand
-computing, storage, networking and database services over the
-internet on a pay-as-you-go model, so you do not buy or maintain
-physical servers.
+AWS (Amazon Web Services) is Amazon’s cloud-computing platform. 
+It provides on-demand IT resources—such as servers, storage, databases, networking, security, AI tools, and monitoring—over the internet, so you do not need to buy and maintain physical hardware.
+
+| AWS service           | Purpose                        | Example                                |
+| --------------------- | ------------------------------ | -------------------------------------- |
+| EC2                   | Virtual server in the cloud    | Run Node.js/Express backend            |
+| S3                    | Object storage for files       | Store product images, videos, PDFs     |
+| RDS                   | Managed relational database    | Run MySQL, PostgreSQL                  |
+| DynamoDB              | Managed NoSQL database         | Store user sessions, product data      |
+| Lambda                | Serverless function            | Run code without managing a server     |
+| CloudFront            | CDN                            | Deliver images and static files faster |
+| API Gateway           | Manage and route APIs          | Frontend calls backend APIs            |
+| Elastic Load Balancer | Distribute traffic             | Send requests to multiple EC2 servers  |
+| CloudWatch            | Monitoring and logs            | Track CPU, errors, latency             |
+| IAM                   | Identity and access management | Control who can access AWS resources   |
+| VPC                   | Private cloud network          | Isolate backend servers                |
+| SQS                   | Message queue                  | Send email/notification jobs           |
+| SNS                   | Notifications                  | Send SMS, email, push notifications    |
+| ECS/EKS               | Container orchestration        | Run Docker containers                  |
 
 REAL EXAMPLE
 Own server konte 2 lakhs kharchu + maintenance. AWS lo t3.small EC2
@@ -72,7 +87,9 @@ multiple AZs lo instances run cheyochu."
 1.3 EC2 (Elastic Compute Cloud)
 --------------------------------------------------------------
 DEFINITION
-EC2 provides resizable virtual servers (instances) in the cloud.
+Amazon EC2 (Elastic Compute Cloud) is an AWS service that provides virtual servers, called instances, in the cloud. 
+You can run applications such as Node.js, Java, Python, databases, or web servers on an EC2 instance without buying physical hardware.
+
 You choose the OS (AMI), CPU/RAM (instance type), storage (EBS) and
 network settings.
 
@@ -121,8 +138,8 @@ Nginx reverse proxy and SSL configure chesanu."
 1.4 EBS (Elastic Block Store)
 --------------------------------------------------------------
 DEFINITION
-EBS is a persistent block storage volume that attaches to an EC2
-instance like a hard disk. Data stays even if the instance stops.
+Amazon EBS (Elastic Block Store) is AWS’s block-level storage service for EC2 instances. It works like a virtual hard disk (HDD/SSD) attached to an EC2 server, where you can store the operating system, application files, databases, logs, and other persistent data.
+
 
 REAL EXAMPLE
 Disk full ayithe volume size penchadam:
@@ -142,7 +159,8 @@ volume size penchi resize chesanu."
 1.5 Elastic IP
 --------------------------------------------------------------
 DEFINITION
-An Elastic IP is a static public IPv4 address you own. Normal public
+An Elastic IP address is a static public IPv4 address provided by AWS that you can allocate to your AWS account and associate with an EC2 instance. Unlike a normal public IP, it does not change when you stop and start the instance.
+
 IP instance restart ayithe marutundi, Elastic IP marladu.
 
 REAL EXAMPLE
@@ -157,9 +175,10 @@ Ippudu domain A record ki ee IP ni vadochu, restart ayina break avvadu.
 1.6 S3 (Simple Storage Service)
 --------------------------------------------------------------
 DEFINITION
-S3 is object storage. Files (objects) are stored in buckets, with
-very high durability (99.999999999%). Used for static websites,
-uploads, backups and logs.
+
+Amazon S3 (Simple Storage Service) is AWS’s object storage service.
+ It stores files such as images, videos, PDFs, backups, logs, and static website files as objects inside buckets.
+
 
 REAL EXAMPLE 1 : Host React build
 
@@ -584,8 +603,15 @@ SAY IT LIKE THIS
 2.2 Container vs Virtual Machine
 --------------------------------------------------------------
 DEFINITION
-A container shares the host OS kernel and packages only the app and
-its dependencies. A VM runs a full guest OS on a hypervisor.
+A container is a lightweight, isolated environment that packages an application with its dependencies
+ and runs on the host operating system.
+
+A virtual machine (VM) is a full computer environment that 
+runs its own operating system on top of a hypervisor.
+
+ 
+
+A VM runs a full guest OS on a hypervisor.
 
 REAL EXAMPLE
   Container : MB size, starts in seconds, 20 containers on one server
@@ -596,8 +622,10 @@ REAL EXAMPLE
 2.3 Image
 --------------------------------------------------------------
 DEFINITION
-An image is a read-only template (layers) that contains the app code,
-runtime and dependencies. A container is created from an image.
+
+A Docker image is a lightweight, read-only template 
+that contains everything needed to run an application: application code, runtime, libraries, dependencies, environment variables, and configuration.
+
 
 REAL EXAMPLE
 docker build -t ritzzy-api:1.0 .

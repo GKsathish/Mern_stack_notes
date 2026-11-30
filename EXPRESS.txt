@@ -387,14 +387,16 @@ Layered architecture:
 
 Route -> Controller -> Service -> Repository -> Database
 Common layers in a MERN backend
-Layer	Responsibility
-Routes	Define API endpoints
-Middleware	Authentication, authorization, validation
-Controller	Handle request and response
-Service	Business logic
-Repository	Database access
-Model	MongoDB schema and model
-Database	Store actual data
+
+| Order | Layer      | Responsibility                                                                                          | Typical Example                                     |
+| ----- | ---------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| 1     | Routes     | Define API endpoints and map HTTP methods to controller functions                                       | router.post('/users', createUser)                   |
+| 2     | Middleware | Process requests before controllers: authentication, authorization, validation, logging, error handling | authMiddleware, validateUser, isAdmin               |
+| 3     | Controller | Handle the HTTP request/response; extract inputs, call the service, return status and JSON              | UserController.createUser(req, res)                 |
+| 4     | Service    | Contain business logic and orchestrate operations; should not handle HTTP directly                      | Check duplicate email, hash password, apply rules   |
+| 5     | Repository | Perform database access and queries; isolate database details from business logic                       | UserRepository.findByEmail(email)                   |
+| 6     | Model      | Define the MongoDB schema and provide Mongoose model methods                                            | User schema with name, email, password              |
+| 7     | Database   | Store the actual application data                                                                       | MongoDB collections such as users, products, orders |
 
 Example:
 routes/user.routes.js

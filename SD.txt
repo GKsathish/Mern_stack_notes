@@ -1038,3 +1038,143 @@ QUICK REVISION: SYSTEM DESIGN ANSWERS
 13. Use object storage and presigned URLs for file uploads.
 14. Use pre-aggregated data for analytics dashboards.
 15. Add correlation IDs, structured logs, metrics and traces for observability.
+
+System design is the process of defining a software system’s architecture,
+ components, interfaces, data flow, and infrastructure to meet both functional requirements and non-functional requirements such as scalability, availability, performance, security, and maintainability.
+
+
+
+HLD
+HLD is the process of designing the overall architecture of a software system. It defines major components, their responsibilities, communication flow, data storage, scaling strategy, security, and failure handling to satisfy functional and non-functional requirements.
+example:
+
+LLD
+LLD is the detailed design of an individual component, module, or class. It defines classes, attributes, methods, interfaces, relationships, data structures, algorithms, validation rules, error handling, and database schema needed for implementation.
+example :
+
+
+| Term                 | Interview-ready definition                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------------------- |
+| Scalability          | The ability of a system to handle increased load by adding resources.                                |
+| Vertical scaling     | Increasing capacity of a single server, such as adding CPU or RAM.                                   |
+| Horizontal scaling   | Adding more servers to distribute load.                                                              |
+| Load balancer        | A component that distributes incoming traffic across multiple servers.                               |
+| API                  | A contract that allows clients and services to communicate.                                          |
+| API gateway          | A single entry point that routes requests and handles authentication, rate limiting, and logging.    |
+| Caching              | Storing frequently accessed data in a fast temporary layer to reduce latency and database load.      |
+| CDN                  | A geographically distributed network that serves static content closer to users.                     |
+| Database             | A system that stores, organizes, and retrieves persistent data.                                      |
+| SQL database         | A relational database that uses structured schemas and supports ACID transactions.                   |
+| NoSQL database       | A non-relational database with flexible schemas, often used for high-scale or specialized workloads. |
+| Replication          | Creating copies of data across multiple database servers for availability and read scaling.          |
+| Sharding             | Splitting a large dataset across multiple database instances.                                        |
+| Indexing             | A data structure that improves database query speed.                                                 |
+| Message queue        | A buffer that enables asynchronous communication between producers and consumers.                    |
+| Microservices        | An architectural style that divides an application into independently deployable services.           |
+| Monolith             | An application where all features are built and deployed as one codebase.                            |
+| CAP theorem          | In a network partition, a distributed system must trade off consistency and availability.            |
+| Latency              | Time taken to complete one request.                                                                  |
+| Throughput           | Number of requests a system can process per unit of time.                                            |
+| Availability         | The percentage of time a system is operational and accessible.                                       |
+| Reliability          | The ability of a system to perform correctly over time.                                              |
+| Fault tolerance      | The ability of a system to continue operating despite component failures.                            |
+| Rate limiting        | Restricting the number of requests a client can make in a time period.                               |
+| Idempotency          | Ensuring repeating the same request produces the same result, important for payments and orders.     |
+| Consistency          | Ensuring all users see the same correct data according to the chosen consistency model.              |
+| Eventual consistency | Data becomes consistent across replicas after a short delay.                                         |
+| Strong consistency   | Every read returns the most recent committed write.                                                  |
+| Circuit breaker      | A pattern that stops requests to a failing service to prevent cascading failures.                    |
+| Retry                | Reattempting a failed operation, usually with limits and backoff.                                    |
+| Timeout              | A maximum wait time before a request is considered failed.                                           |
+| Observability        | The ability to understand system behavior through logs, metrics, and traces.                         |
+| Authentication       | Verifying who a user is.                                                                             |
+| Authorization        | Deciding what an authenticated user is allowed to do.                                                |
+| JWT                  | A signed token used to carry authenticated user claims between client and server.                    |
+| WebSocket            | A persistent, full-duplex communication channel used for real-time features.                         |
+| Polling              | Repeatedly requesting updated data at fixed intervals.                                               |
+| Load shedding        | Rejecting or deprioritizing excess traffic to protect a system from overload.                        |
+| Backpressure         | Controlling the rate of data flow when a consumer cannot process data as fast as it arrives.         |
+
+
+
+CAP Theorem
+Technical definition
+CAP theorem says that in a distributed system, during a network partition, you must choose between Consistency (C) and Availability (A). Partition tolerance (P) is mandatory because network failures can happen.
+
+C = Consistency
+A = Availability
+P = Partition tolerance
+
+| Term                | Meaning                                                       | Example                                                     |
+| ------------------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
+| Consistency         | Every user sees the same latest data                          | After payment, every server shows the updated balance       |
+| Availability        | System always responds, even if data may be old               | Social-media feed still loads during a network issue        |
+| Partition tolerance | System continues working even when servers cannot communicate | Two database servers lose connection, but system still runs |
+
+
+
+Sharding
+Technical definition
+Sharding is a database-scaling technique where a large dataset is split across multiple database servers. 
+Each server is called a shard, and each shard stores only part of the data.
+
+
+Problems
+Hot shard: One shard gets too much traffic.
+
+Cross-shard query: Data needed from multiple shards.
+
+Cross-shard transaction: Difficult to maintain ACID across shards.
+
+Resharding: Adding new shards may require moving data
+
+
+
+Load Balancer
+Technical definition
+A load balancer distributes incoming client requests across multiple backend servers. It prevents one server from becoming overloaded and improves performance, scalability, and availability.
+
+| Algorithm            | How it works                                        | Example                                    |
+| -------------------- | --------------------------------------------------- | ------------------------------------------ |
+| Round Robin          | Sends requests one by one                           | Request 1 → Server 1, Request 2 → Server 2 |
+| Weighted Round Robin | Gives more traffic to powerful servers              | Strong server gets 70% traffic             |
+| Least Connections    | Sends request to server with fewest active requests | Server with 2 requests gets the next one   |
+| Least Response Time  | Sends request to fastest server                     | Server with lowest response time           |
+| IP Hash              | Same user IP goes to same server                    | Useful for session persistence             |
+
+
+
+API Gateway
+Technical definition
+An API Gateway is a single entry point between clients and backend services.
+
+ It receives client requests, routes them to the correct service, and commonly handles authentication, rate limiting, logging, and SSL termination
+
+
+
+ Replication
+Technical definition
+Replication is the process of storing the same data on multiple database servers. One server is usually the primary (master), and the other servers are replicas (slaves/read replicas).
+ It improves availability, read scalability, and fault tolerance.
+
+
+ | Feature          | Replication                   | Sharding                            |
+| ---------------- | ----------------------------- | ----------------------------------- |
+| Data stored      | Same data on multiple servers | Different data on different servers |
+| Main purpose     | Availability and read scaling | Storage and write scaling           |
+| Failure handling | Replica can become primary    | Shard failure affects only its data |
+| Example          | Primary + 2 read replicas     | Orders split across 3 shards        |
+
+
+Circuit Breaker
+Technical definition
+A circuit breaker is a reliability pattern that stops an application from repeatedly calling a failing service. When failures cross a threshold, the circuit breaker opens and blocks requests for a short time, preventing cascading failures and saving resources.
+
+| Setting                 | Meaning                                    | Example           |
+| ----------------------- | ------------------------------------------ | ----------------- |
+| Failure threshold       | Number of failures before opening          | 5 failures        |
+| Time window             | Period used to count failures              | Last 10 seconds   |
+| Open duration           | How long the circuit stays open            | 30 seconds        |
+| Half-open test requests | Number of test requests allowed            | 1 or 2 requests   |
+| Timeout                 | Maximum wait time per request              | 3 seconds         |
+| Fallback response       | What to return when service is unavailable | “Try again later” |
