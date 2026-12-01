@@ -1,0 +1,214 @@
+MERN STACK INTERVIEW PREPARATION - PROJECT BASED + COMMON QUESTIONS
+=====================================================================
+
+PROJECT: RITZZY ADMIN PANEL & USER PORTAL
+------------------------------------------
+- Admin Portal: Super Admin, Admin, Super Agent, Agent
+- User Portal: Users can login, view games, play slot/crash games
+- Tech: React, Redux Toolkit, TypeScript, Node.js, Express, MongoDB, WebSocket, Unity/PixiJS, Nginx
+- Wallet: Credit/Debit, USD or Ethereum-based coins, minimum debit 100
+- Real-time: WebSocket for live game events and dashboard updates
+
+=====================================================================
+1. PROJECT INTRODUCTION
+=====================================================================
+
+Q: Explain your project.
+A: I worked on Ritzzy, a gaming platform with an Admin Portal and a User Portal. The platform supports slot and crash games. The Admin Portal was used by Super Admin, Admin, Super Agent, and Agent to manage users, games, tokens, campaigns, groups, and reports. The User Portal was built in React and allowed users to log in, view games, and play games using wallet balance. Unity or PixiJS game builds were embedded inside React. Live game events were handled using WebSocket. The backend was Node.js with Express and MongoDB.
+
+Q: What was your role?
+A: I worked as a MERN stack developer. I developed backend APIs using Node.js and Express, designed MongoDB collections, implemented JWT authentication and role-based access control, handled wallet credit/debit transactions, integrated React with backend APIs, and supported WebSocket-based live game events.
+
+Q: What was the main challenge?
+A: The main challenge was handling real-time game events and wallet updates safely. For example, when a user placed a bet, the backend had to validate the amount, check the wallet balance, debit the amount, calculate the game result, and update the wallet. I used backend validation, atomic updates, and WebSocket events to keep the UI updated in real time.
+
+Q: Which feature are you most proud of?
+A: I am proud of the wallet and game transaction flow. I implemented secure bet placement where the backend checked the user balance, validated the minimum bet amount, debited the bet, calculated the result, and credited the winning amount. Every transaction was stored with user ID, amount, currency, type, and status.
+
+Q: If you rebuilt this project, what would you improve?
+A: I would improve automated testing, add better monitoring and alerting, improve caching for frequently accessed game data, and make the WebSocket reconnect logic stronger. I would also improve reporting performance using pre-aggregated data or a reporting database.
+
+=====================================================================
+2. RBAC AND AUTHENTICATION
+=====================================================================
+
+Q: How did you implement RBAC?
+A: I implemented Role-Based Access Control using JWT and middleware. After login, the backend issued a JWT containing the user ID and role. For protected APIs, I used authentication middleware to verify the token and role-based middleware to check permissions. Super Admin had full access. Admin could manage users, games, tokens, campaigns, and reports. Super Agent and Agent had limited access based on their assigned users. Normal users could access only the User Portal features.
+
+Q: How did you handle JWT authentication?
+A: I used JWT-based authentication. During registration, I hashed the password using bcrypt. During login, I verified the password, generated a JWT, and sent it to the client. The client stored the token and sent it in the Authorization header for protected APIs. I created an auth middleware that verified the token, decoded the user ID and role, and attached the user to the request object. If the token was missing, invalid, or expired, I returned 401.
+
+Q: How did you handle refresh tokens?
+A: I used a short-lived access token and a refresh token. When the access token expired, React called the refresh API using the refresh token. The backend verified it and issued a new access token. This improved security because the access token had a shorter lifetime.
+
+Q: How did you secure admin APIs?
+A: I used JWT authentication and role-based middleware. Before allowing an admin API, the middleware verified the token and checked whether the user role was admin or super admin. If not, it returned 401 or 403. I also used input validation, CORS, rate limiting, and helmet.
+
+=====================================================================
+3. WALLET AND TRANSACTIONS
+=====================================================================
+
+Q: How did you handle wallet credit and debit?
+A: Each user had a wallet balance. Admin or system could credit an amount, and bets or withdrawals debited the amount. Every credit and debit was recorded in a transaction collection with user ID, amount, currency, type, status, and timestamp. For a bet, I first validated the amount and checked whether the user had enough balance. Then I debited the bet amount, calculated the game result on the backend, and credited the winning amount if applicable.
+
+Q: What currencies did you support?
+A: The platform supported USD and Ethereum-based coins. The currency was stored with each transaction so reports and balances could be calculated correctly.
+
+Q: What was the minimum debit amount?
+A: The minimum debit or bet amount was 100. Before placing a bet, the backend checked whether the amount was at least 100 and whether the user had enough wallet balance.
+
+Q: How did you prevent a user from betting more than their balance?
+A: Before processing the bet, I checked the user wallet balance. If the balance was less than the bet amount, I returned an insufficient balance error. I also validated the minimum bet amount on the backend.
+
+Q: How did you prevent double betting or race conditions?
+A: I used backend validation and atomic database operations. Before placing a bet, I checked the wallet balance and minimum bet amount. For critical wallet updates, I used atomic updates or transactions to avoid race conditions. I also added idempotency and duplicate request checks where needed.
+
+Q: How did you prevent cheating in the game?
+A: I never trusted the frontend or game client for the final result. The backend validated the user, checked the balance, calculated the game result, and updated the wallet. The frontend only displayed the result.
+
+=====================================================================
+4. WEBSOCKET AND REAL-TIME
+=====================================================================
+
+Q: Why did you use WebSocket?
+A: I used WebSocket because crash games need real-time updates. The multiplier changes every second, and the crash event must reach the user instantly. WebSocket keeps a continuous connection, so the server can push updates without repeated API calls.
+
+Q: What WebSocket events did you handle?
+A: I handled events such as betPlaced, gameStarted, crashMultiplier, gameCrashed, walletUpdated, and gameResult. The frontend listened to these events and updated the UI in real time.
+
+Q: How did you update the wallet balance in real time?
+A: When a user placed a bet, the backend debited the amount and emitted a walletUpdated event through WebSocket. The React portal received the event and updated the displayed balance immediately.
+
+Q: What happened if WebSocket disconnected?
+A: The frontend handled reconnection and fetched the latest wallet balance and game state from the backend using REST API. Important data was always stored in MongoDB, so a WebSocket disconnect did not cause data loss.
+
+Q: How did you secure WebSocket connections?
+A: I authenticated the socket connection using JWT. Before allowing a user to join a game room or place a bet, the backend verified the token and user identity. I also validated every event on the backend.
+
+=====================================================================
+5. UNITY / PIXijs GAME INTEGRATION
+=====================================================================
+
+Q: How did you embed Unity or PixiJS games in React?
+A: Unity games were embedded using a WebGL build inside an iframe or Unity canvas. PixiJS games were JavaScript/Canvas-based and could be embedded directly inside React. React handled the surrounding portal UI like login, wallet, game list, and navigation.
+
+Q: How did React communicate with the game?
+A: React communicated with the Unity or PixiJS game using postMessage, custom events, or a bridge depending on the integration. The game sent events such as bet placed or game result, and React or backend handled wallet and user data.
+
+Q: Where was the game result calculated?
+A: The game result was calculated on the backend, not in React or the game client. The backend validated the bet, checked balance, calculated the result, and updated the wallet.
+
+=====================================================================
+6. PERFORMANCE OPTIMIZATION
+=====================================================================
+
+Q: How did you reduce dashboard load time by 30%?
+A: I reduced dashboard load time from 4.5 seconds to 3.1 seconds using code splitting, lazy loading, memoization, and API-loading optimization. I used React lazy loading and dynamic imports so only required code loaded initially. I also used skeleton loaders to improve perceived performance, memoized expensive calculations with useMemo, and avoided unnecessary re-renders with React.memo and useCallback. On the backend, I used pagination and only returned required fields to reduce payload size.
+
+Q: How did you optimize MongoDB queries?
+A: I optimized MongoDB queries using indexes, pagination, projection, and aggregation. I created indexes on frequently queried fields like email, userId, createdAt, and gameId. I used pagination instead of fetching all records, used projection to return only required fields, and used aggregation pipelines for reports instead of loading raw data.
+
+Q: How did you handle large bet history?
+A: I used pagination, date filters, and indexes. Instead of loading all records, I fetched limited records per page. I also used aggregation pipelines for reports instead of fetching all raw data.
+
+=====================================================================
+7. PAYMENT AND THIRD-PARTY APIs
+=====================================================================
+
+Q: How did you handle payment gateway failures and retries?
+A: I integrated payment and telecom APIs with validation, retry, and fallback logic. If a gateway request failed or timed out, I retried with a limit and used fallback logic where applicable. I also tracked transaction status so users could see whether a payment was pending, success, or failed. I handled loading, error, and timeout states in React using Axios interceptors and error boundaries.
+
+Q: What problem did you face with payment APIs?
+A: One problem was gateway timeouts and delayed responses. Sometimes the payment was successful on the gateway side but the response did not reach our server on time. I solved this using retry logic, transaction-status tracking, and webhook verification where applicable. I also added proper error messages and loading states in the UI.
+
+Q: How did you handle payment success confirmation?
+A: I did not trust the frontend alone. I used webhook verification from the payment gateway. When the gateway sent a webhook, I verified the signature, updated the payment status, and marked the order or transaction as paid.
+
+=====================================================================
+8. DEPLOYMENT AND DEVOPS
+=====================================================================
+
+Q: How did you deploy with Nginx and SSL?
+A: I deployed the backend on a cloud server and configured Nginx as a reverse proxy. Nginx handled incoming HTTPS requests and forwarded them to the Node.js application running on a local port. I configured SSL/TLS certificates for secure HTTPS traffic. I also set up environment variables for database URL, JWT secret, and API keys. I used AWS services like EC2 and S3 where needed.
+
+Q: What is reverse proxy?
+A: A reverse proxy sits in front of the application server and forwards client requests to the backend. Nginx acted as a reverse proxy in my project, handling SSL termination and forwarding requests to Node.js.
+
+Q: How did you handle environment variables?
+A: I stored sensitive values such as database URL, JWT secret, and API keys in a .env file. I accessed them using process.env. I added .env to .gitignore so secrets were not pushed to GitHub. In production, I configured environment variables in the hosting platform.
+
+=====================================================================
+9. ERROR HANDLING AND DEBUGGING
+=====================================================================
+
+Q: How did you handle errors in Express?
+A: I used a central error-handling middleware. In controllers, I used try/catch or an async wrapper. If an error occurred, I sent a proper status code and a user-friendly message. For example, 400 for bad request, 401 for unauthorized, 403 for forbidden, 404 for not found, and 500 for server error. I also logged errors for debugging.
+
+Q: A user says the page is slow. How do you debug it?
+A: First, I check the browser Network tab to see which API is slow. Then I check backend logs and database queries. If the query is slow, I add indexes, use pagination, and return only required fields. If the frontend is slow, I check bundle size, unnecessary re-renders, and large images. I also consider caching.
+
+Q: An API returns 500. How do you debug it?
+A: I check server logs to find the exact error. Then I check the request payload, database connection, environment variables, and recent code changes. I reproduce the issue in Postman or local environment, fix the root cause, add proper error handling, and test again before deploying.
+
+Q: A user cannot log in. How do you debug it?
+A: I check the login API response in the browser Network tab. I verify whether the user exists, the password hash matches, the JWT secret is correct, and the token is not expired. I also check CORS, request headers, and database connection.
+
+Q: A user says the game is not loading. How do you debug it?
+A: I check the browser console and Network tab. I verify whether the game build URL is correct, whether the iframe or canvas is loading, and whether there are CORS or authentication issues. I also check backend logs and WebSocket connection.
+
+Q: A user says wallet balance is not updating. How do you debug it?
+A: I check the WebSocket connection and backend logs. I verify whether the transaction was created, whether the wallet was updated, and whether the walletUpdated event was emitted. I also check whether the frontend is listening to the correct event.
+
+Q: A user placed a bet but the amount was not debited. How do you debug it?
+A: I check the backend logs, bet record, transaction record, and wallet balance. I verify whether the bet API was called, whether validation failed, and whether the database update was successful. I also check for race conditions or duplicate requests.
+
+=====================================================================
+10. REACT AND REDUX
+=====================================================================
+
+Q: How did you manage state in React with Redux Toolkit?
+A: I used Redux Toolkit for global state like user data, dashboard data, and API responses. I created slices for different features and used createAsyncThunk for API calls. I used selectors to read state and kept the store organized by feature. For simple local state, I used useState and useReducer.
+
+Q: How did you handle TypeScript API types?
+A: I created TypeScript interfaces and types for API requests and responses. For example, I defined types for user, transaction, game, and bet data. I used these types in Axios API service files and Redux slices. This made the code type-safe and reduced runtime errors.
+
+Q: How did you test components with Jest and React Testing Library?
+A: I wrote unit and component tests using Jest and React Testing Library. I tested component rendering, user interactions, form validation, and API mock behavior. For API calls, I mocked Axios or service functions. For Redux-connected components, I used a mock store or provider.
+
+Q: How did you handle API errors in UI?
+A: I showed user-friendly error messages using toast notifications or alert components. I handled different status codes: 401 for unauthorized, 403 for forbidden, 404 for not found, and 500 for server error. I also added loading states and retry options where needed.
+
+
+=====================================================================
+12. SCENARIO-BASED QUESTIONS
+=====================================================================
+
+Q: What is your role in the project?
+A: I worked as a MERN stack developer. I developed backend APIs, designed MongoDB collections, implemented authentication and role-based access, handled wallet transactions, integrated React with backend APIs, and supported WebSocket-based live game events.
+
+Q: What problem did you face in the project?
+A: One problem was handling real-time game events and wallet updates safely. For example, when a user placed a bet, the backend had to validate the amount, check the wallet balance, debit the amount, calculate the game result, and update the wallet. I solved it using backend validation, atomic updates, and WebSocket events.
+
+Q: What problem did you face with payment failure?
+A: One problem was gateway timeouts and delayed responses. Sometimes the payment was successful on the gateway side but the response did not reach our server on time. I solved this using retry logic, transaction-status tracking, and webhook verification where applicable.
+
+Q: What problem did you face with latency?
+A: One problem was slow dashboard load time. I solved it using code splitting, lazy loading, memoization, pagination, and API-loading optimization. This reduced load time from 4.5 seconds to 3.1 seconds.
+
+Q: What problem did you face with large data?
+A: One problem was handling large bet history and reports. I solved it using pagination, date filters, indexes, and aggregation pipelines instead of fetching all raw data.
+
+Q: What problem did you face with role-based access?
+A: One problem was ensuring that only authorized roles could access sensitive APIs. I solved it using JWT authentication and role-based middleware. Super Admin had full access, Admin had management access, and Agents had limited access.
+
+Q: What problem did you face with WebSocket disconnection?
+A: One problem was WebSocket disconnection during live game events. I solved it using reconnection logic and fetching the latest wallet balance and game state from the backend using REST API.
+
+Q: What problem did you face with duplicate transactions?
+A: One problem was duplicate transactions when a user retried a payment or bet. I solved it using idempotency and duplicate request checks.
+
+Q: What problem did you face with concurrent updates?
+A: One problem was race conditions when two users tried to update the same record. I solved it using atomic updates or transactions.
+
+Q: What problem did you face with production deployment?
+A: One problem was environment configuration and SSL setup. I solved it by configuring environment variables, Nginx reverse proxy, and SSL/TLS certificates.
