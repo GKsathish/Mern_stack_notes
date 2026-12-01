@@ -556,6 +556,72 @@ EventEmitter vs Event-driven architecture
 - EventEmitter: A specific Node.js API for emitting and listening to events within a process.
 - Event-driven architecture: A broader design approach where components communicate through events.
 
+
+A custom event in Node.js is a named event you define yourself,
+ such as userRegistered or orderPlaced. One part of your code fires it, and other parts react to it. Node's built-in events, like 'data' on a stream, work the same way.
+
+const EventEmitter = require('events');
+const emitter = new EventEmitter();
+
+emitter.on('greet', (name) => console.log(`Hello, ${name}!`));
+
+emitter.emit('greet', 'Ravi');   // Hello, Ravi!
+
+
+The best interview example is the order placed one. Almost every interviewer understands an e-commerce order, and it shows why events are useful.
+
+What to say (short answer)
+"In Node.js, I used EventEmitter to decouple my code. In an e-commerce project, when an order is placed, the API route only saves the order and emits an orderPlaced event. Separate listeners then handle the other tasks: sending a confirmation email, reducing stock, and writing an audit log. This keeps the route clean, and I can add a new action, like an SMS, without changing the route."
+
+Code to remember
+js
+// emitter.js
+const EventEmitter = require('events');
+module.exports = new EventEmitter();
+js
+// listeners.js
+const emitter = require('./emitter');
+
+emitter.on('orderPlaced', async (order) => {
+  await sendConfirmationEmail(order);   // Nodemailer
+});
+
+emitter.on('orderPlaced', (order) => {
+  reduceStock(order.items);
+});
+
+emitter.on('orderPlaced', (order) => {
+  console.log(`Audit: order ${order.id} placed`);
+});
+
+emitter.on('error', (err) => console.error(err.message));
+js
+// route
+app.post('/order', (req, res) => {
+  const order = saveOrder(req.body);
+  emitter.emit('orderPlaced', order);
+  res.status(201).json(order);
+});
+Points interviewers like
+Loose coupling. The route doesn't know about email, stock or logs. It only emits the event.
+
+Easy to extend. To add an SMS, you add one listener.
+
+Flow. emit() fires the event, and on() registers the listener. All the listeners run synchronously, in the order you registered them.
+
+Error handling. Use try/catch in async listeners, and add an 'error' listener.
+
+Responsiveness. The API responds to the client without waiting for the email to be sent.
+
+Likely follow-up questions
+Is EventEmitter synchronous or asynchronous? The listeners are called synchronously. Slow work like email should be async code inside the listener.
+
+What if the server restarts before the email is sent? The event is lost, because EventEmitter works in memory. For important jobs, use a queue such as RabbitMQ, Kafka or Redis (BullMQ).
+
+What does once() do? The listener runs only the first time the event fires.
+
+How do you remove a listener? Use emitter.off(event, fn).
+
 --------------------------------------------------------------------
 3. BUFFER AND FILE SYSTEM MODULE
 

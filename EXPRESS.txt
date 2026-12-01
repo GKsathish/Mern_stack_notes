@@ -608,6 +608,9 @@ module.exports = {
 
 --------------------------------------------------------------------
 5. REST PRINCIPLES, VERSIONING, PAGINATION AND FILTERING
+An API, or Application Programming Interface, lets two software systems communicate. One system sends a request, and the other sends back a response, without knowing its internal code. For example, my React frontend calls APIs on my Node.js backend to get data from MongoDB
+
+
 REST:
 "REST (Representational State Transfer) is an architectural style used for designing network-based applications. It defines a set of principles for communication between clients and servers using standard HTTP methods and resource-based URLs."
 
