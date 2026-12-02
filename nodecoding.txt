@@ -438,3 +438,93 @@ app.use((err, req, res, next) => {
 app.listen(3000, () => {
   console.log("Server running on http://localhost:3000");
 });
+
+ Simple URL shortener API
+=============================
+
+const express = require('express');
+const crypto = require('crypto');
+
+const app = express();
+const PORT = 3000;
+
+// Middleware to parse JSON bodies
+app.use(express.json());
+
+// In-memory database (Use MongoDB/PostgreSQL/Redis for production)
+const urlDatabase = new Map();
+
+// Helper function to validate URLs
+function isValidUrl(string) {
+  try {
+    const url = new URL(string);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch (_) {
+    return false;
+  }
+}
+
+// 1. POST /shorten - Create a short URL
+app.post('/shorten', (req, res) => {
+  const { originalUrl } = req.body;
+
+  // Validate input
+  if (!originalUrl || !isValidUrl(originalUrl)) {
+    return res.status(400).json({ error: 'Please provide a valid HTTP/HTTPS URL.' });
+  }
+
+  // Generate a 6-character random short code
+  const shortCode = crypto.randomBytes(3).toString('hex');
+
+  // Store in memory with click tracking
+  urlDatabase.set(shortCode, {
+    originalUrl,
+    clicks: 0,
+    createdAt: new Date()
+  });
+
+  const shortUrl = `${req.protocol}://${req.get('host')}/${shortCode}`;
+
+  res.status(201).json({
+    originalUrl,
+    shortUrl,
+    shortCode
+  });
+});
+
+// 2. GET /:shortCode - Redirect to the original URL
+app.get('/:shortCode', (req, res) => {
+  const { shortCode } = req.params;
+  const entry = urlDatabase.get(shortCode);
+
+  if (!entry) {
+    return res.status(404).json({ error: 'Short URL not found.' });
+  }
+
+  // Increment click count and redirect
+  entry.clicks += 1;
+  res.redirect(entry.originalUrl);
+});
+
+// 3. GET /stats/:shortCode - Get analytics for a short URL
+app.get('/stats/:shortCode', (req, res) => {
+  const { shortCode } = req.params;
+  const entry = urlDatabase.get(shortCode);
+
+  if (!entry) {
+    return res.status(404).json({ error: 'Short URL not found.' });
+  }
+
+  res.json({
+    shortCode,
+    originalUrl: entry.originalUrl,
+    clicks: entry.clicks,
+    createdAt: entry.createdAt
+  });
+});
+
+// Start the server
+app.listen(PORT, () => {
+  console.log(`URL Shortener API running at http://localhost:${PORT}`);
+});
+
