@@ -1046,11 +1046,70 @@ System design is the process of defining a software system’s architecture,
 
 HLD
 HLD is the process of designing the overall architecture of a software system. It defines major components, their responsibilities, communication flow, data storage, scaling strategy, security, and failure handling to satisfy functional and non-functional requirements.
+
+"High-Level Design is the overall architectural blueprint of a system. Before writing any code, it defines the major components—like the frontend, backend services, databases, caching, and API gateways—and how they communicate and scale to meet both functional and non-functional requirements like latency, security, and fault tolerance."
+
 example:
+// HLD Level: api-gateway/server.js
+// సిస్టమ్ మొత్తంలో ఏ రిక్వెస్ట్ ఏ సర్వీస్‌కు వెళ్లాలో నిర్ణయించే ఆర్కిటెక్చర్
+const express = require("express");
+const { createProxyMiddleware } = require("http-proxy-middleware");
+const app = express();
+
+// 1. User requests -> User Microservice (Port 4001)
+app.use("/api/users", createProxyMiddleware({ target: "http://user-service:4001" }));
+
+// 2. Order requests -> Order Microservice (Port 4002)
+app.use("/api/orders", createProxyMiddleware({ target: "http://order-service:4002" }));
+
+app.listen(3000, () => console.log("API Gateway running on port 3000"));
+
+
 
 LLD
 LLD is the detailed design of an individual component, module, or class. It defines classes, attributes, methods, interfaces, relationships, data structures, algorithms, validation rules, error handling, and database schema needed for implementation.
+
+"Low-Level Design is the code-level blueprint for a single component from the HLD. It focuses on how that module is actually implemented—defining the exact classes, functions, API request/response payloads, database schemas, design patterns, validation rules, and error handling."
+
 example :
+// LLD Level: order-service/OrderModule.js
+
+// 1. Database Schema (Mongoose / MongoDB)
+const orderSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
+  items: [{ productId: String, qty: Number, price: Number }],
+  totalAmount: { type: Number, required: true },
+  status: { type: String, enum: ["PENDING", "CONFIRMED", "FAILED"], default: "PENDING" }
+});
+const Order = mongoose.model("Order", orderSchema);
+
+// 2. Class & Methods (Business Logic + Validation + Error Handling)
+class OrderService {
+  // Method 1: Calculate Total
+  calculateTotal(items) {
+    return items.reduce((sum, item) => sum + item.price * item.qty, 0);
+  }
+
+  // Method 2: Create Order with Validation & Error Handling
+  async createOrder(userId, items) {
+    // Validation Rule
+    if (!items || items.length === 0) {
+      throw new Error("VALIDATION_ERROR: Cart cannot be empty");
+    }
+
+    try {
+      const totalAmount = this.calculateTotal(items);
+      const newOrder = await Order.create({ userId, items, totalAmount, status: "CONFIRMED" });
+      return newOrder;
+    } catch (err) {
+      // Error Handling
+      throw new Error("DB_ERROR: Failed to save order");
+    }
+  }
+}
+
+module.exports = new OrderService();
+
 
 
 | Term                 | Interview-ready definition                                                                           |

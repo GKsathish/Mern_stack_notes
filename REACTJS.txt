@@ -590,6 +590,47 @@ Follow-up questions:
 Interview-ready answer:
 useEffect handles side effects after render. I always provide correct dependencies and cleanup functions to prevent memory leaks, duplicate requests and stale data.
 
+useInsertionEffect is a specialized React Hook that runs synchronously before React makes any mutations to the DOM. 
+It was introduced in React 18 exclusively for CSS-in-JS library authors (like styled-components or Emotion) to inject dynamic <style> tags before layout calculations happen.
+
+import React, { useInsertionEffect, useState } from 'react';
+
+// Track already-injected styles so we don't add duplicates
+const injectedStyles = new Set();
+
+// Custom CSS-in-JS hook using useInsertionEffect
+function useDynamicStyle(className, cssRules) {
+  useInsertionEffect(() => {
+    // Runs BEFORE React updates the DOM
+    if (!injectedStyles.has(className)) {
+      injectedStyles.add(className);
+
+      const styleElement = document.createElement('style');
+      styleElement.textContent = `.${className} { ${cssRules} }`;
+      document.head.appendChild(styleElement);
+    }
+  }, [className, cssRules]);
+}
+
+export default function App() {
+  const [isActive, setIsActive] = useState(false);
+
+  const className = isActive ? 'btn-active' : 'btn-default';
+  const cssRules = isActive
+    ? 'background-color: #16a34a; color: white; padding: 10px 20px; border: none; border-radius: 6px;'
+    : 'background-color: #2563eb; color: white; padding: 10px 20px; border: none; border-radius: 6px;';
+
+  // Injects the CSS rule into <head> before the button renders in the DOM
+  useDynamicStyle(className, cssRules);
+
+  return (
+    <div style={{ padding: '20px' }}>
+      <button className={className} onClick={() => setIsActive(!isActive)}>
+        {isActive ? 'Active State' : 'Click to Toggle Style'}
+      </button>
+    </div>
+  );
+}
 --------------------------------------------------------------------
 3. useLayoutEffect VS useEffect
 
@@ -649,6 +690,55 @@ Follow-up questions:
 Interview-ready answer:
 useRef stores mutable values or DOM references without triggering re-render. I use it for DOM access, timers and values that should persist but do not affect UI.
 
+import { useRef } from 'react';
+
+function FocusInput() {
+  // 1. Create a ref initialized to null
+  const inputRef = useRef(null);
+
+  const handleFocus = () => {
+    // 3. Access the actual DOM node via .current
+    inputRef.current.focus();
+    inputRef.current.style.borderColor = 'blue';
+  };
+
+  return (
+    <div>
+      {/* 2. Attach the ref to the JSX element */}
+      <input ref={inputRef} type="text" placeholder="Type here..." />
+      <button onClick={handleFocus}>Focus Input</button>
+    </div>
+  );
+}
+
+
+import { useState, useRef } from 'react';
+
+function Stopwatch() {
+  const [seconds, setSeconds] = useState(0);
+  const timerRef = useRef(null); // Stores interval ID across renders
+
+  const startTimer = () => {
+    if (timerRef.current !== null) return; // Prevent multiple intervals
+
+    timerRef.current = setInterval(() => {
+      setSeconds((prev) => prev + 1);
+    }, 1000);
+  };
+
+  const stopTimer = () => {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  };
+
+  return (
+    <div>
+      <h3>Elapsed: {seconds}s</h3>
+      <button onClick={startTimer}>Start</button>
+      <button onClick={stopTimer}>Stop</button>
+    </div>
+  );
+}
 --------------------------------------------------------------------
 5. useMemo
 
@@ -677,6 +767,37 @@ Follow-up questions:
 Interview-ready answer:
 useMemo caches a calculated value. I use it only for expensive calculations or when stable object references are needed; otherwise it adds unnecessary complexity.
 
+import React, { useState, useMemo } from 'react';
+
+export default function App() {
+  const [count, setCount] = useState(1);
+  const [name, setName] = useState('Satish');
+
+  // useMemo ikkada 'count' value ni gurthu pettukuntundi (cache chesthundi)
+  const doubleCount = useMemo(() => {
+    console.log('Calculation run ayyindi!');
+    return count * 2;
+  }, [count]); // <-- Ikkada [count] icham kabatti, 'count' marithe ne ee function run avuthundi
+
+  return (
+    <div>
+      {/* Button 1: Count marithe calculation run avuthundi */}
+      <p>Double Count: {doubleCount}</p>
+      <button onClick={() => setCount(count + 1)}>
+        Count Penchu
+      </button>
+
+      <hr />
+
+      {/* Button 2: Name marithe calculation run AVVADU! */}
+      <p>Name: {name}</p>
+      <button onClick={() => setName('Kumar')}>
+        Name Marchu
+      </button>
+    </div>
+  );
+}
+
 --------------------------------------------------------------------
 6. useCallback
 
@@ -703,6 +824,37 @@ Follow-up questions:
 
 Interview-ready answer:
 useCallback keeps the same function reference across renders. I use it with React.memo when a child would otherwise re-render due to a new callback reference.
+
+import React, { useState, useCallback } from 'react';
+
+// Child component wrapped in React.memo (skips re-render if props don't change)
+const ChildButton = React.memo(({ onClick }) => {
+  console.log('ChildButton rendered!');
+  return <button onClick={onClick}>Click Child Button</button>;
+});
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  // Without useCallback: new function created on every render -> ChildButton re-renders
+  // With useCallback: same function reference kept -> ChildButton skips re-render
+  const handleChildClick = useCallback(() => {
+    console.log('Child button clicked!');
+  }, []); // Empty array [] = function never changes
+
+  return (
+    <div>
+      <h3>Count: {count}</h3>
+      <button onClick={() => setCount(count + 1)}>
+        Increment Count
+      </button>
+
+      <hr />
+
+      <ChildButton onClick={handleChildClick} />
+    </div>
+  );
+}
 
 --------------------------------------------------------------------
 7. React.memo
@@ -731,6 +883,41 @@ Follow-up questions:
 
 Interview-ready answer:
 React.memo prevents unnecessary child renders by shallow-comparing props. I use it for expensive components and combine it with useCallback or useMemo when function or object props are involved.
+
+import React, { useState } from 'react';
+
+// Wrapped in React.memo: ONLY re-renders when 'userName' changes
+const Greeting = React.memo(({ userName }) => {
+  console.log('Greeting component rendered!');
+  return <h3>Hello, {userName}!</h3>;
+});
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  const [name, setName] = useState('Satish');
+
+  return (
+    <div>
+      {/* Clicking this re-renders App, NOT Greeting */}
+      <button onClick={() => setCount(count + 1)}>
+        Count: {count}
+      </button>
+
+      {/* Clicking this changes 'name', so Greeting WILL re-render */}
+      <button onClick={() => setName('Kumar')}>
+        Change Name
+      </button>
+
+      <Greeting userName={name} />
+    </div>
+  );
+}
+
+Prop Type Passed to React.memo Child,What Happens Without Optimization,How to Fix It
+"Primitive (string, number, boolean)",'Satish' === 'Satish' (true) -> Skips re-render,Nothing needed
+"Object or Array ({ a: 1 }, [1, 2])",{ a: 1 } === { a: 1 } (false) -> Re-renders every time,Wrap prop in useMemo
+Function (() => {}),fn1 === fn2 (false) -> Re-renders every time,Wrap function in useCallback
+
 
 ====================================================================
 DAY 4: ADVANCED HOOKS
@@ -798,6 +985,55 @@ function reducer(state, action) {
     default:
       return state;
   }
+}
+
+import React, { useReducer } from 'react';
+
+// 1. Initial State
+const initialState = { count: 0, step: 1 };
+
+// 2. Reducer Function (Pure function: no API calls or mutations)
+function counterReducer(state, action) {
+  switch (action.type) {
+    case 'INCREMENT':
+      return { ...state, count: state.count + state.step };
+    case 'DECREMENT':
+      return { ...state, count: state.count - state.step };
+    case 'SET_STEP':
+      return { ...state, step: action.payload };
+    case 'RESET':
+      return initialState;
+    default:
+      return state;
+  }
+}
+
+export default function CounterApp() {
+  // 3. Hook Initialization
+  const [state, dispatch] = useReducer(counterReducer, initialState);
+
+  return (
+    <div>
+      <h2>Count: {state.count}</h2>
+
+      <label>
+        Step:
+        <input
+          type="number"
+          value={state.step}
+          onChange={(e) =>
+            dispatch({ type: 'SET_STEP', payload: Number(e.target.value) })
+          }
+        />
+      </label>
+
+      <div>
+        <button onClick={() => dispatch({ type: 'INCREMENT' })}>+</button>
+        <button onClick={() => dispatch({ type: 'DECREMENT' })}>-</button>
+        <button onClick={() => dispatch({ type: 'RESET' })}>Reset</button>
+      </div>
+    </div>
+  );
 }
 
 Use case:

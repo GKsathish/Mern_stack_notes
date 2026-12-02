@@ -192,6 +192,8 @@ db.users.find({}, { name: 1, email: 1, _id: 0 });
 - 0 means exclude the field.
 - _id is included by default, unless explicitly excluded.
 
+db.user.find({ role: "admin" }, { name: 1 }).sort({ email: -1 });
+
 Sorting:
 Interview definition: Sorting in MongoDB is used to arrange query results in ascending or descending order based on one or more fields.
 

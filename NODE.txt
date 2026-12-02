@@ -930,6 +930,7 @@ dotenv is a Node.js package that loads variables from a .env file into process.e
 
 .env is a file used to store environment variables like PORT, DB_URL, and JWT_SECRET.
 
+security and  Protecting secrets,Environment specific configuration,system and os behaviour,feature flag
 ====================================================================
 DAY 4: ERRORS AND PRODUCTION RELIABILITY
 ====================================================================
