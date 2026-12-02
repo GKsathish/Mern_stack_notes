@@ -1650,3 +1650,156 @@ Topics:
 10. Todo app full stack
 11. E-commerce cart with checkout flow
 12. Notification system with Socket.io
+
+
+
+
+MERN INTERVIEW CODING QUESTION BANK (⭐ = most asked)
+
+JAVASCRIPT (35)
+[ ] 1. ⭐ Implement debounce
+[ ] 2. ⭐ Implement throttle
+[ ] 3. ⭐ Implement Promise.all
+[ ] 4. Implement Promise.allSettled, race and any
+[ ] 5. ⭐ Retry an async function with exponential backoff
+[ ] 6. Implement Function.prototype.bind
+[ ] 7. Implement call and apply
+[ ] 8. Memoize a function (multiple arguments)
+[ ] 9. ⭐ Deep clone an object (nested, arrays, dates)
+[ ] 10. Implement curry(fn): add(1)(2)(3)
+[ ] 11. Implement compose and pipe
+[ ] 12. Implement once(fn)
+[ ] 13. Implement EventEmitter (on, off, emit, once)
+[ ] 14. Implement Array map, filter and reduce
+[ ] 15. Promise task queue with concurrency limit
+[ ] 16. Implement a simple Promise from scratch
+[ ] 17. Implement JSON.stringify for basic types
+[ ] 18. Implement an LRU cache
+[ ] 19. Flatten a nested array without flat()
+[ ] 20. ⭐ Group an array of objects by a key
+[ ] 21. Remove duplicates from an array (3 ways)
+[ ] 22. Intersection and union of two arrays
+[ ] 23. Merge two sorted arrays
+[ ] 24. Rotate an array by k positions
+[ ] 25. Sort an array of objects by multiple fields
+[ ] 26. Flatten a nested object ({a:{b:1}} -> {"a.b":1})
+[ ] 27. First non-repeating character in a string
+[ ] 28. Palindrome and anagram check
+[ ] 29. Two Sum (brute force, then hashmap O(n))
+[ ] 30. Longest substring without repeating characters
+[ ] 31. Valid parentheses
+[ ] 32. Reverse words in a sentence
+[ ] 33. Max subarray sum (Kadane)
+[ ] 34. Word frequency count in a paragraph
+[ ] 35. Binary search (iterative and recursive)
+Output prediction:
+[ ] Closures in loops (var vs let)
+[ ] Event loop order (setTimeout, Promise, nextTick)
+[ ] this in regular vs arrow functions
+[ ] Hoisting and temporal dead zone
+[ ] Prototype chain and new keyword
+[ ] == vs === and type coercion
+
+REACT (30)
+[ ] 1. ⭐ Debounced search with pagination and request cancellation
+[ ] 2. ⭐ Custom useFetch hook (TypeScript generics)
+[ ] 3. Custom useDebounce hook
+[ ] 4. Custom useLocalStorage hook
+[ ] 5. Custom usePrevious hook
+[ ] 6. Custom useOnClickOutside hook
+[ ] 7. Custom useThrottle hook
+[ ] 8. Counter with useReducer
+[ ] 9. Todo app (add, edit, delete, filter)
+[ ] 10. Reusable modal with portal and Esc to close
+[ ] 11. Reusable dropdown with outside click close
+[ ] 12. Tabs component
+[ ] 13. Accordion component
+[ ] 14. Star rating component
+[ ] 15. Toast system using Context
+[ ] 16. Theme toggle (dark/light) using Context
+[ ] 17. Form with validation and disabled submit
+[ ] 18. Multi-step form with progress indicator
+[ ] 19. Autocomplete or typeahead input
+[ ] 20. Sortable and filterable data table
+[ ] 21. Pagination component
+[ ] 22. Infinite scroll with IntersectionObserver
+[ ] 23. Image carousel
+[ ] 24. OTP input (auto-focus, paste)
+[ ] 25. ⭐ Protected route by user role (RBAC in UI)
+[ ] 26. ⭐ Optimize slow list: memo, useCallback, useMemo
+[ ] 27. Lazy-load routes with React.lazy and Suspense
+[ ] 28. ⭐ Live WebSocket table without extra re-renders
+[ ] 29. Error boundary component
+[ ] 30. Redux Toolkit slice with async thunk
+
+NODE.JS AND EXPRESS (30)
+[ ] 1. ⭐ JWT authenticate and authorize(...roles) middleware
+[ ] 2. Refresh token flow
+[ ] 3. Password hashing with bcrypt
+[ ] 4. ⭐ Rate limiter middleware from scratch
+[ ] 5. CORS and Helmet setup
+[ ] 6. Prevent NoSQL injection, sanitize input
+[ ] 7. ⭐ Centralized error handler with custom errors
+[ ] 8. CRUD REST API with Joi or Zod validation
+[ ] 9. Pagination, search and sorting endpoint
+[ ] 10. Generic schema-based validation middleware
+[ ] 11. API versioning (/v1, /v2)
+[ ] 12. Async handler wrapper
+[ ] 13. Logging middleware (method, URL, status, time)
+[ ] 14. In-memory caching middleware with TTL
+[ ] 15. File upload with Multer (type and size limits)
+[ ] 16. ⭐ Idempotency key middleware for payments
+[ ] 17. Webhook with signature verification
+[ ] 18. Health check and graceful shutdown
+[ ] 19. Event loop phases, nextTick vs setImmediate
+[ ] 20. Read a large file using streams
+[ ] 21. Pipe a file download through a stream
+[ ] 22. Custom EventEmitter class
+[ ] 23. Cluster or worker threads
+[ ] 24. Environment config (dotenv)
+[ ] 25. ⭐ Socket.io server broadcasting live updates
+[ ] 26. Socket.io rooms and authenticated sockets
+[ ] 27. Axios call with timeout, retry and fallback
+[ ] 28. Cron job with node-cron
+[ ] 29. Nodemailer with a queue
+[ ] 30. Dockerize Node app behind Nginx
+
+MONGODB (15)
+[ ] 1. ⭐ Daily transaction analytics (aggregation)
+[ ] 2. Top 5 users by successful payment amount
+[ ] 3. $lookup to join users and transactions
+[ ] 4. $match placement and pipeline optimization
+[ ] 5. Monthly revenue with $group and $dateToString
+[ ] 6. Pagination: skip/limit vs cursor-based
+[ ] 7. ⭐ Index design for search plus date range
+[ ] 8. Compound index and ESR rule
+[ ] 9. Use explain() to find slow queries
+[ ] 10. Wallet schema design
+[ ] 11. Atomic balance update with $inc
+[ ] 12. MongoDB transactions with sessions
+[ ] 13. Embedding vs referencing
+[ ] 14. Soft delete implementation
+[ ] 15. Find and clean duplicate records
+
+TYPESCRIPT (10)
+[ ] 1. Typed useFetch<T> hook
+[ ] 2. Typed Express request with req.user
+[ ] 3. interface vs type
+[ ] 4. Utility types: Partial, Pick, Omit, Record
+[ ] 5. Discriminated unions for API states
+[ ] 6. Generic groupBy<T, K>
+[ ] 7. Type guards and narrowing
+[ ] 8. Typed Redux Toolkit store and hooks
+[ ] 9. Zod schema with inferred types
+[ ] 10. unknown vs any vs never
+
+FULL STACK AND SYSTEM DESIGN (8)
+[ ] 1. ⭐ Mini project: login + role-based dashboard
+[ ] 2. Payment or recharge flow with retry and status tracking
+[ ] 3. Real-time admin dashboard design (WebSocket, scaling)
+[ ] 4. Notification system design
+[ ] 5. URL shortener design
+[ ] 6. ⭐ Reduce dashboard load time from 4.5s to 3s
+[ ] 7. File upload with progress, resume and S3
+[ ] 8. Deployment: Nginx, SSL, PM2, CI/CD
+

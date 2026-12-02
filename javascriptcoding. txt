@@ -812,3 +812,106 @@ INTERVIEW NOTES
 
 END OF JAVASCRIPT CODING PRACTICE
 
+debouncing :
+===========
+function debouncefunction(fn, delay) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      fn.apply(this, args);
+    }, delay);
+  };
+} // <-- Added missing closing brace
+
+function funcapi() {
+  console.log("api calling");
+}
+
+const inputsearch = debouncefunction(funcapi, 500);
+
+// Call the returned debounced function instead of logging it
+setInterval(()=>  inputsearch(),1000); 
+setTimeout(()=>  inputsearch(),2000); 
+setTimeout(()=>  inputsearch(),3000); 
+
+
+
+Throttling:
+===========
+
+fun// 1. The Throttle Function
+function throttle(fn, delay) {
+  let isWaiting = false;
+
+  return function (...args) {
+    if (isWaiting) return; // Ignore calls while in cooldown
+
+    fn.apply(this, args);  // Run immediately
+    isWaiting = true;      // Start cooldown
+
+    setTimeout(() => {
+      isWaiting = false;   // End cooldown after delay
+    }, delay);
+  };
+}
+
+// 2. The Function You Want to Protect
+function fetchData(query) {
+  console.log(`API Called with "${query}" at ${new Date().toLocaleTimeString()}`);
+}
+
+// 3. Create the Throttled Version (max 1 call per 2 seconds)
+const throttledFetch = throttle(fetchData, 2000);
+
+// 4. Simulate a user spamming clicks every 500ms for 5 seconds
+let clickCount = 0;
+const spamInterval = setInterval(() => {
+  clickCount++;
+  console.log(`User clicked #${clickCount}`);
+  throttledFetch("shoes");
+
+  if (clickCount === 10) {
+    clearInterval(spamInterval);
+  }
+}, 500);
+
+
+promiseall :
+
+const allordersr= () =>{
+  return new Promise((resolve,reject)=>{
+    setTimeout(()=>{
+       resolve("returned")
+    },1000)
+  })
+}
+
+const allordersp= () =>{
+  return new Promise((resolve,reject)=>{
+    setTimeout(()=>{
+       resolve("processed")
+    },2000)
+  })
+}
+const allordersd= () =>{
+  return new Promise((resolve,reject)=>{
+    setTimeout(()=>{
+       resolve("dispatched")
+    },3000)
+  })
+}
+async function checkAllOrders() {
+  try {
+    const output = await Promise.all([
+      allordersp(),
+      allordersr(),
+      allordersd(),
+    ]);
+    console.log(output);
+  } catch (error) {
+    console.error("Failed:", error);
+  }
+}
+
+checkAllOrders();

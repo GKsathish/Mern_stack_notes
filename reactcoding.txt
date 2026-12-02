@@ -351,3 +351,124 @@ function Accordion() {
 }
 
 export default Accordion;
+
+
+custom useDebounce hook:
+=======================
+
+import { useRef, useEffect, useCallback } from "react";
+
+const useDebounce = (fn, delay) => {
+  const timerRef = useRef(null);
+
+  // Clear timer if the component unmounts
+  useEffect(() => {
+    return () => clearTimeout(timerRef.current);
+  }, []);
+
+  return useCallback(
+    function (...args) {
+      clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        fn.apply(this, args);
+      }, delay);
+    },
+    [fn, delay]
+  );
+};
+
+export default useDebounce;
+
+import { useState } from "react";
+import useDebounce from "./useDebounce";
+
+function SearchInput() {
+  const [query, setQuery] = useState("");
+
+  const fetchResults = (searchTerm) => {
+    console.log("API calling with:", searchTerm);
+  };
+
+  const debouncedSearch = useDebounce(fetchResults, 500);
+
+  const handleChange = (e) => {
+    setQuery(e.target.value);
+    debouncedSearch(e.target.value);
+  };
+
+  return <input value={query} onChange={handleChange} placeholder="Search..." />;
+}
+
+
+simpleway 
+import { useState, useEffect } from "react";
+
+const useDebounce = (value, delay) => {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+
+  return debouncedValue;
+};
+
+export default useDebounce;
+
+const [query, setQuery] = useState("");
+const debouncedQuery = useDebounce(query, 500);
+
+useEffect(() => {
+  if (debouncedQuery) {
+    console.log("API calling with:", debouncedQuery);
+  }
+}, [debouncedQuery]);
+
+ Custom useLocalStorage hook
+============================
+import { useState } from "react";
+
+const useLocalStorage = (key, initialValue) => {
+  const [value, setValue] = useState(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      return saved ? JSON.parse(saved) : initialValue;
+    } catch (error) {
+      console.error(error);
+      return initialValue;
+    }
+  });
+
+  const updateValue = (newValue) => {
+    try {
+      setValue(newValue);
+      localStorage.setItem(key, JSON.stringify(newValue));
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  return [value, updateValue];
+};
+
+export default useLocalStorage;
+
+
+import useLocalStorage from "./useLocalStorage";
+
+function UserProfile() {
+  const [user, setUser] = useLocalStorage("user", { name: "Guest", loggedIn: false });
+
+  return (
+    <div>
+      <p>Current User: {user.name}</p>
+      <button onClick={() => setUser({ name: "Alex", loggedIn: true })}>
+        Log In as Alex
+      </button>
+    </div>
+  );
+}
