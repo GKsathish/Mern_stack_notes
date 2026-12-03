@@ -1,0 +1,1434 @@
+```text
+HTML/CSS + BROWSER AND WEB NOTES
+WITH IMPORTANT HTML TOPICS, CSS TOPICS, HTML EXECUTION FLOW, AND SUBTOPICS
+
+========================================
+HTML BASICS
+========================================
+
+1. WHAT IS HTML
+
+Definition:
+HTML means HyperText Markup Language. It is used to create the structure and content of a web page.
+
+Example:
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="This is my personal website">
+    <title>My Website</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.ico">
+
+    <script defer src="script.js"></script>
+  </head>
+
+  <body>
+    <h1>Hello World</h1>
+    <p>This is a paragraph.</p>
+  </body>
+</html>
+
+Subtopics:
+- HTML structure
+- DOCTYPE
+- html tag
+- head tag
+- body tag
+- headings
+- paragraphs
+- links
+- images
+- lists
+- tables
+- div and span
+- comments
+- HTML entities
+
+Important HTML tags:
+- <h1> to <h6>: Headings
+- <p>: Paragraph
+- <a>: Link
+- <img>: Image
+- <ul>: Unordered list
+- <ol>: Ordered list
+- <li>: List item
+- <table>: Table
+- <div>: Block container
+- <span>: Inline container
+
+========================================
+HTML EXECUTION FLOW
+========================================
+
+When a user opens an HTML file in a browser, the browser follows this flow:
+
+1. Browser receives the HTML file.
+2. Browser reads the HTML from top to bottom.
+3. Browser creates the DOM tree.
+4. Browser finds CSS files or <style> tags.
+5. Browser creates the CSSOM tree.
+6. Browser combines DOM and CSSOM to create the render tree.
+7. Browser calculates layout and position of elements.
+8. Browser paints the page on the screen.
+9. Browser executes JavaScript if <script> tag is present.
+10. Browser updates the page if JavaScript changes the DOM.
+
+HTML execution flow:
+
+HTML file -> Browser parsing -> DOM creation -> CSS loading -> CSSOM creation -> Render tree -> Layout -> Paint -> JavaScript execution -> Page display
+
+Example:
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Hello</h1>
+    <script src="script.js"></script>
+  </body>
+</html>
+
+Flow:
+1. Browser reads <!DOCTYPE html>
+2. Browser creates html element
+3. Browser reads head section
+4. Browser loads style.css
+5. Browser reads body section
+6. Browser creates h1 element
+7. Browser loads script.js
+8. Browser applies CSS
+9. Browser displays the page
+
+Important point:
+JavaScript placed in the head can block HTML parsing. To avoid this, use:
+
+<script defer src="script.js"></script>
+
+or place the script before the closing body tag:
+
+<script src="script.js"></script>
+</body>
+
+========================================
+HTML ATTRIBUTES
+========================================
+
+Definition:
+Attributes provide extra information about HTML elements.
+
+Example:
+
+<img src="dog.jpg" alt="Dog image" width="300">
+
+<a href="https://google.com" target="_blank">Google</a>
+
+Subtopics:
+- src
+- href
+- alt
+- target
+- id
+- class
+- style
+- title
+- data attributes
+- disabled
+- readonly
+- value
+
+Important attributes:
+- id: Unique identifier
+- class: Used for CSS and JavaScript
+- src: Source of image or script
+- href: Link destination
+- alt: Image alternative text
+- target: Opens link in new tab
+
+========================================
+HTML LINKS AND IMAGES
+========================================
+
+Definition:
+Links are used to navigate from one page to another. Images are used to display pictures.
+
+Example:
+
+<a href="https://google.com">Visit Google</a>
+
+<img src="photo.jpg" alt="Profile photo">
+
+Subtopics:
+- Internal links
+- External links
+- Anchor links
+- target="_blank"
+- image source
+- image alt text
+- image width and height
+- responsive images
+
+========================================
+HTML LISTS
+========================================
+
+Definition:
+Lists are used to display items in an ordered or unordered format.
+
+Example:
+
+<ul>
+  <li>HTML</li>
+  <li>CSS</li>
+  <li>JavaScript</li>
+</ul>
+
+<ol>
+  <li>First</li>
+  <li>Second</li>
+  <li>Third</li>
+</ol>
+
+Subtopics:
+- Unordered list
+- Ordered list
+- List items
+- Nested lists
+- List styling
+
+========================================
+HTML TABLES
+========================================
+
+Definition:
+Tables are used to display data in rows and columns.
+
+Example:
+
+<table>
+  <tr>
+    <th>Name</th>
+    <th>Age</th>
+  </tr>
+  <tr>
+    <td>John</td>
+    <td>25</td>
+  </tr>
+</table>
+
+Subtopics:
+- table
+- tr
+- th
+- td
+- thead
+- tbody
+- tfoot
+- colspan
+- rowspan
+
+========================================
+HTML FORMS AND VALIDATION
+========================================
+
+Definition:
+Forms are used to collect user input. Validation checks whether the entered data is correct.
+
+Example:
+
+<form>
+  <label for="email">Email</label>
+  <input type="email" id="email" required>
+
+  <label for="password">Password</label>
+  <input type="password" id="password" minlength="8" required>
+
+  <button type="submit">Submit</button>
+</form>
+
+Subtopics:
+- Input types
+- Labels
+- Placeholders
+- Required fields
+- Email validation
+- Password validation
+- Number validation
+- Date validation
+- File upload
+- Radio buttons
+- Checkboxes
+- Dropdowns
+- Textarea
+- Submit button
+- Client-side validation
+- Server-side validation
+
+Common validation attributes:
+- required
+- type="email"
+- minlength
+- maxlength
+- pattern
+- min
+- max
+
+Client-side validation improves user experience, but server-side validation is also necessary for security.
+
+========================================
+SEMANTIC HTML
+========================================
+
+Definition:
+Semantic HTML means using HTML tags that clearly describe the meaning of the content.
+
+Example:
+
+<header>Website Header</header>
+<nav>Navigation Menu</nav>
+<main>Main Content</main>
+<article>Blog Post</article>
+<footer>Website Footer</footer>
+
+Subtopics:
+- Header tag
+- Navigation tag
+- Main tag
+- Section tag
+- Article tag
+- Aside tag
+- Footer tag
+- Figure and figcaption
+
+Benefits:
+- Improves SEO
+- Helps screen readers understand the page
+- Makes code easier to read and maintain
+- Improves accessibility
+
+========================================
+HTML ACCESSIBILITY
+========================================
+
+Definition:
+Accessibility means making a website usable for all users, including people with disabilities.
+
+Example:
+
+<img src="dog.jpg" alt="A brown dog playing in a park">
+
+<label for="email">Email</label>
+<input type="email" id="email">
+
+Subtopics:
+- Alt text
+- Labels
+- Keyboard navigation
+- Color contrast
+- ARIA attributes
+- Screen readers
+- Focus management
+- Semantic HTML
+- Accessible forms
+- Accessible buttons
+
+Accessibility best practices:
+- Use alt text for images
+- Use labels for form inputs
+- Use semantic HTML tags
+- Maintain good color contrast
+- Support keyboard navigation
+- Use aria-label when needed
+
+========================================
+HTML MEDIA
+========================================
+
+Definition:
+HTML media tags are used to add audio and video to a web page.
+
+Example:
+
+<video controls>
+  <source src="video.mp4" type="video/mp4">
+</video>
+
+<audio controls>
+  <source src="audio.mp3" type="audio/mp3">
+</audio>
+
+Subtopics:
+- video tag
+- audio tag
+- source tag
+- controls
+- autoplay
+- muted
+- poster
+- iframe
+
+========================================
+HTML IFRAMES
+========================================
+
+Definition:
+An iframe is used to embed another webpage inside the current webpage.
+
+Example:
+
+<iframe src="https://www.youtube.com" width="500" height="300"></iframe>
+
+Subtopics:
+- iframe
+- src
+- width
+- height
+- title
+- security concerns
+- clickjacking
+
+========================================
+CSS BASICS
+========================================
+
+Definition:
+CSS means Cascading Style Sheets. It is used to style HTML elements.
+
+Example:
+
+h1 {
+  color: blue;
+  font-size: 32px;
+}
+
+Subtopics:
+- CSS syntax
+- Selectors
+- Properties
+- Values
+- Inline CSS
+- Internal CSS
+- External CSS
+- Comments
+- CSS units
+
+CSS syntax:
+
+selector {
+  property: value;
+}
+
+========================================
+CSS SELECTORS
+========================================
+
+Definition:
+CSS selectors are used to select HTML elements for styling.
+
+Example:
+
+p {
+  color: gray;
+}
+
+.card {
+  background: white;
+}
+
+#title {
+  color: red;
+}
+
+Subtopics:
+- Element selector
+- Class selector
+- ID selector
+- Universal selector
+- Group selector
+- Descendant selector
+- Child selector
+- Attribute selector
+- Pseudo-class
+- Pseudo-element
+
+Examples:
+
+/* Element selector */
+p {
+  color: gray;
+}
+
+/* Class selector */
+.card {
+  background: white;
+}
+
+/* ID selector */
+#title {
+  color: red;
+}
+
+/* Pseudo-class */
+button:hover {
+  background-color: blue;
+}
+
+/* Pseudo-element */
+p::first-line {
+  font-weight: bold;
+}
+
+========================================
+BOX MODEL
+========================================
+
+Definition:
+Every HTML element is treated as a box. The box model has four parts.
+
+Box model order:
+
+Content -> Padding -> Border -> Margin
+
+Example:
+
+.box {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid black;
+  margin: 10px;
+}
+
+Subtopics:
+- Content
+- Padding
+- Border
+- Margin
+- Width and height
+- box-sizing
+- border-box
+- content-box
+
+Explanation:
+- Content: Actual text, image, or element
+- Padding: Space inside the border
+- Border: Line around the padding
+- Margin: Space outside the border
+
+* {
+  box-sizing: border-box;
+}
+
+box-sizing: border-box makes the element width include padding and border.
+
+========================================
+CSS SPECIFICITY
+========================================
+
+Definition:
+Specificity decides which CSS rule is applied when multiple rules target the same element.
+
+Order from lowest to highest:
+
+Element < Class < ID < Inline style
+
+Example:
+
+p {
+  color: gray;
+}
+
+.text {
+  color: blue;
+}
+
+#title {
+  color: red;
+}
+
+<p id="title" class="text">Hello</p>
+
+The text will be red because #title has the highest specificity.
+
+Subtopics:
+- Element selector
+- Class selector
+- ID selector
+- Inline style
+- !important
+- CSS inheritance
+- CSS cascade
+- Selector priority
+
+========================================
+STACKING CONTEXT
+========================================
+
+Definition:
+A stacking context controls how elements overlap on a web page. z-index controls which element appears on top.
+
+Example:
+
+.modal {
+  position: fixed;
+  z-index: 100;
+}
+
+Subtopics:
+- z-index
+- position
+- relative
+- absolute
+- fixed
+- sticky
+- stacking order
+- overlapping elements
+
+z-index works only when the element has a position value such as relative, absolute, fixed, or sticky.
+
+========================================
+FLEXBOX
+========================================
+
+Definition:
+Flexbox is used to create one-dimensional layouts, either in a row or a column.
+
+Example:
+
+.container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+<div class="container">
+  <div>Left</div>
+  <div>Right</div>
+</div>
+
+Subtopics:
+- display: flex
+- flex-direction
+- justify-content
+- align-items
+- flex-wrap
+- gap
+- flex-grow
+- flex-shrink
+- flex-basis
+- order
+- align-self
+
+Important Flexbox properties:
+- flex-direction: row or column
+- justify-content: horizontal alignment
+- align-items: vertical alignment
+- gap: space between items
+
+========================================
+CSS GRID
+========================================
+
+Definition:
+CSS Grid is used to create two-dimensional layouts with rows and columns.
+
+Example:
+
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+}
+
+This creates three equal columns.
+
+Subtopics:
+- display: grid
+- grid-template-columns
+- grid-template-rows
+- grid-column
+- grid-row
+- grid-area
+- gap
+- justify-items
+- align-items
+- grid auto placement
+
+Use Flexbox for simple rows or columns, and Grid for complete page layouts.
+
+========================================
+POSITIONING
+========================================
+
+Definition:
+Positioning controls how an element is placed on a web page.
+
+Position values:
+
+- static: Default positioning
+- relative: Moves relative to its normal position
+- absolute: Positioned relative to nearest positioned parent
+- fixed: Fixed relative to the browser window
+- sticky: Becomes fixed while scrolling
+
+Example:
+
+.button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+Subtopics:
+- static
+- relative
+- absolute
+- fixed
+- sticky
+- top
+- right
+- bottom
+- left
+- parent and child positioning
+
+========================================
+Z-INDEX
+========================================
+
+Definition:
+z-index decides which element appears above another element.
+
+Example:
+
+.modal {
+  position: fixed;
+  z-index: 100;
+}
+
+Subtopics:
+- z-index
+- stacking context
+- position
+- overlapping elements
+- negative z-index
+
+Higher z-index means the element appears on top.
+
+========================================
+RESPONSIVE DESIGN
+========================================
+
+Definition:
+Responsive design means a website adjusts its layout for different screen sizes such as mobile, tablet, and desktop.
+
+Example:
+
+.container {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+}
+
+Subtopics:
+- Mobile-first design
+- Desktop-first design
+- Breakpoints
+- Media queries
+- Relative units
+- Flexible images
+- Viewport meta tag
+- Responsive navigation
+- Responsive grids
+
+Use relative units such as %, rem, em, vh, and vw instead of only fixed pixels.
+
+========================================
+MEDIA QUERIES
+========================================
+
+Definition:
+Media queries apply CSS only when a condition is true.
+
+Example:
+
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+  }
+}
+
+Subtopics:
+- max-width
+- min-width
+- screen
+- print
+- orientation
+- breakpoints
+- mobile-first media queries
+
+This reduces font size on screens smaller than 600px.
+
+========================================
+CSS VARIABLES
+========================================
+
+Definition:
+CSS variables store reusable values.
+
+Example:
+
+:root {
+  --primary-color: blue;
+  --font-size: 16px;
+}
+
+button {
+  background-color: var(--primary-color);
+  font-size: var(--font-size);
+}
+
+Subtopics:
+- Declaring variables
+- Using variables
+- Root variables
+- Changing variables
+- Theme switching
+- Reusable colors
+- Reusable spacing
+
+========================================
+SCSS
+========================================
+
+Definition:
+SCSS is a CSS preprocessor that provides extra features such as variables, nesting, mixins, and functions.
+
+Example:
+
+$primary-color: blue;
+
+.button {
+  background-color: $primary-color;
+
+  &:hover {
+    background-color: darkblue;
+  }
+}
+
+Subtopics:
+- Variables
+- Nesting
+- Mixins
+- Functions
+- Partials
+- Import
+- Inheritance
+- Operators
+
+========================================
+CSS MODULES
+========================================
+
+Definition:
+CSS Modules create locally scoped class names, which prevents CSS class name conflicts.
+
+Example:
+
+import styles from "./Button.module.css";
+
+<button className={styles.button}>Click</button>
+
+Subtopics:
+- Local scope
+- Class name conflicts
+- React CSS Modules
+- Global styles
+- Composition
+
+========================================
+TAILWIND CSS
+========================================
+
+Definition:
+Tailwind is a utility-first CSS framework. It provides ready-made CSS classes.
+
+Example:
+
+<button class="bg-blue-500 text-white px-4 py-2 rounded">
+  Submit
+</button>
+
+Subtopics:
+- Utility classes
+- Colors
+- Spacing
+- Typography
+- Flexbox utilities
+- Grid utilities
+- Responsive utilities
+- Hover states
+- Dark mode
+- Custom configuration
+
+========================================
+CSS TRANSITIONS
+========================================
+
+Definition:
+Transition smoothly changes a CSS property when its value changes.
+
+Example:
+
+.button {
+  transition: background-color 0.3s ease;
+}
+
+.button:hover {
+  background-color: blue;
+}
+
+Subtopics:
+- transition-property
+- transition-duration
+- transition-timing-function
+- transition-delay
+- hover transition
+- multiple transitions
+
+========================================
+CSS ANIMATIONS
+========================================
+
+Definition:
+Animation is used to create movement or visual changes using keyframes.
+
+Example:
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.box {
+  animation: fade 1s ease;
+}
+
+Subtopics:
+- @keyframes
+- animation-name
+- animation-duration
+- animation-delay
+- animation-iteration-count
+- animation-direction
+- animation-fill-mode
+- infinite animation
+
+========================================
+CSS TRANSFORM
+========================================
+
+Definition:
+Transform is used to move, rotate, scale, or skew an element.
+
+Example:
+
+.box {
+  transform: translateX(50px) rotate(45deg) scale(1.2);
+}
+
+Subtopics:
+- translate
+- rotate
+- scale
+- skew
+- transform-origin
+- 2D transform
+- 3D transform
+
+========================================
+CSS PERFORMANCE
+========================================
+
+Definition:
+CSS performance means improving how quickly the browser renders and updates styles.
+
+For better performance:
+- Use transform and opacity for animations
+- Avoid animating width, height, top, and left
+- Avoid too many large shadows and filters
+- Use will-change carefully
+- Reduce unused CSS
+- Avoid complex selectors
+
+Example:
+
+.box {
+  transform: translateX(100px);
+  opacity: 0.5;
+}
+
+Subtopics:
+- Reflow
+- Repaint
+- GPU acceleration
+- transform
+- opacity
+- will-change
+- CSS file size
+- Unused CSS
+
+========================================
+BROWSER RENDERING
+========================================
+
+Definition:
+The browser converts HTML, CSS, and JavaScript into a visible web page.
+
+Flow:
+
+HTML -> DOM
+CSS -> CSSOM
+DOM + CSSOM -> Render Tree
+Layout -> Paint -> Composite
+
+Subtopics:
+- HTML parsing
+- CSS parsing
+- DOM creation
+- CSSOM creation
+- Render tree
+- Layout
+- Paint
+- Composite
+- JavaScript execution
+
+========================================
+CRITICAL RENDERING PATH
+========================================
+
+Definition:
+The critical rendering path is the sequence a browser follows to display a webpage.
+
+Flow:
+
+Parse HTML -> Create DOM
+Parse CSS -> Create CSSOM
+Combine DOM and CSSOM -> Render Tree
+Layout -> Paint -> Composite
+
+Subtopics:
+- DOM
+- CSSOM
+- Render tree
+- Layout
+- Paint
+- Composite
+- Blocking CSS
+- Blocking JavaScript
+- Page load optimization
+
+Reducing blocking CSS and JavaScript improves page loading speed.
+
+========================================
+DOM VS BOM
+========================================
+
+Definition:
+DOM means Document Object Model. It represents the HTML page structure.
+
+BOM means Browser Object Model. It represents browser features.
+
+Examples:
+
+// DOM
+document.getElementById("title");
+
+// BOM
+window.location.href;
+window.alert("Hello");
+
+Subtopics:
+- DOM tree
+- DOM manipulation
+- getElementById
+- querySelector
+- createElement
+- appendChild
+- window object
+- location object
+- history object
+- navigator object
+
+========================================
+REFLOW VS REPAINT
+========================================
+
+Definition:
+Reflow means the browser recalculates the layout because element size or position changed.
+
+Repaint means the browser redraws the pixels without changing the layout.
+
+Example:
+
+/* Reflow */
+width: 200px;
+
+/* Repaint */
+background-color: red;
+
+Subtopics:
+- Layout calculation
+- Paint process
+- Composite process
+- transform
+- opacity
+- animation performance
+- layout thrashing
+
+transform and opacity are usually better for animations because they avoid layout recalculation.
+
+========================================
+HTTP VS HTTPS
+========================================
+
+Definition:
+HTTP is a protocol used to transfer data between browser and server. HTTPS is the secure version of HTTP.
+
+HTTP is not encrypted, while HTTPS is encrypted using TLS.
+
+HTTP data can be read by attackers, but HTTPS data is protected.
+
+HTTP uses port 80, while HTTPS uses port 443.
+
+Example:
+
+http://example.com  -> insecure
+https://example.com -> secure
+
+Subtopics:
+- HTTP request
+- HTTP response
+- HTTP methods
+- Status codes
+- TLS
+- SSL certificate
+- Encryption
+- Port 80
+- Port 443
+
+========================================
+DNS
+========================================
+
+Definition:
+DNS means Domain Name System. It converts a domain name into an IP address.
+
+Example:
+
+google.com -> 142.250.183.14
+
+Subtopics:
+- Domain name
+- IP address
+- DNS resolver
+- DNS lookup
+- DNS records
+- Caching
+- Root server
+- Name server
+
+========================================
+TCP VS UDP
+========================================
+
+Definition:
+TCP and UDP are transport layer protocols used to send data over the internet.
+
+TCP is reliable and ensures data delivery.
+
+UDP is faster but less reliable and does not guarantee delivery.
+
+TCP is used for websites and email.
+
+UDP is used for video calls and gaming.
+
+Subtopics:
+- TCP handshake
+- Reliable delivery
+- Error checking
+- UDP speed
+- Packet loss
+- Use cases
+- Ports
+
+========================================
+HTTP VERSIONS
+========================================
+
+Definition:
+HTTP versions are improvements in how browsers and servers communicate.
+
+HTTP/1.1:
+- One request at a time per connection
+
+HTTP/2:
+- Multiplexing and header compression
+
+HTTP/3:
+- Uses QUIC over UDP for faster connections
+
+Subtopics:
+- HTTP/1.1
+- HTTP/2
+- HTTP/3
+- Multiplexing
+- Header compression
+- QUIC
+- UDP
+- Performance improvement
+
+========================================
+COOKIES VS LOCAL STORAGE VS SESSION STORAGE
+========================================
+
+Definition:
+Cookies, local storage, and session storage are browser storage options used to save data.
+
+Cookies:
+- Storage size around 4 KB
+- Can have expiry date
+- Sent to server
+- Best for authentication
+
+Local Storage:
+- Storage size around 5-10 MB
+- Stays until manually deleted
+- Not sent to server
+- Best for user preferences
+
+Session Storage:
+- Storage size around 5 MB
+- Deleted when tab closes
+- Not sent to server
+- Best for temporary data
+
+Examples:
+
+localStorage.setItem("theme", "dark");
+localStorage.getItem("theme");
+
+sessionStorage.setItem("tempData", "value");
+
+Subtopics:
+- Cookies
+- Local storage
+- Session storage
+- Expiry
+- Security
+- HttpOnly cookies
+- Storage limits
+- Use cases
+
+========================================
+CORS
+========================================
+
+Definition:
+CORS means Cross-Origin Resource Sharing. It allows a browser to request resources from a different origin.
+
+Example:
+
+Frontend: http://localhost:3000
+Backend:  http://localhost:5000
+
+The backend must allow the frontend origin:
+
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+  })
+);
+
+Subtopics:
+- Origin
+- Cross-origin request
+- Preflight request
+- CORS headers
+- Access-Control-Allow-Origin
+- Allowed methods
+- Allowed headers
+- Credentials
+
+========================================
+SAME-ORIGIN POLICY
+========================================
+
+Definition:
+Same-Origin Policy prevents JavaScript from one origin from accessing data from another origin.
+
+Same origin means the same protocol, domain, and port.
+
+Example:
+
+http://localhost:3000 and http://localhost:3000 -> same origin
+http://localhost:3000 and http://localhost:5000 -> different origin
+
+Subtopics:
+- Origin
+- Protocol
+- Domain
+- Port
+- Browser security
+- Cross-origin requests
+- CORS relationship
+
+========================================
+REST VS GRAPHQL
+========================================
+
+Definition:
+REST and GraphQL are APIs used to communicate between frontend and backend.
+
+REST:
+- Multiple endpoints
+- Fixed response structure
+- Uses GET, POST, PUT, DELETE
+- May return extra data
+
+GraphQL:
+- One endpoint
+- Client requests only needed fields
+- Usually uses POST
+- Reduces over-fetching
+
+GraphQL example:
+
+query {
+  user(id: "1") {
+    name
+    email
+  }
+}
+
+Subtopics:
+- REST endpoints
+- HTTP methods
+- JSON response
+- GraphQL query
+- GraphQL mutation
+- Over-fetching
+- Under-fetching
+- Resolver
+
+========================================
+WEBSOCKET
+========================================
+
+Definition:
+WebSocket provides two-way real-time communication between the client and server.
+
+HTTP:
+- Client sends request
+- Server sends response
+
+WebSocket:
+- Client and server can send messages anytime
+
+Use cases:
+- Chat applications
+- Live notifications
+- Live cricket scores
+- Collaborative editing
+
+Subtopics:
+- WebSocket connection
+- Real-time communication
+- Full-duplex communication
+- Socket.IO
+- Events
+- Messages
+- Use cases
+
+========================================
+WEB SECURITY
+========================================
+
+Definition:
+Web security means protecting websites and users from attacks.
+
+XSS:
+- Malicious JavaScript injection
+- Prevention: Escape output, use CSP
+
+CSRF:
+- Fake request using user session
+- Prevention: CSRF token, SameSite cookies
+
+SQL Injection:
+- Malicious SQL input
+- Prevention: Parameterized queries
+
+Clickjacking:
+- Hidden click trick
+- Prevention: X-Frame-Options
+
+MIME Sniffing:
+- Browser guesses file type
+- Prevention: X-Content-Type-Options: nosniff
+
+Subtopics:
+- XSS
+- CSRF
+- SQL injection
+- Clickjacking
+- MIME sniffing
+- HTTPS
+- Authentication
+- Authorization
+- Password hashing
+- Rate limiting
+- Helmet
+- CORS
+- Same-Origin Policy
+
+========================================
+QUICK DEFINITIONS
+========================================
+
+- HTML: Language used to create web page structure.
+- CSS: Language used to style web pages.
+- Semantic HTML: HTML tags that describe the meaning of content.
+- Box model: Content, padding, border, and margin around an element.
+- Specificity: Rule that decides which CSS style is applied.
+- Flexbox: One-dimensional layout system.
+- Grid: Two-dimensional layout system.
+- Responsive design: Design that adapts to different screen sizes.
+- DOM: Browser representation of the HTML page.
+- BOM: Browser features such as window, location, and history.
+- Reflow: Recalculating element layout.
+- Repaint: Redrawing pixels on the screen.
+- HTTP: Protocol used to transfer data between browser and server.
+- HTTPS: Secure version of HTTP using TLS encryption.
+- DNS: System that converts domain names into IP addresses.
+- TCP: Reliable data transfer protocol.
+- UDP: Fast but less reliable data transfer protocol.
+- CORS: Browser security mechanism for cross-origin requests.
+- Same-Origin Policy: Browser rule that restricts cross-origin access.
+- REST: API style using multiple endpoints and HTTP methods.
+- GraphQL: API style using one endpoint and flexible queries.
+- WebSocket: Two-way real-time communication protocol.
+```
