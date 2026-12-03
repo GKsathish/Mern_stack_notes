@@ -585,3 +585,142 @@ const ClientPagination = () => {
 };
 
 export default ClientPagination;
+
+
+useThrottle
+===========
+
+import { useRef, useCallback } from "react";
+
+function useThrottleCallback(callback, delay) {
+  const lastRun = useRef(0);
+
+  return useCallback(
+    (...args) => {
+      const now = Date.now();
+      if (now - lastRun.current >= delay) {
+        lastRun.current = now;
+        callback(...args);
+      }
+    },
+    [callback, delay]
+  );
+}
+
+export default UseThrottlehook
+
+function SubmitButton() {
+  const handleSubmit = () => {
+    console.log("API Request Sent at:", new Date().toLocaleTimeString());
+  };
+
+  // Even if clicked 10 times quickly, fires only once every 2 seconds
+  const throttledSubmit = useThrottleCallback(handleSubmit, 2000);
+
+  return <button onClick={throttledSubmit}>Pay Now</button>;
+  
+}
+
+useAsync:
+=========
+
+import { useState, useEffect, useCallback } from "react";
+
+function useAsync(asyncFunction, immediate = true) {
+  const [status, setStatus] = useState("idle"); // "idle" | "pending" | "success" | "error"
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+
+  // Wrapped in useCallback so it doesn't recreate on every render
+  const execute = useCallback(
+    async (...args) => {
+      setStatus("pending");
+      setData(null);
+      setError(null);
+
+      try {
+        const response = await asyncFunction(...args);
+        setData(response);
+        setStatus("success");
+        return response;
+      } catch (err) {
+        setError(err);
+        setStatus("error");
+        throw err;
+      }
+    },
+    [asyncFunction]
+  );
+
+  // Automatically run on mount if immediate is true
+  useEffect(() => {
+    if (immediate) {
+      execute();
+    }
+  }, [execute, immediate]);
+
+  return {
+    execute,
+    status,
+    data,
+    error,
+    isLoading: status === "pending",
+  };
+}
+
+export default useAsync;
+
+
+useFetch:
+==========
+
+import { useState, useEffect } from "react";
+
+function useFetch(url, options = {}) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!url) return;
+
+    // AbortController cancels outdated requests if URL changes or component unmounts
+    const controller = new AbortController();
+
+    const fetchData = async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const response = await fetch(url, {
+          ...options,
+          signal: controller.signal,
+        });
+
+        // fetch() doesn't throw on 404/500 errors, so check response.ok
+        if (!response.ok) {
+          throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        const result = await response.json();
+        setData(result);
+      } catch (err) {
+        // Ignore abort errors when cleanup cancels the request
+        if (err.name !== "AbortError") {
+          setError(err.message || "Something went wrong");
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+
+    // Cleanup function: cancel in-flight request on unmount or URL change
+    return () => controller.abort();
+  }, [url]);
+
+  return { data, loading, error };
+}
+
+export default useFetch;
