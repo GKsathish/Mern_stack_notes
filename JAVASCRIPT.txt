@@ -2294,8 +2294,10 @@ return returns a value from a normal function or callback. resolve() fulfills a 
 2. Promise Chaining, async/await and try/catch
 2.1 What is Promise chaining?
 Promise chaining is the process of connecting multiple .then() handlers, where each handler returns a value or a Promise. That returned value or Promise becomes the input for the next .then() in the chain. It helps handle sequential asynchronous operations in a clean, flat structure instead of callback hell.
-developer.mozilla
-+1
+
+Promise chaining is a pattern in JavaScript used to run multiple asynchronous operations sequentially—one after another—where each step depends on the result of the previous step.
+
+It works because every .then() method automatically returns a new Promise. So whatever value or Promise we return inside one .then() gets passed directly into the next .then() in a flat, readable chain—avoiding deeply nested callback hell—while a single .catch() at the end handles errors from any step in the chain."
 
 Example:
 fetchUser()

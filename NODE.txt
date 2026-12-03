@@ -1085,6 +1085,43 @@ Follow-up questions:
 Interview-ready answer:
 On SIGTERM, I stop accepting new connections, allow active requests to finish, close database and cache connections, then exit. This prevents request failures during deployments.
 
+Part 1: Core Concepts & Signals
+Q1. What is a graceful shutdown, and why do we need it in Node.js?
+
+Answer: It is the process of shutting down a server safely by stopping new incoming requests, finishing active (in-flight) requests, and closing open resources (databases, Redis, queues) before exiting. Without it, active users get dropped connections (502 Bad Gateway), and database writes can get interrupted or corrupted.
+
+Q2. What is the difference between SIGINT and SIGTERM?
+
+Answer:
+
+SIGINT (Signal Interrupt): Sent when a developer manually interrupts a process in the terminal (e.g., pressing Ctrl + C), mostly used in local development.
+
+SIGTERM (Signal Terminate): Sent by process managers (PM2, systemd) or container orchestrators (Docker, Kubernetes, AWS) to tell the app to shut down, primarily used in production.
+
+Q3. Can we catch SIGKILL to run a graceful shutdown?
+
+Answer: No. SIGKILL (kill -9) is handled directly by the OS kernel and immediately terminates the process. Node.js cannot catch or ignore it, so cleanup code will never run.
+
+Part 2: Execution Flow & Code Logic
+Q4. In what order should you close your HTTP server and database connections, and why?
+
+Answer: Always close the HTTP server (server.close()) first, and the database connection second. server.close() stops accepting new requests while letting active requests finish. Those active requests still need the database to finish their work; closing the database first will crash them.
+
+Q5. Why do we use an isShuttingDown boolean flag in the shutdown handler?
+
+Answer:
+
+Prevent duplicate cleanup: If SIGTERM and SIGINT arrive together, the flag (if (isShuttingDown) return;) ensures database/server cleanup runs only once.
+
+Fail health checks: We can immediately return 503 Service Unavailable on /health so load balancers stop sending new traffic to the shutting-down instance.
+
+Q6. Why do we add a setTimeout force-exit timer during shutdown, and why call .unref() on it?
+
+Answer: If a slow or hung connection prevents server.close() from finishing, a setTimeout (e.g., 10–30 seconds) forces process.exit(1) so the container doesn't hang forever. Calling .unref() ensures that if everything closes cleanly in 1 second, Node.js won't stay alive waiting for the remaining 9 seconds of that timer.
+
+Q7. Why can server.close() hang even when no active API requests are running?
+
+Answer: Idle HTTP Keep-Alive connections or open WebSockets hold TCP sockets open. In Node.js 18.2+, server.close() handles idle Keep-Alive connections automatically, or you can call server.closeIdleConnections() immediately after server.close().
 ====================================================================
 DAY 5: PERFORMANCE AND SCALING
 ====================================================================

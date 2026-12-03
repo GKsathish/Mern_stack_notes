@@ -203,6 +203,7 @@ Category	Range	Meaning
 4xx	400–499	Client Error
 5xx	500–599	Server Error
 
+101    Switching Protocols    Used when upgrading an HTTP connection to a different protocol—most commonly when establishing a WebSocket connection (Upgrade: websocket).
 
 3.2 Important Status Codes
 | Code                      | Meaning                                                              | Real-Time Scenario                                                                                   |
@@ -1115,7 +1116,13 @@ app.use(
 
 
 Helmet:
-Helmet is an Express middleware that adds security-related HTTP response headers. It helps protect the application from common attacks such as XSS, clickjacking, MIME sniffing, and insecure HTTP usage.
+Helmet is an Express middleware that adds security-related HTTP response headers. It helps protect the application from common attacks such as XSS(Cross-Site Scripting), clickjacking, MIME sniffing, and insecure HTTP usage.
+
+XSS (Cross-Site Scripting) is a web security vulnerability where an attacker injects malicious JavaScript into a website. When another user opens the affected page, that script runs in their browser and can steal session cookies, tokens, or perform actions as that user.
+
+Clickjacking is an attack where a hacker hides a real button or link behind a fake button. The user thinks they are clicking the fake button, but they actually click the hidden button on the real website.
+
+MIME sniffing is when a browser tries to guess a file type by looking at its content instead of trusting the Content-Type header. Attackers can upload a file that looks like an image but actually contains malicious JavaScript.
 
 npm install helmet 
 
@@ -1255,19 +1262,35 @@ I configure CORS with explicit trusted origins, use Helmet for security headers,
 5. INPUT VALIDATION, SANITIZATION AND INJECTION PREVENTION
 
 Validation:
+Input validation means checking that user input matches the expected format, type, length, and range before using it.
+
+
 Check data type, format, length and allowed values.
 
 Sanitization:
-Clean dangerous input.
+Sanitization means cleaning user input by removing, replacing, or escaping dangerous characters before storing or displaying it.
+
 
 NoSQL injection example:
 { "email": { "$gt": "" } }
+
+Injection happens when attacker-controlled input is treated as code or a command by the application.
+
 
 Prevention:
 - Validate with Zod/Joi.
 - Use Mongoose schema types.
 - Avoid raw query concatenation.
 - Sanitize operators.
+| Attack             | Example                                   | Prevention                                      |
+| ------------------ | ----------------------------------------- | ----------------------------------------------- |
+| SQL injection      | Attacker enters SQL code in a login field | Parameterized queries / ORM                     |
+| NoSQL injection    | Attacker sends MongoDB operators in JSON  | Validate types and use safe query methods       |
+| Command injection  | Attacker injects shell commands           | Avoid running user input through shell commands |
+| XSS                | Attacker injects JavaScript into a page   | Escape output and use CSP                       |
+| Template injection | Attacker injects template syntax          | Do not render user input as templates           |
+
+
 
 Use case:
 Login, registration, search, admin operations.

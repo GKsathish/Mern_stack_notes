@@ -1231,7 +1231,16 @@ DAY 5: REACT INTERNALS
 Definition:
 "Virtual DOM is a lightweight, in-memory JavaScript representation of the real DOM. 
 
+
 Because direct DOM manipulation is expensive and triggers costly browser reflows and repaints, React first constructs an updated Virtual DOM tree in memory whenever state or props change. It then compares this new tree with the previous snapshot to calculate the exact minimal changes needed, batching those updates to the real DOM in a single pass."
+
+
+The Virtual DOM is a lightweight, in-memory JavaScript representation of the UI. When a component's state or props change, React calculates the updated UI representation, compares it with the previous one and updates the necessary parts of the actual DOM.
+
+Why do we use it?
+- Minimizes unnecessary DOM operations.
+- Provides a declarative approach to UI updates.
+- Helps React manage complex UI changes efficiently.
 
 Use case:
 Efficient UI updates in dynamic applications.
@@ -1263,9 +1272,26 @@ While generic tree diffing takes$O(n^3)$time, React achieves$O(n)$performance th
 
 Updating only the exact DOM elements that changed—preserving existing DOM nodes,focus states,and component state—instead of re-rendering the entire page on every update.
 
-React Fiber is React's reconciliation engine.
+
+Diffing Algorithm:
+definition:
+
+The Diffing Algorithm is a heuristic comparison strategy used during reconciliation to identify differences between the previous and newly rendered element trees efficiently.
+
+React's traditional diffing approach is designed around O(n) complexity rather than a general tree comparison algorithm that can take O(n³).
+
+
+React Fiber:
 
 React Fiber is React's core reconciliation engine (introduced in React 16) that restructures the Virtual DOM tree into a singly linked list of "Fiber nodes" to enable incremental, interruptible, and prioritized rendering.
+
+React Fiber is React's reconciliation architecture introduced in React 16. It breaks rendering work into smaller units, allowing React to prioritize, pause, resume, restart or discard rendering work when necessary.
+
+Fiber enables:
+- Incremental rendering.
+- Prioritization of updates.
+- Interruptible rendering for concurrent updates.
+- Better responsiveness during expensive UI updates.
 
 Use case:
 Efficient updates, prioritized rendering, interruptible work.
@@ -1281,6 +1307,7 @@ Follow-up questions:
 
 Interview-ready answer:
 Fiber is React's reconciliation architecture. It makes rendering work incremental and prioritizable, allowing React to keep urgent interactions responsive while processing larger updates.
+
 
 --------------------------------------------------------------------
 3. RENDER PHASE VS COMMIT PHASE

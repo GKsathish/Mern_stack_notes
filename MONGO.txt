@@ -304,6 +304,109 @@ Orders:
   amount: 50000
 }
 
+$lookup
+$lookup joins documents from two collections inside an aggregation pipeline.
+
+db.orders.aggregate([
+  {
+    $lookup: {
+      from: "users",          // collection to join
+      localField: "userId",   // field in orders
+      foreignField: "_id",    // field in users
+      as: "customer"          // output field name
+    }
+  }
+]);
+
+
+populate()
+populate() is a Mongoose method. It replaces an ObjectId reference in a document with the actual document from the referenced collection
+
+const orderSchema = new mongoose.Schema({
+  amount: Number,
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User"
+  }
+});
+
+const Order = mongoose.model("Order", orderSchema);
+
+with out populate
+const order = await Order.findById(orderId);
+
+result:
+{
+  "_id": "order1",
+  "amount": 500,
+  "user": "user1"
+}
+
+with populate
+const order = await Order.findById(orderId).populate("user");
+
+result:
+{
+  "_id": "order1",
+  "amount": 500,
+  "user": {
+    "_id": "user1",
+    "name": "John",
+    "email": "john@example.com"
+  }
+}
+populate() is best for straightforward references,
+ while $lookup is better for advanced aggregation, filtering, grouping, and calculations across collections.
+
+| Feature     | $lookup                             | populate()                                 |
+| ----------- | ----------------------------------- | ------------------------------------------ |
+| Provided by | MongoDB aggregation framework       | Mongoose ODM                               |
+| Used in     | aggregate() pipeline                | Normal Mongoose queries                    |
+| Purpose     | Join collections and transform data | Replace ObjectId references with documents |
+| Best for    | Complex joins, filtering, grouping  | Simple related-data fetching               |
+| Flexibility | High                                | Simple and easy to use                     |
+
+Aggregation 
+============
+Aggregation in MongoDB means processing documents through multiple stages to filter, group, join, sort, and calculate results. It is similar to SQL queries with WHERE, GROUP BY, JOIN, and calculations.
+
+db.orders.aggregate([
+  {
+    $group: {
+      _id: "$userId",
+      totalSales: { $sum: "$amount" }
+    }
+  }
+]);
+
+[
+  { "_id": "user1", "totalSales": 1500 },
+  { "_id": "user2", "totalSales": 800 }
+]
+
+
+| Stage    | Purpose                              | SQL equivalent |
+| -------- | ------------------------------------ | -------------- |
+| $match   | Filter documents                     | WHERE          |
+| $group   | Group documents and calculate totals | GROUP BY       |
+| $sort    | Sort results                         | ORDER BY       |
+| $limit   | Limit number of results              | LIMIT          |
+| $lookup  | Join another collection              | JOIN           |
+| $project | Select or reshape fields             | SELECT         |
+
+db.orders.aggregate([
+  { $match: { status: "completed" } },       // filter orders
+  {
+    $group: {
+      _id: "$userId",
+      totalAmount: { $sum: "$amount" },
+      orderCount: { $sum: 1 }
+    }
+  },
+  { $sort: { totalAmount: -1 } },            // highest total first
+  { $limit: 5 }                              // top 5 users
+]);
+
 --------------------------------------------------------------------
 4. RELATIONSHIPS IN MONGODB
 

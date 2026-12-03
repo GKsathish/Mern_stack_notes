@@ -84,6 +84,14 @@ After restarting the server, the committed order details should still exist.
 Remember: Once committed, data should persist.
 
 
+| Letter | Property    | Meaning                                                  |
+| ------ | ----------- | -------------------------------------------------------- |
+| A      | Atomicity   | All operations succeed together, or none are applied     |
+| C      | Consistency | Data remains valid according to database rules           |
+| I      | Isolation   | Concurrent transactions do not interfere with each other |
+| D      | Durability  | Once committed, data is saved even if the server crashes |
+
+
 
 Format:
 Definition -> Example -> Use case -> Internal working -> Follow-up questions -> Interview-ready answer
@@ -328,6 +336,9 @@ WHERE filters rows before grouping; HAVING filters aggregated groups. COUNT(*) c
 4. SUBQUERIES AND CTEs
 
 Subquery:
+A subquery is a SELECT statement inside another SQL statement. It can appear in SELECT, FROM, WHERE, or HAVING.
+
+
 Query inside another query.
 
 Example:
@@ -350,6 +361,9 @@ WHERE e.salary > (
 );
 
 CTE:
+A CTE is a temporary, named result set created with WITH. It exists only for that one SQL statement and can be referenced once or multiple times.
+
+
 Common Table Expression using WITH.
 
 Example:
