@@ -1005,3 +1005,154 @@ const api = async () => {
 retryApi(api, 5)
   .then(data => console.log("Success:", data))
   .catch(err => console.error("Failed after 5 attempts:", err));
+
+
+
+  ISOMORPHIC CODE
+  ==================
+
+
+  const isIsomorphic =  (s, t) => {
+
+    if (s.length !== t.length) {
+        return false;
+    }
+
+    for (let i = 0; i < s.length; i++) {
+
+        if (s.indexOf(s[i]) !== t.indexOf(t[i])) {
+            return false;
+        }
+    }
+
+    return true;
+};
+
+Complexity
+Time:  O(n2)
+Space: O(1)
+
+
+const isIsomorphic =  (s, t)=> {
+
+    if (s.length !== t.length) {
+        return false;
+    }
+
+    for (let i = 0; i < s.length; i++) {
+
+        for (let j = 0; j < i; j++) {
+
+            // same s character, but different t character
+            if (s[j] === s[i] && t[j] !== t[i]) {
+                return false;
+            }
+
+            // different s character, but same t character
+            if (s[j] !== s[i] && t[j] === t[i]) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+};
+
+
+Complexity
+Time:  O(n2)
+Space: O(1)
+
+
+var isIsomorphic = function (s, t) {
+
+    // lengths different ayithe false
+    if (s.length !== t.length) {
+        return false;
+    }
+
+    // s letter -> t letter store chesukune list
+    const sToT = new Array(256).fill(-1);
+
+    // t letter already use chesava leda check chesukune list
+    const tUsed = new Array(256).fill(false);
+
+    // rendu strings ni same place lo check cheyyadam
+    for (let i = 0; i < s.length; i++) {
+
+        // s letter number
+        const sLetter = s.charCodeAt(i);
+
+        // t letter number
+        const tLetter = t.charCodeAt(i);
+
+        // s letter ki mapping lekapothe
+        if (sToT[sLetter] === -1) {
+
+            // t letter already use chesava?
+            if (tUsed[tLetter] === true) {
+                return false;
+            }
+
+            // new mapping create
+            sToT[sLetter] = tLetter;
+            tUsed[tLetter] = true;
+        } 
+        // s letter ki mapping already unte
+        else {
+            // old mapping and current t letter same unda leda?
+            if (sToT[sLetter] !== tLetter) {
+                return false;
+            }
+        }
+    }
+
+    // anni checks pass ayithe true
+    return true;
+};
+
+Complexity
+Time:  O(n)
+Space: O(1)
+
+
+Group and Count by Property
+==========================
+input:
+=====
+const students = [
+    { name: "A", city: "Hyderabad" },
+    { name: "B", city: "Chennai" },
+    { name: "C", city: "Hyderabad" },
+    { name: "D", city: "Bangalore" },
+    { name: "E", city: "Chennai" }
+];
+
+console.log(countByProperty(students, "city"));
+
+
+output:
+{
+    Hyderabad: 2,
+    Chennai: 2,
+    Bangalore: 1
+}
+
+const countByProperty=(students, c)=>{
+  let out={}
+        for (let student of students) {
+
+        const city = student[c];
+          console.log(city)
+        if (out[city]) {
+            out[city] = out[city] + 1;
+        } 
+        else {
+            out[city] = 1;
+        }
+    }
+return out
+}
+
+
+

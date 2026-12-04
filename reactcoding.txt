@@ -724,3 +724,93 @@ function useFetch(url, options = {}) {
 }
 
 export default useFetch;
+
+
+TABS:
+=======
+import {useState} from "react";
+const Tab =()=>{
+   const [activeTab, setActiveTab] = useState(1);
+
+    const handleChange = (tabNumber) => {
+        setActiveTab(tabNumber);
+    };
+
+
+return (
+  <div className="main">
+    <div className="tab-button">
+      <button className="button1"  type="button" onClick={()=>handleChange(1)} >TAB1</button>
+            <button className="button2"  type="button" onClick={()=> handleChange(2)}>TAB2</button>
+      <button className="button3"  type="button" onClick={()=>handleChange(3)}>TAB3</button>
+
+    </div>
+    { activeTab === 1 &&(
+    <div className="tab1">
+      <div className="tab1-content">
+      <h1>Hi welcome to tab1</h1>
+      </div>
+    </div>) }
+        { activeTab === 2 &&(
+
+     <div className="tab2">
+      <div className="tab2-content">
+      <h1>Hi welcome to tab2</h1>
+      </div>
+    </div>)
+        }
+                { activeTab === 3 &&(
+
+     <div className="tab3">
+      <div className="tab3-content">
+      <h1>Hi welcome to tab3</h1>
+      </div>
+    </div>)
+                }
+  </div>
+)
+}
+
+export default Tab
+
+
+import { useState } from "react";
+
+const Tab = () => {
+
+    const [activeTab, setActiveTab] = useState(0);
+
+    const tabs = [
+        { title: "TAB1", content: "Hi welcome to tab1" },
+        { title: "TAB2", content: "Hi welcome to tab2" },
+        { title: "TAB3", content: "Hi welcome to tab3" }
+    ];
+
+    return (
+        <div className="main">
+
+            <div className="tab-button">
+
+                {tabs.map((tab, index) => (
+                    <button
+                        key={index}
+                        type="button"
+                        onClick={() => setActiveTab(index)}
+                    >
+                        {tab.title}
+                    </button>
+                ))}
+
+            </div>
+
+            <div className="tab-content">
+                <h1>{tabs[activeTab].content}</h1>
+            </div>
+
+        </div>
+    );
+};
+
+export default Tab;
+
+

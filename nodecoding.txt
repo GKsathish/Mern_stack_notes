@@ -649,3 +649,38 @@ const gracefulShutdown = async (signal) => {
 // Listen for termination signals
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+
+SOFT DELETE:
+===========
+
+const users = [
+    { id: 1, name: "Ravi", isDeleted: false },
+    { id: 2, name: "Sita", isDeleted: false },
+    { id: 3, name: "Raju", isDeleted: false }
+];
+
+Request: DELETE /users/2
+
+Output:
+{ id: 2, name: "Sita", isDeleted: true }
+
+
+app.delete("/users/:id", (req, res) => {
+
+    const id = parseInt(req.params.id);
+
+    const user = users.find(u => u.id === id);
+
+    if (!user) {
+        return res.status(404).json({ message: "User not found" });
+    }
+
+    if (user.isDeleted) {
+        return res.status(400).json({ message: "User already deleted" });
+    }
+
+    user.isDeleted = true;
+
+    res.json(user);
+});
