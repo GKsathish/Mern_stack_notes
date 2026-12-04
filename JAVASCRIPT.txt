@@ -4783,201 +4783,6 @@ O(2ⁿ)
 150
 200
 Input size n
-Growth
-O
-(
-1
-)
-:
-  
-1
-,
-O
-(
-log
-⁡
-2
-n
-)
-:
-  
-4
-O(1):1,O(log 
-2
-​
- n):4
-O
-(
-n
-)
-:
-  
-16
-,
-O
-(
-n
-log
-⁡
-2
-n
-)
-:
-  
-64
-O(n):16,O(nlog 
-2
-​
- n):64
-O
-(
-n
-2
-)
-:
-  
-256
-,
-O
-(
-2
-n
-)
-:
-  
-65,536
-O(n 
-2
- ):256,O(2 
-n
- ):65,536
-View
-
-All curves
-All curves
-
-O
-(
-1
-)
-O(1)
-
-O
-(
-log
-⁡
-2
-n
-)
-O(log 
-2
-​
- n)
-
-O
-(
-n
-)
-O(n)
-
-O
-(
-n
-log
-⁡
-2
-n
-)
-O(nlog 
-2
-​
- n)
-
-O
-(
-n
-2
-)
-O(n 
-2
- )
-
-O
-(
-2
-n
-)
-O(2 
-n
- )
-All curves
-All curves
-O
-(
-1
-)
-O(1)
-O
-(
-log
-⁡
-2
-n
-)
-O(log 
-2
-​
- n)
-O
-(
-n
-)
-O(n)
-O
-(
-n
-log
-⁡
-2
-n
-)
-O(nlog 
-2
-​
- n)
-O
-(
-n
-2
-)
-O(n 
-2
- )
-O
-(
-2
-n
-)
-O(2 
-n
- )
-n
-n
-
-4
-
-8
-
-16
-
-32
-
-64
-4
-8
-16
-32
-64
 Choose all curves for a shared-scale comparison or one complexity class for a focused inspection. Then choose an input size; the vertical guide and representative operation count update together. An upward arrow means growth continues beyond the chart.
 Real React example
 import { useState, useEffect } from "react";
@@ -5436,6 +5241,7 @@ Event capturing is the phase in which an event travels from the document root do
 
 It is also called the capturing phase.
 
+uses : Analytics tracking, fomr validaiton,security check
 Example
 <div id="parent">
   <button id="child">Click Me</button>
@@ -5485,6 +5291,15 @@ Capturing: Top to bottom.
 Technical definition (interview-ready):
 
 Event delegation is a technique in JavaScript where we attach a single event listener to a parent element to handle events triggered by its child elements, using event bubbling.
+
+
+
+When an event occurs on a child, it bubbles up
+to the parent. The parent handles the event and
+uses event.target to identify the actual child.
+
+It reduces code, improves performance, and works
+well for dynamically added elements.
 
 Why do we use it?
 Imagine an e-commerce application with 100 product buttons.

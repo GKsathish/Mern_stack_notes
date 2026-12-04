@@ -1058,16 +1058,64 @@ The Context API is a built-in React feature that allows you to share global data
 
 Definition:
 useContext lets a component read data from a React Context without passing props through every level. or 
-useContextis a built-in React Hook used inside functional components to read and subscribe to data provided by a Context object.   
+useContext is a built-in React Hook used inside functional components to read and subscribe to data provided by a Context object.   
 
 Example:
-const ThemeContext = createContext();
 
-<ThemeContext.Provider value="dark">
-  <Child />
-</ThemeContext.Provider>
+import { createContext, useContext, useState } from "react";
 
-const theme = useContext(ThemeContext);
+const UserContext = createContext(null);
+
+export const UserProvider = ({ children }) => {
+
+    const [user, setUser] = useState({
+        name: "Ravi",
+        role: "Admin"
+    });
+
+    return (
+        <UserContext.Provider value={{ user, setUser }}>
+            {children}
+        </UserContext.Provider>
+    );
+};
+
+export const useUser = () => useContext(UserContext);
+
+
+import { UserProvider } from "./context/UserContext";
+import Navbar from "./components/Navbar";
+import Sidebar from "./components/Sidebar";
+import Profile from "./components/Profile";
+
+function App() {
+    return (
+        <UserProvider>
+            <Navbar />
+            <Sidebar />
+            <Profile />
+        </UserProvider>
+    );
+}
+
+export default App;
+
+
+import { useUser } from "../context/UserContext";
+
+function Navbar() {
+
+    const { user } = useUser();
+
+    return (
+        <nav>
+            Welcome, {user.name}
+        </nav>
+    );
+}
+
+export default Navbar;
+
 
 Use case:
 Theme, authenticated user, language, app configuration.

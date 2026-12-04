@@ -775,12 +775,14 @@ keyof extracts object keys as a union, typeof extracts a value's type, and index
 5. infer AND CONDITIONAL TYPES
 
 Conditional type:
-Chooses type based on a condition.
+Conditional types choose a type based on whether one type extends another.
+
 
 type IsString<T> = T extends string ? true : false;
 
 infer:
-Infers a type inside a conditional type.
+infer R does not mean “infer the type automatically from a variable.” It means: extract a type from a type pattern.
+
 
 type ElementType<T> = T extends Array<infer U> ? U : never;
 
