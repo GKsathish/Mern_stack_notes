@@ -642,6 +642,16 @@ Layered System: Our application can communicate through load balancers and other
 Code on Demand: This is optional and is generally not required in our REST API implementation."
   “Code on Demand is an optional REST constraint where the server can send executable code to the client. In most MERN applications, it is not commonly used.”
 
+
+| Principle         | Meaning                                         | Example                              |
+| ----------------- | ----------------------------------------------- | ------------------------------------ |
+| Client-server     | Frontend and backend are separate               | React calls Express API              |
+| Statelessness     | Every request contains all needed information   | JWT sent with each protected request |
+| Cacheability      | Responses can be cached to improve performance  | Cache GET product list               |
+| Uniform interface | Same consistent URL and HTTP-method rules       | GET /users, POST /users              |
+| Layered system    | Client need not know the full backend structure | Nginx, load balancer, API gateway    |
+| Code on demand    | Optional: server can send executable code       | Rarely used in normal APIs           |
+
 RESTfulAPI:
 "A RESTful API is an API that follows REST architectural principles to allow clients to interact with resources using standard HTTP methods."
 

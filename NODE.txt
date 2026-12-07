@@ -2129,4 +2129,50 @@ Use Cases:
   Securing traditional server-rendered apps and SPAs that rely on browser cookies for authentication.
 
 
-  
+  DNS :
+  ======
+
+  DNS (Domain Name System) converts a website name into an IP address. In a MERN project, it lets users open your app using yourdomain.com instead of a server IP.
+
+| Record      | Use in MERN project                                        |
+| ----------- | ---------------------------------------------------------- |
+| A record    | Points yourapp.com to your server’s IPv4 address           |
+| AAAA record | Points domain to an IPv6 address                           |
+| CNAME       | Points www.yourapp.com to yourapp.com or a hosting service |
+| MX          | Used for email, not normally needed for a MERN app         |
+| TXT         | Domain ownership verification, email security, etc.        |
+
+CRYPTO:
+=======
+
+Crypto means cryptography: protecting data using hashing, encryption, random tokens, and digital signatures. In a MERN project, it is mainly used for password security, JWT tokens, reset tokens, and secure random IDs.
+
+| MERN task              | Crypto use                   |
+| ---------------------- | ---------------------------- |
+| User signup/login      | Hash passwords               |
+| JWT authentication     | Sign and verify tokens       |
+| Password reset         | Generate secure random token |
+| Email verification     | Generate secure token        |
+| API keys / session IDs | Generate random values       |
+| Sensitive data         | Encrypt/decrypt if needed    |
+
+
+types of authentication:
+=======================
+
+“The main authentication types are password-based authentication, token-based authentication, 
+session-based authentication, OTP/MFA, social login, passwordless authentication, SSO, API-key authentication, and certificate-based authentication. 
+In a MERN project, I commonly use bcrypt password hashing with JWT for protected APIs.”
+
+| Type                         | How it works                                                      | Example                         |
+| ---------------------------- | ----------------------------------------------------------------- | ------------------------------- |
+| Password authentication      | User enters email/username and password                           | Normal login form               |
+| Token-based authentication   | Server issues a token after login; client sends it with requests  | JWT                             |
+| Session-based authentication | Server stores session data; browser stores session ID in a cookie | Traditional Express login       |
+| OTP authentication           | One-time code verifies the user                                   | Email/SMS OTP                   |
+| MFA                          | Uses two or more factors                                          | Password + Google Authenticator |
+| Social login                 | Login through an external identity provider                       | Google, GitHub, Facebook        |
+| Passwordless authentication  | No password; uses magic link, OTP, passkey, or biometrics         | “Login with email code”         |
+| SSO                          | One login gives access to multiple apps                           | Google Workspace login          |
+| API key authentication       | A key identifies an application/client                            | Third-party API integration     |
+| Certificate authentication   | Digital certificate proves identity                               | mTLS between services           |
