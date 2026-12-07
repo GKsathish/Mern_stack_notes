@@ -1208,3 +1208,75 @@ const arr = [3, 2, 1, 5, 6, 4];
 const k = 2;
 
 console.log(findKthLargest(arr, k)); // 5
+
+
+
+Convert object to query string and back
+===========================================
+
+// Object → Query string
+function objectToQueryString(obj) {
+  return Object.entries(obj)
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .join('&');
+}
+
+// Query string → Object
+function queryStringToObject(query) {
+  const obj = {};
+
+  query.split('&').forEach(pair => {
+    const [key, value] = pair.split('=');
+    obj[decodeURIComponent(key)] = decodeURIComponent(value);
+  });
+
+  return obj;
+}
+
+// Test
+const user = { name: 'john', age: 25, city: 'hyd' };
+
+const query = objectToQueryString(user);
+console.log(query);
+// name=john&age=25&city=hyd
+
+const back = queryStringToObject(query);
+console.log(back);
+// { name: 'john', age: 25, city: 'hyd' }
+
+
+
+
+
+
+
+URLSearchParams method
+
+// Object → Query string
+function objectToQueryString(obj) {
+  const params = new URLSearchParams(obj);
+  return params.toString();
+}
+
+// Query string → Object
+function queryStringToObject(query) {
+  const obj = {};
+  const params = new URLSearchParams(query);
+
+  for (const [key, value] of params) {
+    obj[key] = value;
+  }
+
+  return obj;
+}
+
+// Test
+const user = { name: 'john', age: 25, city: 'hyd' };
+
+const query = objectToQueryString(user);
+console.log(query);
+// name=john&age=25&city=hyd
+
+const back = queryStringToObject(query);
+console.log(back);
+// { name: 'john', age: 25, city: 'hyd' }

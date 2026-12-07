@@ -960,3 +960,167 @@ function App() {
 }
 
 export default App;
+
+
+Nested comments
+===============
+
+import { useState } from "react";
+
+const initialComments = [
+  {
+    id: 1,
+    text: "React is a great library",
+    replies: []
+  }
+];
+
+export default function App() {
+  const [comments, setComments] = useState(
+    initialComments
+  );
+
+  const [text, setText] = useState("");
+
+  // Add a new parent comment
+  const addComment = () => {
+    if (!text.trim()) return;
+
+    const newComment = {
+      id: crypto.randomUUID(),
+      text: text.trim(),
+      replies: []
+    };
+
+    setComments((prev) => [...prev, newComment]);
+
+    setText("");
+  };
+
+  // Add a reply to any comment
+  const addReply = (parentId, text) => {
+    const newReply = {
+      id: crypto.randomUUID(),
+      text,
+      replies: []
+    };
+
+    const updateComments = (comments) => {
+      return comments.map((comment) => {
+        if (comment.id === parentId) {
+          return {
+            ...comment,
+            replies: [...comment.replies, newReply]
+          };
+        }
+
+        return {
+          ...comment,
+          replies: updateComments(comment.replies)
+        };
+      });
+    };
+
+    setComments((prev) => updateComments(prev));
+  };
+
+  // Delete a comment and its nested replies
+  const deleteComment = (id) => {
+    const removeComment = (comments) => {
+      return comments
+        .filter((comment) => comment.id !== id)
+        .map((comment) => ({
+          ...comment,
+          replies: removeComment(comment.replies)
+        }));
+    };
+
+    setComments((prev) => removeComment(prev));
+  };
+
+  return (
+    <div>
+      <h2>Nested Comments</h2>
+
+      <input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Write a comment"
+      />
+
+      <button onClick={addComment}>
+        Add Comment
+      </button>
+
+      {comments.map((comment) => (
+        <Comment
+          key={comment.id}
+          comment={comment}
+          addReply={addReply}
+          deleteComment={deleteComment}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Comment({
+  comment,
+  addReply,
+  deleteComment
+}) {
+  const [showReply, setShowReply] = useState(false);
+  const [replyText, setReplyText] = useState("");
+
+  const handleReply = () => {
+    if (!replyText.trim()) return;
+
+    addReply(comment.id, replyText.trim());
+
+    setReplyText("");
+    setShowReply(false);
+  };
+
+  return (
+    <div
+      style={{
+        marginLeft: 20,
+        padding: 10,
+        borderLeft: "2px solid gray"
+      }}
+    >
+      <p>{comment.text}</p>
+
+      <button onClick={() => setShowReply(!showReply)}>
+        Reply
+      </button>
+
+      <button onClick={() => deleteComment(comment.id)}>
+        Delete
+      </button>
+
+      {showReply && (
+        <div>
+          <input
+            value={replyText}
+            onChange={(e) => setReplyText(e.target.value)}
+            placeholder="Write a reply"
+          />
+
+          <button onClick={handleReply}>
+            Submit
+          </button>
+        </div>
+      )}
+
+      {comment.replies.map((reply) => (
+        <Comment
+          key={reply.id}
+          comment={reply}
+          addReply={addReply}
+          deleteComment={deleteComment}
+        />
+      ))}
+    </div>
+  );
+}
