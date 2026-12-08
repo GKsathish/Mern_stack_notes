@@ -9,6 +9,14 @@ Definition -> Example -> Use case -> Internal working -> Follow-up questions -> 
 DAY 1: NODE.JS ARCHITECTURE
 ====================================================================
 
+
+An asynchronous operation is a non-blocking operation, such as file operations, database operations, API calls, timers, or OS events.
+ These operations can execute without blocking the main JavaScript execution thread. Node.js handles them using the event loop, callbacks, promises, and async/await.”
+
+A synchronous operation is an operation that blocks the main JavaScript execution thread until it completes.
+ Node.js must wait for the operation to finish before executing the next line of code.
+
+
 1. WHAT IS NODE.JS?
 
 Definition:
@@ -300,7 +308,7 @@ Main Thread is Free
 Result from Worker: 4999999950000000
 Worker Exited: 0
 
-mportant Worker Thread Methods
+important Worker Thread Methods
 Method / Property      	       Purpose
 new Worker()                 	 Creates a worker thread
 parentPort.postMessage()	     Sends message from worker to parent

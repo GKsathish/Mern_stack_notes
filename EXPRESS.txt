@@ -508,6 +508,9 @@ app.post(
 );
 
 Model: 
+“A Model represents the data layer of an application.
+ It defines the data structure, relationships, and validation rules and provides an interface to interact with the database and perform CRUD operations.
+
 A Model is a Mongoose object created from a Schema that provides an interface to interact with a MongoDB collection, including creating, reading, updating, and deleting documents.
 const mongoose = require("mongoose");
 
