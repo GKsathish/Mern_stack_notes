@@ -714,8 +714,7 @@ const identity = <T>(value: T): T => value;
 Generic constraint:
 
 Generic constraints limit which types a generic T can accept. We use the extends keyword to say that T must have certain properties or methods.
-testing-library
-+1
+
 
 
 function getProperty<T, K extends keyof T>(obj: T, key: K) {
@@ -807,20 +806,34 @@ Conditional types choose types based on whether one type extends another. infer 
 6. MAPPED AND TEMPLATE LITERAL TYPES
 
 Mapped type:
-Creates new type by transforming each property of existing type.
+Mapped types in TypeScript create a new type by transforming each property of an existing type.
+ They use keyof to iterate over the keys and can change the property type, make it optional, readonly, or rename the key.
+
+
+type User = {
+  name: string;
+  age: number;
+};
 
 type OptionalUser = {
   [K in keyof User]?: User[K];
 };
 
+
 Template literal type:
-Creates string-based types using template syntax.
+Template literal types create string-based types using template syntax. 
+They help define precise string patterns such as API routes, event names, and dynamic keys.
+
 
 type Route = `/api/${string}`;
 
 Use case:
-Form state, API route types, event handler maps, dynamic object keys.
+Form state: make fields optional
+API routes: create type-safe route strings
+Event handlers: generate onClick, onChange, etc.
+Dynamic object keys: transform keys from an existing type
 
+API response mapping: create getter functions automatically
 Internal working:
 Mapped types iterate over keys using keyof and transform value types. Template literal types combine string literals and types at compile time.
 
@@ -831,6 +844,8 @@ Follow-up questions:
 
 Interview-ready answer:
 Mapped types transform existing object types property by property, while template literal types create precise string patterns. They are useful for typed routes, event names and form fields.
+
+
 
 --------------------------------------------------------------------
 7. UTILITY TYPES

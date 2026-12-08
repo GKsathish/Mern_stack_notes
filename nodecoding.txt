@@ -684,3 +684,94 @@ app.delete("/users/:id", (req, res) => {
 
     res.json(user);
 });
+
+
+ Read large file with streams
+=============================
+Basic read code:
+---------------
+const fs = require("fs");
+
+const readStream = fs.createReadStream("large-file.txt", "utf-8");
+
+readStream.on("data", (chunk) => {
+  console.log(`Received ${chunk.length} characters`);
+  console.log(chunk);
+});
+
+readStream.on("end", () => {
+  console.log("File reading completed");
+});
+
+readStream.on("error", (error) => {
+  console.error("Error reading file:", error.message);
+});
+
+Read and count lines
+----------------------
+const fs = require("fs");
+const readline = require("readline");
+
+async function readLargeFile(filePath) {
+  const fileStream = fs.createReadStream(filePath, "utf-8");
+
+  const rl = readline.createInterface({
+    input: fileStream,
+    crlfDelay: Infinity,
+  });
+
+  let lineNumber = 0;
+
+  for await (const line of rl) {
+    lineNumber++;
+
+    console.log(`Line ${lineNumber}: ${line}`);
+  }
+
+  console.log(`Total lines: ${lineNumber}`);
+}
+
+readLargeFile("large-file.txt");
+
+Read in fixed chunks
+-------------------
+const fs = require("fs");
+
+const readStream = fs.createReadStream("large-file.txt", {
+  encoding: "utf-8",
+  highWaterMark: 64 * 1024, // 64 KB per chunk
+});
+
+readStream.on("data", (chunk) => {
+  console.log("Chunk received:");
+  console.log(chunk);
+});
+
+readStream.on("end", () => {
+  console.log("Finished reading file");
+});
+
+readStream.on("error", (error) => {
+  console.error("Stream error:", error);
+});
+
+Copy a large file using streams
+------------------------------
+const fs = require("fs");
+
+const readStream = fs.createReadStream("large-file.txt");
+const writeStream = fs.createWriteStream("copy-file.txt");
+
+readStream.pipe(writeStream);
+
+writeStream.on("finish", () => {
+  console.log("File copied successfully");
+});
+
+readStream.on("error", (error) => {
+  console.error("Read error:", error.message);
+});
+
+writeStream.on("error", (error) => {
+  console.error("Write error:", error.message);
+});
