@@ -11,7 +11,42 @@ DAY 1: EXPRESS FUNDAMENTALS
 Definition:
 "Express.js is a fast, lightweight, and minimal web application framework built on top of Node.js. It simplifies backend development by providing features such as routing, middleware, request-response handling, and REST API development."
 
-Example:
+ Why do we use Express.js?
+Node.js provides a built-in HTTP module to create web servers. However, using the HTTP module directly requires more manual implementation for routing, request parsing and error handling.
+
+Express.js simplifies these operations and reduces boilerplate code.
+- Routing: Easily define API endpoints using HTTP methods.
+- Middleware: Implement authentication, validation, logging and security.
+- Request handling: Easily access request parameters, query parameters and request bodies.
+- Response handling: Send JSON responses and HTTP status codes.
+- Error handling: Implement centralized error handling.
+- Integration: Easily integrate with MongoDB, Redis and third-party services.
+- Maintainability: Organize applications using routes, controllers and services.
+
+with out expressjs
+==================
+const http = require("http");
+
+const server = http.createServer((req, res) => {
+  if (req.url === "/users" && req.method === "GET") {
+    res.writeHead(200, {
+      "Content-Type": "application/json"
+    });
+
+    res.end(JSON.stringify({
+      message: "Users fetched successfully"
+    }));
+  } else {
+    res.writeHead(404);
+    res.end("Route not found");
+  }
+});
+
+server.listen(3000);
+
+with  expressjs Example:
+========================
+
 const express = require("express");
 const app = express();
 
@@ -73,6 +108,7 @@ req carries client request data, while res builds the server response. I use req
 
 --------------------------------------------------------------------
 3. ROUTING, HTTP METHODS AND STATUS CODES
+
 
 Routing:
 "Routing in Express.js refers to defining how an application responds to incoming client requests based on the HTTP method and URL path. It allows us to organize API endpoints and handle different client operations."

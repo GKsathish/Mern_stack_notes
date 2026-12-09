@@ -62,10 +62,27 @@ Collection:
 Collection: A group of MongoDB documents, similar to a table in SQL.
 
 Document:
+Interview definition: A document is an individual record in a MongoDB collection that stores data in BSON format using field-value pairs.
  Document: An individual record containing field-value pairs, similar to a row in SQL.
 
 BSON:
-Technical definition: BSON stands for Binary JSON. It is a binary-encoded serialization format used by MongoDB to store documents.
+Interview definition: BSON stands for Binary JSON. 
+It is a binary serialization format used by MongoDB to store documents and support additional data types such as ObjectId, Date, Decimal128 and binary data.
+
+What is a Field?
+Interview definition: A field represents an individual attribute or property of a MongoDB document.
+
+Example: In the above document, name, age and role are fields.
+
+ What is _id in MongoDB?
+Interview definition: _id is a unique identifier for each document in a standard MongoDB collection.
+ It acts like a primary key in a relational database.
+
+Interview definition: ObjectId is a 12-byte BSON data type commonly used to uniquely identify MongoDB documents. It is represented as a 24-character hexadecimal string.
+
+_id is a unique identifier field in a MongoDB document, whereas ObjectId is a BSON data type commonly used as the value of the _id field. 
+
+ObjectId is not mandatory because we can also assign custom string or numeric values to _id.
 
 Example:
 use ecommerce;

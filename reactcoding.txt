@@ -1223,3 +1223,106 @@ export const ToastProvider = ({ children }) => {
   );
 };
 
+25. Like button with optimistic update
+======================================
+
+import { useState } from "react";
+
+function LikeButton() {
+  const [likes, setLikes] = useState(10);
+  const [liked, setLiked] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleLike = async () => {
+    // Save previous state for rollback
+    const prevLikes = likes;
+    const prevLiked = liked;
+
+    // Optimistic update
+    setLiked(!liked);
+    setLikes(liked ? likes - 1 : likes + 1);
+    setLoading(true);
+
+    try {
+      const response = await fetch("https://api.example.com/like", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          liked: !liked
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("Like request failed");
+      }
+    } catch (error) {
+      // Rollback if API fails
+      setLikes(prevLikes);
+      setLiked(prevLiked);
+      alert("Could not update like. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <button onClick={handleLike} disabled={loading}>
+      {liked ? "❤️ Liked" : "🤍 Like"} ({likes})
+    </button>
+  );
+}
+
+export default LikeButton;
+
+
+import { useOptimistic, useState, useRef } from "react";
+
+function LikeButton() {
+  const [likes, setLikes] = useState(10);
+  const [optimisticLikes, addOptimisticLike] = useOptimistic(
+    likes,
+    (currentLikes, newLikes) => newLikes
+  );
+
+  const likeRequest = async (newLikes) => {
+    const response = await fetch("https://api.example.com/like", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ likes: newLikes })
+    });
+
+    if (!response.ok) {
+      throw new Error("Like failed");
+    }
+
+    return newLikes;
+  };
+
+  const handleLike = async () => {
+    const newLikes = likes + 1;
+
+    // Immediately update UI
+    addOptimisticLike(newLikes);
+
+    try {
+      const result = await likeRequest(newLikes);
+
+      // Update real state after server success
+      setLikes(result);
+    } catch (error) {
+      console.log("Like failed:", error);
+    }
+  };
+
+  return (
+    <button onClick={handleLike}>
+      ❤️ Like ({optimisticLikes})
+    </button>
+  );
+}
+
+export default LikeButton;

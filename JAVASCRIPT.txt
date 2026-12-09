@@ -16,8 +16,9 @@ Cross-platform	                                     JavaScript runs in browsers 
 
 V8 engine:
 
- V8 is an open-source JavaScript and WebAssembly engine developed by Google. It compiles and executes JavaScript code using components such as the Ignition interpreter and the TurboFan optimizing compiler.
-
+V8 is Google's open-source, high-performance JavaScript and WebAssembly engine written in C++. 
+It executes JavaScript using interpretation and Just-In-Time compilation, optimizes code execution and handles memory management and garbage collection.
+ 
  When JavaScript runs, V8 parses and executes this code.
 
  Node.js uses V8 to execute your JavaScript. Node.js also provides networking and other runtime facilities used by your Express server.

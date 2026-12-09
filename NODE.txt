@@ -41,6 +41,11 @@ Follow-up questions:
 Interview-ready answer:
 Node.js is a JavaScript runtime, not a framework. It uses V8 to execute JavaScript and libuv to provide asynchronous, non-blocking I/O through an event-driven architecture.
 
+
+Explain Node.js architecture.
+Node.js uses a single-threaded JavaScript execution model with an event loop and asynchronous I/O capabilities to handle multiple concurrent requests.
+
+
 --------------------------------------------------------------------
 2. V8 AND LIBUV
 
@@ -48,7 +53,7 @@ V8:
 V8 is Google's open-source JavaScript engine. It compiles JavaScript into machine code using JIT compilation.
 
 libuv:
-libuv is a C library providing asynchronous I/O, event loop, timers, thread pool and cross-platform abstraction.
+libuv is a cross-platform C library that provides Node.js with an event loop, asynchronous I/O operations and a thread pool.
 
 Use case:
 V8 executes business logic; libuv manages network, file system, DNS and timer operations.
