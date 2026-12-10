@@ -46,22 +46,26 @@ React is a component-based JavaScript library for building user interfaces. It u
 --------------------------------------------------------------------
 2. SPA VS MPA
 
-Definition:
-SPA means Single Page Application. MPA means Multi Page Application.
-
-SPA:
-An SPA loads one HTML page initially. After that, JavaScript updates the visible content using APIs such as fetch, so the browser does not reload the full page for every user action.
-
+:
+Interview definition: A Single Page Application is a web application that initially loads a single HTML document and dynamically updates the required content using JavaScript without reloading the entire page during client-side navigation.
 
 - One HTML page is loaded initially.
 - JavaScript updates the UI without full page reload.
 - Routing is handled on the client side.
 
+How does SPA work in MERN?
+1. Browser requests the application.
+2. Server returns the HTML, CSS and JavaScript resources.
+3. React renders the application.
+4. React Router handles page navigation.
+5. React communicates with Node.js and Express.js through APIs.
+6. Express retrieves data from MongoDB when required.
+7. React updates the required UI without refreshing the entire page.
+
 Example: React, Angular, Vue applications.
 
 MPA:
-An MPA is the traditional website model. Every link, form submission, or page change sends a request to the server, which returns a complete new HTML document; the browser then reloads the page.
-
+Interview definition: A Multi Page Application is a traditional web application where navigation between pages generally sends a new document request to the server, and the browser loads a new HTML document.
 
 - Every navigation loads a new HTML page from the server.
 - Browser refreshes the entire page.
@@ -96,17 +100,20 @@ An SPA loads once and updates the UI through JavaScript without full page reload
 | App-like experience        | Simple multi-page website                      |
 --------------------------------------------------------------------
 3. COMPONENTS AND JSX
+COMPONENT:
+A component is an independent, reusable building block of a React application that encapsulates UI and its related logic. It can receive data through props, manage its own state and return React elements to describe the UI.
 
-Definition:
-A component is a reusable, independent piece of UI. JSX is JavaScript XML syntax that lets us write HTML-like code inside JavaScript.
+There are two types of components in React:
+- Functional components: 
+  functional component is a JavaScript function that accepts props as input and returns renderable React content. It uses React Hooks to manage state, side effects, context and other React features.
+- Class components:
+  class component is an ES6 JavaScript class that extends React.Component and uses a render() method to return UI. It manages state using this.state and this.setState() and handles lifecycle operations using lifecycle methods.
 
-A React component is a reusable JavaScript function that receives props, optionally holds state, returns JSX/React elements, and describes a part of the UI that React renders and updates.
 
+JSX:
+JSX stands for JavaScript XML. It is a syntax extension for JavaScript that allows developers to write HTML-like markup inside JavaScript to describe the user interface.
 
-JSX means JavaScript XML. It is a syntax extension for JavaScript that lets you write HTML-like markup inside JavaScript, mainly used in React to describe the UI.
-
-Babel is a JavaScript compiler (also called a transpiler). It converts modern JavaScript and JSX into JavaScript that browsers can understand and run.
-
+Browsers cannot understand JSX directly, so build tools like Babel or SWC transform JSX into JavaScript function calls that create React elements.
 
 
 Example:
@@ -209,7 +216,7 @@ DAY 2: REACT FUNDAMENTALS CONTINUED
 1. CONDITIONAL RENDERING
 
 Definition:
-Conditional rendering means showing different UI based on a condition.
+Interview definition: Conditional rendering is a technique in React that allows us to render different UI elements or components based on specific conditions, such as state, props or user permissions.
 
 | Method               | When to use                             | Example                                                      |
 | -------------------- | --------------------------------------- | ------------------------------------------------------------ |

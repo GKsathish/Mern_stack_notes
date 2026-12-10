@@ -88,8 +88,7 @@ Normally, yes. Each invocation gets its own execution state and bindings, althou
 
 Call Stack:
 
-The call stack is a last-in, first-out (LIFO) structure that tracks active function execution and the order in which functions must return.
-
+The call stack is a data structure used by the JavaScript engine to keep track of function execution. It follows the LIFO (Last In, First Out) principle. Whenever a function is called, its execution context is pushed onto the stack, and once the function completes its execution, it is popped off the stack.
 
 function first() {
   console.log("First start");
@@ -120,7 +119,7 @@ JavaScript engines manage allocation and garbage collection internally.
 
 stack memory:
 
-In JavaScript, stack memory is a fast, fixed-size memory region that stores static data, including primitive values and references to objects.
+Stack memory is a memory region used to store temporary data, such as local variables, function parameters and function call information. It follows the LIFO (Last In, First Out) principle.
 
 
  memory leak:

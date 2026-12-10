@@ -265,6 +265,23 @@ target) { return [i, j]; } } }
 
 console.log(twoSum([2, 7, 11, 15], 9)); // [0, 1]
 
+function twoSum(arr, target) {
+  const seen = new Map(); // Stores number -> index
+
+  for (let i = 0; i < arr.length; i++) {
+    const complement = target - arr[i];
+
+    if (seen.has(complement)) {
+      return [seen.get(complement), i];
+    }
+
+    seen.set(arr[i], i);
+  }
+
+  return [];
+}
+
+
 9.  THREE SUM - UNIQUE TRIPLETS THAT SUM TO ZERO
 
 function threeSum(arr) { let result = []; let sorted = […arr].sort((a,
@@ -1393,3 +1410,46 @@ function unionAndIntersection(a, b) {
 | ------------ | --------------- | ------------------ |
 | Normal loops | O(n * m)        | Very easy          |
 | Set approach | O(n + m)        | Easy and best      |
+
+
+
+subsequence:
+============
+
+function isSubsequence(s, t) {
+  let i = 0; // Pointer for s
+  let j = 0; // Pointer for t
+
+  while (i < s.length && j < t.length) {
+    if (s[i] === t[j]) {
+      i++;
+    }
+    j++;
+  }
+
+  return i === s.length;
+}
+
+Binary Search:
+===============
+
+function search(nums, target) {
+  let left = 0;
+  let right = nums.length - 1;
+
+  while (left <= right) {
+    // Calculate middle index safely
+    const mid = Math.floor(left + (right - left) / 2);
+
+    if (nums[mid] === target) {
+      return mid; // Target found
+    } else if (nums[mid] < target) {
+      left = mid + 1; // Discard left half
+    } else {
+      right = mid - 1; // Discard right half
+    }
+  }
+
+  return -1; // Target not found
+}
+
