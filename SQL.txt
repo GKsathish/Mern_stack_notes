@@ -1011,3 +1011,284 @@ QUICK REVISION: MOST ASKED SQL/MYSQL ANSWERS
 13. Deadlock occurs when transactions wait on each other’s locks.
 14. InnoDB supports row-level locking, transactions and crash recovery. [web:4]
 15. Window functions analyze rows without collapsing them like GROUP BY.
+
+
+
+MySQL Preparation Roadmap
+Day	Topics	Level
+Day 1	Database, SQL, MySQL, data types, SQL commands, CRUD	Basic
+Day 2	Constraints, keys, operators, filtering, sorting	Basic
+Day 3	Aggregate functions, GROUP BY, HAVING, SQL functions	Intermediate
+Day 4	Joins, relationships, UNION, UNION ALL	Intermediate
+Day 5	Subqueries, correlated subqueries, CTE, window functions	Advanced
+Day 6	Normalization, denormalization, views, temporary tables	Intermediate
+Day 7	Indexes, composite indexes, EXPLAIN, query optimization	Advanced
+Day 8	Transactions, ACID, isolation levels, locks, deadlocks	Advanced
+Day 9	Stored procedures, functions, triggers, cursors	Advanced
+Day 10	Node.js integration, connection pooling, security, replication, partitioning, sharding	Production
+Day 11	SQL coding questions and real-time interview scenarios	Practice
+
+
+MYSQL DAY 1 - INTERVIEW NOTES
+
+Experience: 4+ Years Full Stack Developer | MySQL 8.x
+
+1. Database
+
+Definition: A database is an organized collection of data that allows us to store, retrieve, update and manage information efficiently. Example: Employee management systems store employees, departments, salaries and attendance.
+
+2. DBMS
+
+Definition: A Database Management System is software used to create, store, retrieve and manage data in a database. Examples: MySQL, MongoDB, Oracle, PostgreSQL.
+
+3. RDBMS
+
+Definition: A Relational Database Management System stores data in tables consisting of rows and columns and establishes relationships using keys.
+
+    CREATE TABLE departments (
+        id INT PRIMARY KEY,
+        name VARCHAR(100)
+    );
+    CREATE TABLE employees (
+        id INT PRIMARY KEY,
+        name VARCHAR(100),
+        department_id INT,
+        FOREIGN KEY (department_id) REFERENCES departments(id)
+    );
+
+4. SQL
+
+Definition: Structured Query Language is a standard language used to communicate with relational databases.
+
+    SELECT * FROM employees;
+
+5. MySQL
+
+Definition: MySQL is an open-source relational database management system that uses SQL to store, retrieve and manage structured data in tables.
+
+6. SQL vs MySQL
+
+SQL is a language used to write queries. MySQL is database software that executes supported SQL queries and manages data.
+
+7. MySQL vs MongoDB
+
+MySQL: relational, tables, rows and columns, defined schema, SQL, foreign keys and JOIN. MongoDB: document database, BSON documents and fields, flexible schema, embedding/referencing and $lookup. Both support transactions.
+
+    SELECT * FROM employees WHERE salary > 50000;
+    db.employees.find({ salary: { $gt: 50000 } });
+
+8. MySQL Data Types
+
+Definition: Data types specify what type of value can be stored in a column. Numeric: INT (integer), BIGINT (large integer), SMALLINT (smaller integer), FLOAT (approximate decimal), DOUBLE (higher precision approximate decimal), DECIMAL (exact decimal), BOOLEAN (alias for TINYINT(1)). String and other types: CHAR (fixed length), VARCHAR (variable length), TEXT (large text), LONGTEXT (very large text), ENUM (one predefined value), JSON (JSON data). Date/time: DATE, TIME, DATETIME, TIMESTAMP, YEAR.
+
+    CREATE TABLE employees (
+        id INT,
+        name VARCHAR(100),
+        salary DECIMAL(10,2),
+        joining_date DATE,
+        is_active BOOLEAN,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+9. CHAR vs VARCHAR
+
+CHAR stores fixed-length strings and pads shorter values. VARCHAR stores variable-length strings. Examples: country_code CHAR(2); employee_name VARCHAR(100).
+
+10. FLOAT vs DECIMAL
+
+FLOAT stores approximate decimal values. DECIMAL stores exact decimal values with specified precision and scale. Example: salary DECIMAL(10,2) means 10 total digits and 2 fractional digits. Use DECIMAL for salaries, prices and payments.
+
+11. DATETIME vs TIMESTAMP
+
+DATETIME stores date and time without automatic time zone conversion and has a wider date range. TIMESTAMP converts between UTC and the session time zone and has a more limited range. Examples: meeting_date DATETIME; created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP.
+
+12. Types of SQL Commands
+
+DDL: Data Definition Language - CREATE, ALTER, DROP, TRUNCATE, RENAME. DML: Data Manipulation Language - INSERT, UPDATE, DELETE. DQL: Data Query Language - SELECT. DCL: Data Control Language - GRANT, REVOKE. TCL: Transaction Control Language - COMMIT, ROLLBACK, SAVEPOINT.
+
+13. DDL
+
+Definition: DDL commands create, modify and delete database structures. CREATE: Creates databases and tables.
+
+    CREATE DATABASE company;
+    USE company;
+    CREATE TABLE employees (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        name VARCHAR(100) NOT NULL,
+        email VARCHAR(100) UNIQUE,
+        department VARCHAR(50),
+        salary DECIMAL(10,2),
+        age INT,
+        joining_date DATE
+    );
+
+ALTER: Modifies an existing table structure.
+
+    ALTER TABLE employees ADD phone VARCHAR(15);
+    ALTER TABLE employees MODIFY phone VARCHAR(20);
+    ALTER TABLE employees RENAME COLUMN phone TO mobile;
+    ALTER TABLE employees DROP COLUMN mobile;
+
+RENAME: Renames an existing table.
+
+    RENAME TABLE employees TO staff;
+
+TRUNCATE: Removes all records while retaining table structure.
+
+    TRUNCATE TABLE employees;
+
+DROP: Removes the table or database including its structure and data.
+
+    DROP TABLE employees;
+    DROP DATABASE company;
+
+14. DML
+
+Definition: DML commands insert, update and delete table records. INSERT: Inserts new records.
+
+    INSERT INTO employees (name,email,department,salary,age)
+    VALUES ('Sathish','sathish@example.com','IT',60000,28);
+    INSERT INTO employees (name,department,salary,age) VALUES
+    ('Ravi','IT',50000,26),
+    ('Priya','HR',45000,25),
+    ('Kiran','IT',75000,30),
+    ('Anjali','HR',55000,27);
+
+UPDATE: Modifies existing records.
+
+    UPDATE employees SET salary = 65000 WHERE id = 1;
+    UPDATE employees SET salary = 70000, department = 'Engineering' WHERE id = 1;
+
+DELETE: Removes existing records.
+
+    DELETE FROM employees WHERE id = 5;
+
+Without WHERE, UPDATE and DELETE can affect all rows.
+
+15. DQL
+
+Definition: DQL retrieves data using SELECT.
+
+    SELECT * FROM employees;
+    SELECT name, salary FROM employees;
+    SELECT * FROM employees WHERE salary > 50000;
+    SELECT DISTINCT department FROM employees;
+    SELECT name AS employee_name, salary AS employee_salary FROM employees;
+
+DISTINCT removes duplicate result rows. AS provides a temporary result alias.
+
+16. DCL
+
+Definition: DCL manages database access and permissions. CREATE USER creates a database account. GRANT provides permissions. REVOKE removes permissions.
+
+    CREATE USER 'developer'@'localhost' IDENTIFIED BY 'ExamplePassword123!';
+    GRANT SELECT, INSERT, UPDATE ON company.* TO 'developer'@'localhost';
+    REVOKE UPDATE ON company.* FROM 'developer'@'localhost';
+
+Use case: Reporting users may need only SELECT permission. Use a unique strong password in production.
+
+17. TCL
+
+Definition: TCL manages transactions and helps maintain data consistency. COMMIT: Saves transaction changes.
+
+    START TRANSACTION;
+    UPDATE employees SET salary = 65000 WHERE id = 1;
+    COMMIT;
+
+ROLLBACK: Undoes uncommitted transaction changes.
+
+    START TRANSACTION;
+    UPDATE employees SET salary = 10000 WHERE id = 1;
+    ROLLBACK;
+
+SAVEPOINT: Creates a point for partial rollback.
+
+    START TRANSACTION;
+    UPDATE employees SET salary = 65000 WHERE id = 1;
+    SAVEPOINT sp1;
+    UPDATE employees SET salary = 10000 WHERE id = 2;
+    ROLLBACK TO SAVEPOINT sp1;
+    COMMIT;
+
+Result: First update saved; second update reverted. Assumes InnoDB.
+
+18. CRUD Operations
+
+Definition: Create, Read, Update and Delete are the four fundamental database operations. Create = INSERT = POST Read = SELECT = GET Update = UPDATE = PUT/PATCH Delete = DELETE = DELETE
+
+    INSERT INTO employees (name) VALUES ('Sathish');
+    SELECT * FROM employees;
+    UPDATE employees SET name = 'Ravi' WHERE id = 1;
+    DELETE FROM employees WHERE id = 1;
+
+Use case: React + Node.js + Express.js + MySQL employee management REST API.
+
+19. DELETE vs TRUNCATE vs DROP
+
+DELETE: DML, supports WHERE, retains structure, can roll back before commit with InnoDB, normally does not reset AUTO_INCREMENT, fires DELETE triggers. TRUNCATE: DDL, removes all rows, no WHERE, retains structure, implicit commit, resets AUTO_INCREMENT, does not fire DELETE triggers. DROP: DDL, removes table and data, no WHERE, implicit commit for ordinary tables, removes table definition, does not fire DELETE triggers.
+
+    DELETE FROM employees WHERE id = 1;
+    TRUNCATE TABLE employees;
+    DROP TABLE employees;
+
+20. ALTER vs UPDATE
+
+ALTER modifies table structure. UPDATE modifies table data.
+
+    ALTER TABLE employees ADD address VARCHAR(200);
+    UPDATE employees SET address = 'Hyderabad' WHERE id = 1;
+
+21. NULL
+
+Definition: NULL represents a missing or unknown value. It is not zero or an empty string.
+
+    SELECT * FROM employees WHERE joining_date IS NULL;
+    SELECT * FROM employees WHERE joining_date IS NOT NULL;
+
+Do not use = NULL to test for NULL.
+
+22. AUTO_INCREMENT
+
+Definition: Automatically generates numeric values when a new record is inserted without an explicit value for the auto-increment column.
+
+    CREATE TABLE users (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        name VARCHAR(100)
+    );
+    INSERT INTO users (name) VALUES ('Sathish'),('Ravi'),('Priya');
+
+Example IDs: 1, 2, 3. AUTO_INCREMENT is not guaranteed to be gap-free.
+
+23. Storage Engines
+
+Definition: A storage engine is a MySQL component responsible for storing, retrieving and managing table data.
+ InnoDB: Default engine, supports ACID transactions, foreign keys, row-level locking and crash recovery.
+  MyISAM: No transactions or foreign key enforcement, table-level locking, limited crash recovery.
+
+    CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100)) ENGINE=InnoDB;
+    CREATE TABLE logs (id INT PRIMARY KEY, message TEXT) ENGINE=MyISAM;
+
+Use InnoDB for payment systems, banking and e-commerce.
+
+24. SELECT * vs Specific Columns
+
+    SELECT * FROM employees;
+    SELECT id, name, salary FROM employees;
+
+Selecting specific columns reduces unnecessary data retrieval, network transfer and memory consumption.
+
+25. Basic Utility Commands
+
+    SHOW DATABASES;
+    USE company;
+    SHOW TABLES;
+    DESC employees;
+    SHOW CREATE TABLE employees;
+    SELECT VERSION();
+    SELECT DATABASE();
+    SHOW ENGINES;
+    SELECT CURRENT_USER();
+
+Practice note: Examples are independent, not one sequential script. Use a practice database and do not run destructive DROP or TRUNCATE commands on production data.
+
+DAY 1 COMPLETE. Next: Day 2 - Constraints, keys, operators, filtering, sorting and pagination.

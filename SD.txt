@@ -1047,7 +1047,15 @@ System design is the process of defining a software system’s architecture,
 HLD
 HLD is the process of designing the overall architecture of a software system. It defines major components, their responsibilities, communication flow, data storage, scaling strategy, security, and failure handling to satisfy functional and non-functional requirements.
 
-"High-Level Design is the overall architectural blueprint of a system. Before writing any code, it defines the major components—like the frontend, backend services, databases, caching, and API gateways—and how they communicate and scale to meet both functional and non-functional requirements like latency, security, and fault tolerance."
+High-Level Design describes the overall architecture of a system, including its major components, services, databases and how they communicate with each other.
+
+HLD includes:
+- System architecture
+- Frontend and backend services
+- Database selection
+- Load balancing
+- Caching and message queues
+- Scalability and service communication
 
 example:
 // HLD Level: api-gateway/server.js
@@ -1069,7 +1077,16 @@ app.listen(3000, () => console.log("API Gateway running on port 3000"));
 LLD
 LLD is the detailed design of an individual component, module, or class. It defines classes, attributes, methods, interfaces, relationships, data structures, algorithms, validation rules, error handling, and database schema needed for implementation.
 
-"Low-Level Design is the code-level blueprint for a single component from the HLD. It focuses on how that module is actually implemented—defining the exact classes, functions, API request/response payloads, database schemas, design patterns, validation rules, and error handling."
+Low-Level Design describes the detailed internal design of individual system components,
+ including classes, functions, interfaces, data structures, database schemas and business logic.
+
+ LLD includes:
+- Classes and functions
+- API endpoints
+- Database schemas
+- Design patterns
+- Business logic
+- Validation and error handling
 
 example :
 // LLD Level: order-service/OrderModule.js
@@ -1173,9 +1190,21 @@ P = Partition tolerance
 
 
 Sharding
+
 Technical definition
-Sharding is a database-scaling technique where a large dataset is split across multiple database servers. 
+Sharding is a horizontal scaling technique that distributes large datasets across multiple database servers called shards
+ to improve scalability, storage capacity and performance.
+
 Each server is called a shard, and each shard stores only part of the data.
+
+Component	Responsibility
+Shards	Actual data ni store chestayi
+mongos	Queries ni appropriate shards ki route chestundi
+Config servers	Cluster metadata and data distribution information store chestayi
+Shard key	Data ela distribute avvalo determine chestundi
+
+ What is a shard key
+Definition: A shard key is an indexed field or combination of fields used by MongoDB to determine how documents are distributed across shards.
 
 
 Problems

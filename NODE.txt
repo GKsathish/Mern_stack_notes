@@ -50,10 +50,14 @@ Node.js uses a single-threaded JavaScript execution model with an event loop and
 2. V8 AND LIBUV
 
 V8:
-V8 is Google's open-source JavaScript engine. It compiles JavaScript into machine code using JIT compilation.
+V8 is an open-source, high-performance JavaScript and WebAssembly engine developed by Google and written in C++. It executes JavaScript code by compiling it into machine code using Just-In-Time (JIT) compilation. 
+It also handles memory allocation, garbage collection, and runtime optimization to improve JavaScript execution performance.
 
 libuv:
-libuv is a cross-platform C library that provides Node.js with an event loop, asynchronous I/O operations and a thread pool.
+
+libuv is a cross-platform C library that provides Node.js with an event loop, asynchronous I/O capabilities,
+
+ and thread pool support to handle multiple operations concurrently without blocking the main JavaScript thread.
 
 Use case:
 V8 executes business logic; libuv manages network, file system, DNS and timer operations.
@@ -83,16 +87,41 @@ Node.js JavaScript execution is single-threaded, but libuv uses a thread pool fo
 3. SINGLE-THREADED JAVASCRIPT VS CONCURRENT I/O
 
 Definition:
-Node.js executes JavaScript on one main thread, but it can handle many I/O operations concurrently using asynchronous callbacks, promises and the event loop.
+“Node.js executes JavaScript on a single main thread by default, but it can handle multiple I/O operations concurrently using its event-driven, non-blocking I/O architecture powered by libuv and operating system mechanisms. 
+The event loop coordinates the execution of callbacks and Promise handlers.”
+
+Concurrent I/O:
+===============
+
+“Concurrent I/O is the ability to handle multiple input/output operations within the same time period without waiting for each operation to complete before starting another.”
 
 Concurrent I/O means Node.js can manage multiple I/O operations that are in progress at the same time without synchronously blocking the main JavaScript thread while they wait.
 
 Example:
-fs.readFile("file.txt", (err, data) => {
-  console.log("File read completed");
+const fs = require("fs");
+
+fs.readFile("file1.txt", "utf8", (err, data) => {
+    if (err) return console.error(err);
+    console.log("File 1 completed");
 });
 
-console.log("Next line executes immediately");
+fs.readFile("file2.txt", "utf8", (err, data) => {
+    if (err) return console.error(err);
+    console.log("File 2 completed");
+});
+
+fs.readFile("file3.txt", "utf8", (err, data) => {
+    if (err) return console.error(err);
+    console.log("File 3 completed");
+});
+
+output:
+File 2 completed
+File 1 completed
+File 3 completed
+
+
+Node.js initiates all three file-reading operations without waiting for the previous operation to complete. The libuv thread pool handles the file system work.
 
 Use case:
 API servers handling thousands of concurrent requests, chat applications, streaming services.
@@ -115,9 +144,48 @@ Node.js handles concurrency through asynchronous I/O, not by running JavaScript 
 Definition:
 Event-driven architecture means program flow is determined by events such as requests, timers, file completion or messages. 
 
-Non-blocking I/O means the program does not wait for I/O operations to finish.
+
+NON-BLOLCKING I/O:
+==================
+
+“Non-blocking I/O allows the main JavaScript thread to continue executing other tasks without waiting for an I/O operation to complete.”
 
 Non-blocking I/O allows JavaScript to continue executing other work while an I/O operation is pending, rather than waiting synchronously for the operation to finish.
+
+Example:
+
+const fs = require("fs");
+
+console.log("Start");
+
+fs.readFile("file1.txt", "utf8", (err, data) => {
+    if (err) return console.error(err);
+    console.log("File reading completed");
+});
+
+console.log("Processing other tasks");
+
+console.log("End");
+
+Output:
+
+Start
+Processing other tasks
+End
+File reading completed
+
+uses:
+
+- Database queries
+- API calls
+- File operations
+- File uploads
+- Redis caching
+- Email sending
+- WebSockets
+- Network requests
+- Streaming
+- Payment processing
 
 “Event-driven programming is a programming model in which the application responds to events by executing registered callbacks or handlers.”
 
@@ -154,20 +222,18 @@ DAY 2: EVENT LOOP, THREADS AND PROCESSES
 
 Definition:
 The event loop is the mechanism that allows Node.js to perform non-blocking operations on a single thread by processing callbacks in phases.
+“The event loop is a scheduling mechanism in Node.js that coordinates the execution of asynchronous callbacks from their respective queues according to event loop phases, allowing the main JavaScript thread to continue executing other tasks without waiting for asynchronous I/O operations to complete.”
 
-The Event Loop is a scheduling  mechanism in Node.js that coordinates the execution of eligible asynchronous callbacks and I/O events while JavaScript runs on the main thread.
+Phase	Responsibility
+Timers	Executes eligible setTimeout() and setInterval() callbacks
+Pending callbacks	Executes certain deferred I/O callbacks
+Idle, Prepare	Used internally by libuv
+Poll	Retrieves new I/O events and processes I/O callbacks
+Check	Executes setImmediate() callbacks
+Close callbacks	Executes certain close event callbacks
 
-The event loop is a scheduling mechanism that coordinates JavaScript execution with queued asynchronous callbacks, allowing JavaScript to process asynchronous operations without blocking the main execution thread while those operations are pending.
+Technical note: process.nextTick() and Promise microtasks are processed outside the regular event loop phases.
 
-
-Main phases:
-1. Timers: executes setTimeout and setInterval callbacks.
-2. Pending callbacks: executes some system-level callbacks.
-3. Poll: retrieves new I/O events and executes I/O callbacks.
-4. Check: executes setImmediate callbacks.
-5. Close callbacks: executes close events.
-
-Between every callback, Node first drains the process.nextTick queue, then the Promise microtask queue. 
 Heavy operations like file system, DNS and crypto are handled by libuv’s thread pool, so the main thread stays free to handle other requests.”
 
 Queues:

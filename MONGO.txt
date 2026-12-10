@@ -915,3 +915,476 @@ const transactionSchema = new mongoose.Schema({
 
 Interview-ready answer:
 I prevent duplicates using database-level unique indexes and handle duplicate-key errors. For transaction history, I store immutable records with userId, amount, type, status and unique reference ID for idempotency.
+
+
+
+ay 1 – MongoDB Fundamentals & CRUD
+- Database and NoSQL database
+- MongoDB introduction and features
+- SQL vs NoSQL
+- MongoDB vs MySQL
+- Database, collection and document
+- JSON vs BSON
+- MongoDB data types
+- ObjectId and _id
+- MongoDB architecture
+- mongod, mongosh and mongos
+- Database and collection commands
+- CRUD operations
+- insertOne() vs insertMany()
+- find() vs findOne()
+- updateOne() vs updateMany()
+- updateOne() vs replaceOne()
+- deleteOne() vs deleteMany()
+- Upsert
+- Cursor
+- drop() vs deleteMany()
+Day 2 – Query Operators, Filtering & Schema Design
+- Comparison operators
+- Logical operators
+- Element operators
+- Update operators
+- Array operators
+- Evaluation operators
+- Projection
+- Sorting
+- Skip and limit
+- Pagination
+- Regular expressions
+- countDocuments() vs estimatedDocumentCount()
+- distinct()
+- Nested documents and dot notation
+- Embedding vs referencing
+- Normalization vs denormalization
+- One-to-one relationship
+- One-to-many relationship
+- Many-to-many relationship
+- Schema validation
+- Soft delete vs hard delete
+Day 3 – Aggregation Framework
+- Aggregation introduction
+- Aggregation pipeline
+- find() vs aggregate()
+- $match
+- $project
+- $group
+- $sort
+- $skip and $limit
+- $sum, $avg, $min, $max
+- $count
+- $lookup
+- $unwind
+- $addFields and $set
+- $first and $last
+- $cond and $ifNull
+- $filter, $map and $reduce
+- $facet
+- $bucket
+- Date aggregation operators
+- Aggregation performance optimization
+- Real-time aggregation queries
+Day 4 – Indexing & Performance Optimization
+- What is indexing?
+- How indexes work
+- Single-field index
+- Compound index
+- Unique index
+- Multikey index
+- Text index
+- TTL index
+- Sparse index
+- Partial index
+- Wildcard index
+- Compound index prefix rule
+- ESR rule
+- createIndex(), getIndexes(), dropIndex()
+- explain() and executionStats
+- COLLSCAN vs IXSCAN
+- Covered queries
+- Index selectivity
+- Offset vs cursor-based pagination
+- Slow query optimization
+- Indexing advantages and disadvantages
+Day 5 – Mongoose with Node.js & Express.js
+- MongoDB native driver vs Mongoose
+- ORM vs ODM
+- Database connection
+- Connection pooling
+- Schema vs Model vs Document
+- Schema types and options
+- Mongoose CRUD operations
+- Built-in and custom validation
+- Mongoose middleware (pre and post)
+- Instance methods and static methods
+- Virtual properties
+- populate()
+- populate() vs $lookup
+- lean()
+- select() and exec()
+- save() vs findOneAndUpdate()
+- runValidators
+- Timestamps
+- Discriminators
+- Error handling
+- Mongoose integration with Express.js
+Day 6 – Advanced MongoDB Concepts
+- ACID properties
+- Atomicity
+- Transactions
+- Sessions
+- Commit and rollback
+- Read concern
+- Write concern
+- Read preference
+- Replication
+- Replica sets
+- Primary and secondary nodes
+- Automatic failover
+- Sharding
+- Shard keys
+- Replication vs sharding
+- Concurrency and locking
+- Optimistic concurrency
+- Bulk operations
+- Change streams
+- GridFS
+- MongoDB Atlas
+- Backup and restore
+- Authentication and authorization
+- NoSQL injection prevention
+Day 7 – Real-time Scenarios & Interview Practice
+- E-commerce database design
+- Employee management database design
+- Users and roles management
+- Products and orders management
+- Payment transaction management
+- Inventory management
+- Duplicate transaction prevention
+- Concurrent stock updates
+- Gaming transaction management
+- Leaderboard implementation
+- Analytics dashboard queries
+- Handling millions of documents
+- Redis caching with MongoDB
+- Slow API optimization
+- Production database issues
+- MongoDB query coding questions
+- Scenario-based interview questions
+- Mock interview
+- Complete revision
+
+
+
+MONGODB DAY 1 - INTERVIEW NOTES
+Experience: 4+ Years MERN Stack Developer
+Topic: MongoDB Fundamentals and CRUD Operations
+============================================================
+
+1. Database
+
+Definition:
+A database is an organized collection of data that allows applications to store, retrieve, update and manage information efficiently.
+
+Example: An e-commerce database stores users, products, orders and payments.
+
+2. NoSQL Database
+
+Definition:
+A NoSQL database is a non-relational database that uses data models such as documents, key-value pairs, graphs or wide-column stores.
+
+Types:
+Document: MongoDB
+Key-value: Redis
+Graph: Neo4j
+Wide-column: Cassandra
+
+3. MongoDB
+
+Definition:
+MongoDB is a document-oriented NoSQL database that stores data in flexible BSON documents instead of relational tables.
+
+Features:
+- Flexible schema and nested documents
+- Indexing and aggregation
+- Replication and sharding
+- Single-document atomicity and multi-document transactions
+
+Example:
+    { name: "Sathish", experience: 4, skills: ["React", "Node.js"] }
+
+Real-time use case: Store user profiles, products and orders in MERN applications.
+
+4. SQL vs NoSQL
+
+SQL databases use a relational model with tables, rows and columns.
+NoSQL databases use non-relational data models and often support flexible schemas.
+Both can support transactions, depending on the database.
+
+5. MongoDB vs MySQL
+
+MySQL                 MongoDB
+Table                 Collection
+Row                   Document
+Column                Field
+Primary key           _id
+JOIN                  $lookup
+GROUP BY              $group
+SELECT                find()
+INSERT                insertOne()
+
+MySQL:
+    SELECT * FROM employees WHERE experience >= 4;
+MongoDB:
+    db.employees.find({ experience: { $gte: 4 } });
+
+Interview question: Which is better?
+Answer: It depends on the data model, access patterns and consistency requirements. MongoDB is useful for document-oriented data; MySQL is useful for relational data and relational constraints.
+
+6. Database, Collection and Document
+
+Database: A logical container for collections.
+Collection: A group of documents.
+Document: An individual BSON record containing field-value pairs.
+
+    company (database)
+        employees (collection)
+            { name: "Sathish", experience: 4 } (document)
+
+Can documents have different fields? Yes, unless schema validation restricts them.
+
+7. JSON vs BSON
+
+JSON is a text-based data interchange format.
+BSON is a binary serialization format supporting additional types such as ObjectId, Date, Decimal128 and binary data.
+MongoDB represents documents using BSON.
+BSON is not always smaller than JSON.
+
+8. MongoDB Data Types
+
+String, Boolean, Int32, Int64, Double, Decimal128, Array, Object, ObjectId, Date, Null, Binary and Timestamp.
+
+    db.employees.insertOne({
+        name: "Sathish",
+        experience: NumberInt(4),
+        salary: NumberDecimal("60000.00"),
+        active: true,
+        skills: ["React", "Node.js"],
+        address: { city: "Hyderabad" },
+        createdAt: new Date(),
+        deletedAt: null
+    });
+
+Interview question: Which type is suitable for money?
+Answer: Decimal128 or integer minor units help avoid binary floating-point rounding issues.
+
+9. ObjectId and _id
+
+_id is the immutable identifier of a document. Standard collections automatically have a unique _id index.
+ObjectId is a 12-byte BSON identifier commonly generated when _id is omitted.
+
+Structure: 4-byte timestamp + 5-byte process-unique random value + 3-byte counter.
+Represented using 24 hexadecimal characters.
+
+    db.employees.findOne({ _id: ObjectId("507f1f77bcf86cd799439011") });
+    db.employees.insertOne({ _id: "EMP101", name: "Ravi" });
+
+Can we provide our own _id? Yes.
+Can we modify _id? No.
+Is ObjectId a string? No, it is a BSON type.
+
+10. MongoDB Architecture
+
+React -> Express/Node.js -> Mongoose or MongoDB Driver -> MongoDB Server -> WiredTiger storage engine.
+
+The driver communicates with the server. The server processes queries and the storage engine manages data and indexes.
+WiredTiger is the default storage engine.
+
+11. mongod, mongosh and mongos
+
+mongod: MongoDB database server process.
+mongosh: Interactive shell used to execute MongoDB commands.
+mongos: Query router used in sharded clusters.
+
+12. Database and Collection Commands
+
+    show dbs
+    use company
+    db
+    db.createCollection("employees")
+    show collections
+
+Selecting a database using use does not by itself persist it. Creating a collection or inserting data does.
+
+13. CRUD Operations
+
+CRUD stands for Create, Read, Update and Delete.
+Create: insertOne(), insertMany()
+Read: find(), findOne()
+Update: updateOne(), updateMany(), replaceOne()
+Delete: deleteOne(), deleteMany()
+
+Sample data for practice:
+    db.employees.insertMany([
+        { _id: 101, name: "Sathish", department: "IT", salary: 60000, experience: 4 },
+        { _id: 102, name: "Ravi", department: "HR", salary: 40000, experience: 2 },
+        { _id: 103, name: "Kiran", department: "IT", salary: 80000, experience: 6 }
+    ]);
+
+14. insertOne()
+
+Definition: Inserts a single document into a collection.
+    db.employees.insertOne({ _id: 104, name: "Ram", salary: 50000 });
+Returns an acknowledged status and insertedId for an acknowledged successful write.
+Use case: Register a new employee.
+
+15. insertMany()
+
+Definition: Inserts multiple documents in one operation.
+    db.employees.insertMany([
+        { _id: 105, name: "John" },
+        { _id: 106, name: "Arjun" }
+    ]);
+
+Ordered vs unordered:
+By default ordered inserts stop on an error. With ordered: false, remaining inserts are attempted.
+    db.employees.insertMany([{ _id: 107 }, { _id: 108 }], { ordered: false });
+Earlier successful inserts are not automatically rolled back.
+Use case: Bulk employee import.
+
+16. find() vs findOne()
+
+find(): Returns a cursor for matching documents.
+findOne(): Returns one matching document or null.
+
+    db.employees.find({ department: "IT" });
+    db.employees.findOne({ _id: 101 });
+    db.employees.find({ experience: { $gte: 4 } });
+
+Use case: Employee list API and employee details API.
+
+17. updateOne() vs updateMany()
+
+updateOne(): Updates one matching document.
+updateMany(): Updates all matching documents.
+
+    db.employees.updateOne({ _id: 101 }, { $set: { salary: 70000 } });
+    db.employees.updateMany({ department: "IT" }, { $inc: { salary: 5000 } });
+
+matchedCount: Number of matching documents.
+modifiedCount: Number of documents actually changed.
+If the value is already the same, matchedCount may be 1 and modifiedCount 0.
+Each document update is atomic; updateMany is not atomic as a whole.
+
+18. updateOne() vs replaceOne()
+
+updateOne modifies selected fields using update operators.
+replaceOne replaces the document contents while preserving its immutable _id.
+
+    db.employees.updateOne({ _id: 101 }, { $set: { salary: 75000 } });
+    db.employees.replaceOne({ _id: 102 }, { name: "Ravi", salary: 45000 });
+
+Fields omitted from the replacement are removed, except _id.
+
+19. deleteOne() vs deleteMany()
+
+    db.employees.deleteOne({ _id: 104 });
+    db.employees.deleteMany({ department: "HR" });
+
+deleteOne deletes one matching document.
+deleteMany deletes all matching documents.
+Use case: Remove an employee or clean up expired records.
+
+20. Upsert
+
+Definition: Upsert updates a matching document or inserts a new document if no match exists.
+
+    db.employees.updateOne(
+        { _id: 109 },
+        { $set: { name: "Kumar", department: "IT" } },
+        { upsert: true }
+    );
+
+Use case: Synchronizing employee profiles from another service.
+Use a unique index on the identifying fields to prevent duplicate records under concurrent upserts.
+
+21. Cursor
+
+Definition: A cursor allows an application to iterate through query results, typically retrieved in batches.
+
+    db.employees.find().forEach(employee => print(employee.name));
+
+    db.employees.find().limit(5).toArray();
+
+Avoid converting very large result sets to arrays because this can increase memory usage.
+
+22. drop() vs deleteMany()
+
+    db.employees.deleteMany({});
+    db.employees.drop();
+    db.dropDatabase();
+
+deleteMany({}) removes all documents but retains the collection and indexes.
+drop() removes the collection and its indexes.
+dropDatabase() removes the current database.
+Warning: These commands are destructive. Practice only in a test database.
+
+23. Real-time MERN Example
+
+Assume Employee is an existing Mongoose model and Express is configured.
+
+    app.get('/employees/:id', async (req, res, next) => {
+        try {
+            const employee = await Employee.findById(req.params.id);
+            if (!employee) {
+                return res.status(404).json({ message: 'Employee not found' });
+            }
+            res.json(employee);
+        } catch (error) {
+            next(error);
+        }
+    });
+
+This example assumes the model uses ObjectId identifiers. Production APIs should validate IDs and enforce authorization.
+
+24. Interview Follow-up Questions
+
+Q: Does MongoDB support joins?
+A: Yes, using the $lookup aggregation stage.
+
+Q: Does MongoDB support ACID transactions?
+A: Yes, multi-document transactions are supported on replica sets and sharded clusters.
+
+Q: What is the maximum BSON document size?
+A: 16 MiB.
+
+Q: Is MongoDB schemaless?
+A: MongoDB has a flexible schema and supports schema validation.
+
+Q: Why is MongoDB used with Node.js?
+A: Its document model maps naturally to JavaScript objects, and it provides an official Node.js driver.
+
+25. Practice Queries
+
+1. Insert a new employee.
+2. Find employees in IT.
+3. Find employees with at least four years of experience.
+4. Update the salary of employee 101.
+5. Increase all IT salaries by 5000.
+6. Insert or update an employee using upsert.
+7. Delete an employee using _id.
+8. Explain find vs findOne and update vs replacement.
+
+REVISION CHECKLIST
+[ ] MongoDB fundamentals and architecture
+[ ] SQL vs NoSQL and MySQL vs MongoDB
+[ ] BSON, data types and ObjectId
+[ ] Database and collection commands
+[ ] All CRUD methods
+[ ] Upsert and cursor
+[ ] Interview follow-up questions
+[ ] Practice queries
+
+Practice note: Examples use mongosh unless stated otherwise. Run them independently or reset sample data between examples, since updates and deletes change subsequent results.
+
+DAY 1 COMPLETE.
+Next: Day 2 - Query operators, filtering and schema design.

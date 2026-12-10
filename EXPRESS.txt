@@ -9,8 +9,9 @@ DAY 1: EXPRESS FUNDAMENTALS
 1. WHAT IS EXPRESS.JS?
 
 Definition:
-"Express.js is a fast, lightweight, and minimal web application framework built on top of Node.js. It simplifies backend development by providing features such as routing, middleware, request-response handling, and REST API development."
-
+1. What is Express.js?
+Interview definition (English)
+Express.js is a lightweight, flexible and minimal web application framework built on top of Node.js. It simplifies the development of web applications and RESTful APIs by providing features such as routing, middleware, request-response handling and error handling.
  Why do we use Express.js?
 Node.js provides a built-in HTTP module to create web servers. However, using the HTTP module directly requires more manual implementation for routing, request parsing and error handling.
 
@@ -1492,3 +1493,203 @@ Follow-up questions:
 
 Interview-ready answer:
 I write integration tests using Supertest with test database and mocked third-party services. For performance, I add indexes, pagination, caching, connection pooling and avoid N+1 queries.
+
+
+1. Express.js Fundamentals
+
+1. What is Express.js?
+2. Why do we use Express.js instead of Node.js HTTP module?
+3. What are the features of Express.js?
+4. How does Express.js work internally?
+5. What is the difference between Node.js and Express.js?
+6. What is the Express.js request-response lifecycle?
+7. What is the difference between app.use() and app.get()?
+8. What is the difference between app.use() and app.all()?
+9. What is Express Router?
+10. How do you serve static files in Express.js?
+
+2. Middleware
+
+1. What is middleware in Express.js?
+2. What are the different types of middleware?
+3. What is application-level middleware?
+4. What is router-level middleware?
+5. What is built-in middleware?
+6. What is third-party middleware?
+7. What is error-handling middleware?
+8. What is the purpose of next()?
+9. What happens if you don't call next()?
+10. Does middleware execution order matter?
+11. How do you create custom middleware?
+12. What is the difference between next() and next(err)?
+13. Can middleware perform asynchronous operations?
+
+Real-time scenario: How do you implement authentication middleware that validates a JWT token before accessing protected APIs?
+
+3. Routing and REST APIs
+
+1. What is a REST API?
+2. What are HTTP methods?
+3. What is the difference between PUT and PATCH?
+4. What is the difference between req.params, req.query and req.body?
+5. What is the difference between res.send(), res.json() and res.end()?
+6. What is API versioning?
+7. How do you implement pagination, filtering and sorting?
+8. What is idempotency?
+9. How do you validate incoming request data?
+10. What are HTTP status codes?
+11. How do you structure REST APIs in a large application?
+
+4. Error Handling
+
+1. How do you handle errors in Express.js?
+2. What is global error-handling middleware?
+3. How do you handle asynchronous errors?
+4. How does async error handling differ between Express 4 and Express 5?
+5. How do you create custom error classes?
+6. How do you handle 404 errors?
+7. How do you handle MongoDB validation errors?
+8. How do you prevent exposing sensitive error details?
+9. What causes the Cannot set headers after they are sent error?
+
+Real-time scenario: Your API returns a 500 Internal Server Error in production. How do you identify and fix the issue?
+5. Authentication and Authorization
+
+1. What is authentication vs authorization?
+2. What is JWT authentication?
+3. How does JWT work internally?
+4. What are access tokens and refresh tokens?
+5. How do you handle token expiration?
+6. How do you implement role-based access control (RBAC)?
+7. What is bcrypt?
+8. What is session-based authentication?
+9. What is the difference between JWT and session authentication?
+10. How do you implement logout with JWT?
+11. What are HttpOnly, Secure and SameSite cookies?
+12. Where should authentication tokens be stored?
+
+6. Express.js Security
+
+1. What is CORS?
+2. How do you configure CORS?
+3. What is Helmet middleware?
+4. What is rate limiting?
+5. How do you prevent XSS attacks?
+6. How do you prevent CSRF attacks?
+7. How do you prevent NoSQL injection?
+8. How do you prevent brute-force attacks?
+9. How do you secure sensitive environment variables?
+10. How do you limit request body size?
+11. What is the purpose of the trust proxy setting?
+
+7. Performance and Scalability
+
+1. How do you improve Express.js API performance?
+2. How do you implement Redis caching?
+3. What is response compression?
+4. How do you handle thousands of concurrent requests?
+5. What is load balancing?
+6. What is a reverse proxy?
+7. How do you scale Express.js applications?
+8. How do you handle CPU-intensive operations?
+9. How do you implement database connection pooling?
+10. How do you implement background jobs and queues?
+11. How do you implement graceful shutdown?
+12. How do you handle API timeouts?
+
+8. Real Project Architecture
+
+1. What is MVC architecture?
+2. What is the controller-service-repository pattern?
+3. Why do we separate business logic from controllers?
+4. How do you structure a large Express.js project?
+5. How do you integrate MongoDB with Express.js?
+6. How do you handle database transactions?
+7. How do you implement file uploads using Multer?
+8. How do you implement WebSocket communication?
+9. How do you implement logging using Winston and Morgan?
+10. How do you document APIs using Swagger?
+11. How do you test Express.js APIs using Jest and Supertest?
+
+9. Most Important Scenario-Based Questions
+
+These are particularly important for your 4+ years experience level.
+Interview scenario	Expected concepts
+API response is very slow	Profiling, indexes, caching
+User sends an invalid JWT	Authentication middleware
+User accesses admin APIs	RBAC
+Duplicate payment requests	Idempotency
+API receives excessive requests	Rate limiting
+Database connection fails	Error handling, retries
+Multiple users update the same record	Atomic updates, concurrency control
+Upload a 1 GB file	Streams, backpressure
+Server crashes unexpectedly	Monitoring, graceful shutdown, restart policies
+API returns outdated data	Cache invalidation
+Frontend gets a CORS error	CORS configuration
+Real-time game updates	WebSocket
+Third-party API fails	Timeout, retry, circuit breaker
+Multiple APIs need authentication	Reusable middleware
+API works locally but fails in production	Logs, environment, proxy configuration
+
+
+
+1. What is Express.js?
+Interview definition (English)
+Express.js is a lightweight, flexible and minimal web application framework built on top of Node.js.
+ It simplifies the development of web applications and RESTful APIs by providing features such as routing, middleware, request-response handling and error handling.
+
+2.why do we use Express.js instead of the Node.js HTTP module?
+ Interview definition
+Express.js is used instead of the native Node.js HTTP module because it simplifies web server and REST API development by providing built-in routing, middleware support, request body parsing, response handling and centralized error-handling mechanisms.
+
+It reduces boilerplate code and improves code readability, maintainability and development productivity.
+
+
+3.What are the features of Express.js?
+
+Interview answer
+Express.js is a lightweight and flexible web application framework that provides features such as routing, middleware, request-response handling, body parsing, static file serving, centralized error handling and modular application development.
+
+
+4. How does Express.js work internally?
+
+ Interview answer
+ Express.js works as an abstraction over the Node.js HTTP module. When an HTTP request arrives, the Node.js HTTP server passes the request and response objects to the Express application. Express processes the request through an ordered stack of middleware and matching route handlers before sending the response to the client.
+
+
+ 5. What is the difference between Node.js and Express.js?
+
+Interview answer
+Node.js is a JavaScript runtime environment that allows JavaScript to execute outside the browser. Express.js is a web application framework built on top of Node.js that simplifies web server and REST API development.
+
+
+6.What is the Express.js request-response lifecycle?
+
+Interview answer
+The Express.js request-response lifecycle is the process of receiving an HTTP request, executing applicable middleware, matching the appropriate route, processing application logic and returning an HTTP response to the client.
+
+7. What is the difference between app.use() and app.get()?
+
+Interview answer
+app.use() is used to register middleware and mount routers. It handles all HTTP methods and supports path-prefix matching.
+
+app.get() is used to define a route that handles HTTP GET requests and executes the corresponding route handler when the request path matches.
+
+
+8. What is the difference between app.use() and app.all()?
+Interview answer
+app.use() is a built-in Express.js method used to register middleware functions and mount routers. It handles all HTTP methods and supports path-prefix matching.
+
+app.all() is a built-in Express.js routing method used to register route handlers for all HTTP methods on a matching route.
+
+9. What is Express Router?
+Interview answer
+Express Router is a built-in routing mechanism in Express.js used to group related routes and middleware into separate modules.
+ It helps improve code organization, reusability and maintainability in large applications.
+
+An Express Router is often called a mini Express application.
+
+10. How do you serve static files in Express.js?
+Interview answer
+Express.js provides built-in middleware called express.static() to serve static files such as images, CSS, JavaScript, fonts and HTML files directly from a specified directory without creating individual route handlers for each file.
+
