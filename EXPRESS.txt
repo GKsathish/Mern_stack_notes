@@ -1631,6 +1631,7 @@ Third-party API fails	Timeout, retry, circuit breaker
 Multiple APIs need authentication	Reusable middleware
 API works locally but fails in production	Logs, environment, proxy configuration
 
+1. Express.js Fundamentals
 
 
 1. What is Express.js?
@@ -1692,4 +1693,882 @@ An Express Router is often called a mini Express application.
 10. How do you serve static files in Express.js?
 Interview answer
 Express.js provides built-in middleware called express.static() to serve static files such as images, CSS, JavaScript, fonts and HTML files directly from a specified directory without creating individual route handlers for each file.
+
+
+2. Middleware
+
+
+1. WHAT IS MIDDLEWARE IN EXPRESS.JS?
+--------------------------------------------------
+
+Definition:
+Middleware is a function that has access to the request object (req), response object (res), and next() function. It is used to process incoming requests before passing control to the next middleware or route handler.
+
+Syntax:
+
+    function middleware(req, res, next) {
+        // Perform operations
+        next();
+    }
+
+Execution Flow:
+
+    Client Request
+        ↓
+    Middleware
+        ↓
+    next()
+        ↓
+    Route Handler
+        ↓
+    Client Response
+
+Real Project Use Cases:
+
+- Authentication
+- Authorization
+- Request validation
+- Logging
+- Rate limiting
+- Error handling
+- Request body parsing
+
+
+2. WHAT ARE THE DIFFERENT TYPES OF MIDDLEWARE?
+--------------------------------------------------
+
+Express.js has five commonly classified types of middleware.
+
+1. Application-level middleware
+2. Router-level middleware
+3. Built-in middleware
+4. Third-party middleware
+5. Error-handling middleware
+
+Custom middleware is middleware written by developers. It can be registered at application level or router level.
+
+
+3. WHAT IS APPLICATION-LEVEL MIDDLEWARE?
+--------------------------------------------------
+
+Definition:
+Application-level middleware is middleware registered on the Express application instance using app.use() or app.METHOD().
+
+Example:
+
+    const express = require("express");
+    const app = express();
+
+    app.use((req, res, next) => {
+        console.log(req.method, req.url);
+        next();
+    });
+
+    app.get("/users", (req, res) => {
+        res.send("Users data");
+    });
+
+    app.get("/products", (req, res) => {
+        res.send("Products data");
+    });
+
+    app.listen(3000);
+
+Explanation:
+The logging middleware executes before both the users and products route handlers.
+
+Path-specific middleware:
+
+    app.use("/users", authMiddleware);
+
+This middleware applies to:
+
+    GET /users
+    POST /users
+    GET /users/101
+    DELETE /users/101
+
+It does not apply to /products.
+
+Real Project Use Cases:
+
+- Global logging
+- Security middleware
+- Body parsing
+- Authentication
+- Rate limiting
+
+
+4. WHAT IS ROUTER-LEVEL MIDDLEWARE?
+--------------------------------------------------
+
+Definition:
+Router-level middleware is middleware registered on an Express Router instance to process requests for a specific group of routes.
+
+Example:
+
+    const express = require("express");
+    const app = express();
+
+    const userRouter = express.Router();
+
+    userRouter.use((req, res, next) => {
+        console.log("User middleware executed");
+        next();
+    });
+
+    userRouter.get("/", (req, res) => {
+        res.send("All users");
+    });
+
+    userRouter.get("/:id", (req, res) => {
+        res.send("Single user");
+    });
+
+    app.use("/users", userRouter);
+
+    app.get("/products", (req, res) => {
+        res.send("All products");
+    });
+
+    app.listen(3000);
+
+Execution:
+
+    GET /users      -> Middleware executes
+    GET /users/101  -> Middleware executes
+    GET /products   -> Middleware does not execute
+
+Application-level vs Router-level Middleware:
+
+Application-level:
+- Registered on the Express app instance.
+- Uses app.use() or app.METHOD().
+- Can apply globally or to specific paths.
+
+Router-level:
+- Registered on an Express Router instance.
+- Uses router.use() or router.METHOD().
+- Applies within the specific router.
+
+Real Project Use Case:
+
+    adminRouter.use(authMiddleware);
+    adminRouter.use(adminMiddleware);
+
+    app.use("/admin", adminRouter);
+
+Authentication and authorization are applied to admin routes without affecting public routes.
+
+
+5. WHAT IS BUILT-IN MIDDLEWARE?
+--------------------------------------------------
+
+Definition:
+Built-in middleware is middleware provided by Express.js itself to perform common operations such as request body parsing and serving static files.
+
+Examples:
+
+    app.use(express.json());
+
+    app.use(express.urlencoded({
+        extended: true
+    }));
+
+    app.use(express.static("public"));
+
+    app.use(express.raw());
+
+    app.use(express.text());
+
+Types:
+
+express.json():
+Parses JSON request bodies.
+
+express.urlencoded():
+Parses URL-encoded form data.
+
+express.static():
+Serves static files such as images, CSS and JavaScript.
+
+express.raw():
+Parses the request body into a Buffer.
+
+express.text():
+Parses the request body into a string.
+
+Example:
+
+    app.use(express.json());
+
+    app.post("/users", (req, res) => {
+        console.log(req.body);
+
+        res.json({
+            message: "User created"
+        });
+    });
+
+Without express.json() or another suitable parser, Express does not automatically parse JSON request bodies.
+
+
+6. WHAT IS THIRD-PARTY MIDDLEWARE?
+--------------------------------------------------
+
+Definition:
+Third-party middleware is middleware developed by external developers or libraries that can be installed and integrated into an Express application.
+
+Installation:
+
+    npm install cors helmet morgan express-rate-limit
+
+Example:
+
+    const cors = require("cors");
+    const helmet = require("helmet");
+    const morgan = require("morgan");
+    const { rateLimit } = require("express-rate-limit");
+
+    app.use(cors());
+    app.use(helmet());
+    app.use(morgan("dev"));
+
+    app.use(rateLimit({
+        windowMs: 15 * 60 * 1000,
+        limit: 100
+    }));
+
+Common Third-Party Middleware:
+
+cors:
+Configures cross-origin resource sharing.
+
+helmet:
+Sets security-related HTTP headers.
+
+morgan:
+Logs HTTP requests.
+
+multer:
+Handles multipart file uploads.
+
+cookie-parser:
+Parses cookies.
+
+compression:
+Compresses HTTP responses.
+
+express-rate-limit:
+Limits the number of incoming requests.
+
+
+7. WHAT IS ERROR-HANDLING MIDDLEWARE?
+--------------------------------------------------
+
+Definition:
+Error-handling middleware is a special type of middleware used to handle errors centrally in an Express application.
+
+It accepts four parameters:
+
+    err, req, res, next
+
+Syntax:
+
+    app.use((err, req, res, next) => {
+        res.status(500).json({
+            message: "Internal server error"
+        });
+    });
+
+Example:
+
+    app.get("/users", (req, res, next) => {
+        const error = new Error("Database failed");
+
+        next(error);
+    });
+
+    app.use((err, req, res, next) => {
+        console.error(err.message);
+
+        if (res.headersSent) {
+            return next(err);
+        }
+
+        res.status(500).json({
+            message: "Internal server error"
+        });
+    });
+
+Execution Flow:
+
+    Client Request
+        ↓
+    Route Handler
+        ↓
+    Error Occurs
+        ↓
+    next(error)
+        ↓
+    Error-handling Middleware
+        ↓
+    Error Response
+
+Important:
+Error-handling middleware should generally be registered after all normal middleware and routes.
+
+Real Project Use Cases:
+
+- Database errors
+- Validation errors
+- Authentication errors
+- Unexpected server errors
+- Centralized error logging
+
+
+8. WHAT IS THE PURPOSE OF next()?
+--------------------------------------------------
+
+Definition:
+The next() function passes control from the current middleware to the next matching middleware or route handler.
+
+Example:
+
+    app.use((req, res, next) => {
+        console.log("Middleware 1");
+        next();
+    });
+
+    app.use((req, res, next) => {
+        console.log("Middleware 2");
+        next();
+    });
+
+    app.get("/users", (req, res) => {
+        console.log("Route Handler");
+        res.send("Users data");
+    });
+
+Output:
+
+    Middleware 1
+    Middleware 2
+    Route Handler
+
+Execution Flow:
+
+    Middleware 1
+        ↓ next()
+    Middleware 2
+        ↓ next()
+    Route Handler
+        ↓
+    Response
+
+
+9. WHAT HAPPENS IF YOU DON'T CALL next()?
+--------------------------------------------------
+
+Definition:
+If middleware does not call next() and does not send a response, the request remains pending because Express cannot continue the request-response cycle.
+
+Case 1: No next() and no response.
+
+    app.use((req, res, next) => {
+        console.log("Middleware executed");
+    });
+
+    app.get("/users", (req, res) => {
+        res.send("Users data");
+    });
+
+Result:
+The route handler does not execute. The request remains pending until it is closed or times out.
+
+Case 2: No next(), but sends a response.
+
+    app.use((req, res, next) => {
+        res.status(401).json({
+            message: "Unauthorized"
+        });
+    });
+
+Result:
+The request-response cycle is completed successfully with a 401 response.
+
+Case 3: Calls next().
+
+    app.use((req, res, next) => {
+        console.log("Middleware executed");
+        next();
+    });
+
+Result:
+Express continues to the next matching handler.
+
+Remember:
+Middleware should either call next() or complete the response after finishing its work.
+
+
+10. DOES MIDDLEWARE EXECUTION ORDER MATTER?
+--------------------------------------------------
+
+Definition:
+Yes. Express executes matching middleware and route handlers in the order they are registered.
+
+Incorrect middleware order can cause authentication, request parsing and error-handling issues.
+
+Wrong Order:
+
+    app.post("/users", (req, res) => {
+        console.log(req.body);
+        res.send("Success");
+    });
+
+    app.use(express.json());
+
+Here, JSON parsing middleware is registered after the route handler.
+
+Correct Order:
+
+    app.use(express.json());
+
+    app.post("/users", (req, res) => {
+        console.log(req.body);
+        res.send("Success");
+    });
+
+Typical Production Middleware Order:
+
+    1. Request logging
+    2. Security middleware
+    3. CORS
+    4. Rate limiting
+    5. Body parsing
+    6. Authentication
+    7. Authorization
+    8. Request validation
+    9. Route handlers / Controllers
+    10. 404 handler
+    11. Error-handling middleware
+
+Note:
+The exact order depends on project requirements. Authentication is not required for every route.
+
+
+11. HOW DO YOU CREATE CUSTOM MIDDLEWARE?
+--------------------------------------------------
+
+Definition:
+Custom middleware is a developer-defined function that accepts req, res and next to perform application-specific operations.
+
+Example:
+
+    const logger = (req, res, next) => {
+        console.log(req.method, req.url);
+        next();
+    };
+
+    app.use(logger);
+
+Real Project Example: JWT Authentication
+
+authMiddleware.js:
+
+    const jwt = require("jsonwebtoken");
+
+    const authMiddleware = (req, res, next) => {
+        const authHeader = req.headers.authorization;
+
+        const [scheme, token] =
+            (authHeader || "").split(" ");
+
+        if (scheme !== "Bearer" || !token) {
+            return res.status(401).json({
+                message: "Token required"
+            });
+        }
+
+        try {
+            const decoded = jwt.verify(
+                token,
+                process.env.JWT_SECRET,
+                { algorithms: ["HS256"] }
+            );
+
+            req.user = decoded;
+
+            next();
+
+        } catch (error) {
+            return res.status(401).json({
+                message: "Invalid or expired token"
+            });
+        }
+    };
+
+    module.exports = authMiddleware;
+
+app.js:
+
+    const authMiddleware = require("./authMiddleware");
+
+    app.get("/profile", authMiddleware, (req, res) => {
+        res.json({
+            user: req.user
+        });
+    });
+
+Execution Flow:
+
+    GET /profile
+        ↓
+    Authentication Middleware
+        ↓
+    Verify JWT Token
+        ↓
+    Valid Token?
+        |
+        |-- Yes -> req.user -> next() -> Controller
+        |
+        |-- No  -> 401 Unauthorized
+
+Real Project Use Cases:
+
+- JWT authentication
+- Role-based authorization
+- Request validation
+- Custom logging
+- Request tracking
+
+Note:
+This JWT example assumes HS256 tokens. Production applications should also validate relevant issuer and audience claims.
+
+
+12. WHAT IS THE DIFFERENCE BETWEEN next() AND next(err)?
+--------------------------------------------------
+
+next():
+
+- Passes control to the next matching normal handler.
+- Used for normal execution flow.
+- Does not pass an error argument.
+
+next(err):
+
+- Passes control to error-handling middleware.
+- Skips subsequent normal middleware and route handlers.
+- Used for error execution flow.
+
+Example:
+
+    app.use((req, res, next) => {
+        const isValid = false;
+
+        if (!isValid) {
+            return next(new Error("Invalid request"));
+        }
+
+        next();
+    });
+
+    app.get("/users", (req, res) => {
+        res.send("Users data");
+    });
+
+    app.use((err, req, res, next) => {
+        res.status(400).json({
+            message: err.message
+        });
+    });
+
+Output:
+
+    {
+        "message": "Invalid request"
+    }
+
+The users route handler is skipped because next(err) is called.
+
+
+13. CAN MIDDLEWARE PERFORM ASYNCHRONOUS OPERATIONS?
+--------------------------------------------------
+
+Definition:
+Yes. Middleware can perform asynchronous operations using callbacks, promises or async/await.
+
+Real Project Use Cases:
+
+- Database queries
+- External API calls
+- File operations
+- Token verification
+- Checking user permissions
+
+Example:
+
+    const checkUser = async (req, res, next) => {
+        try {
+            const user = await User.findById(
+                req.params.id
+            );
+
+            if (!user) {
+                return res.status(404).json({
+                    message: "User not found"
+                });
+            }
+
+            req.user = user;
+
+            next();
+
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    app.get("/users/:id", checkUser, (req, res) => {
+        res.json(req.user);
+    });
+
+While middleware waits for the MongoDB response, Node.js can handle other incoming requests.
+
+Express 4 vs Express 5:
+
+Express 4:
+
+    app.get("/users", async (req, res, next) => {
+        try {
+            const users = await User.find();
+            res.json(users);
+        } catch (error) {
+            next(error);
+        }
+    });
+
+Express 4 generally requires explicit error forwarding or an appropriate async wrapper.
+
+Express 5:
+
+    app.get("/users", async (req, res) => {
+        const users = await User.find();
+        res.json(users);
+    });
+
+Express 5 automatically forwards rejected promises returned by middleware and route handlers to error-handling middleware.
+
+Important:
+Successful asynchronous middleware still needs to call next() if it does not send a response.
+
+
+==================================================
+ADDITIONAL FOLLOW-UP INTERVIEW QUESTIONS
+==================================================
+
+14. CAN WE USE MULTIPLE MIDDLEWARE IN A SINGLE ROUTE?
+--------------------------------------------------
+
+Yes. Express executes middleware sequentially in the order they are registered.
+
+Example:
+
+    app.post(
+        "/products",
+        authMiddleware,
+        adminMiddleware,
+        validateProduct,
+        createProduct
+    );
+
+Execution Flow:
+
+    Authentication
+        ↓
+    Authorization
+        ↓
+    Validation
+        ↓
+    Controller
+        ↓
+    Response
+
+
+15. CAN MIDDLEWARE MODIFY THE REQUEST OBJECT?
+--------------------------------------------------
+
+Yes. Middleware can add or modify properties on the request object. Subsequent middleware and route handlers can access those properties.
+
+Example:
+
+    app.use((req, res, next) => {
+        req.requestTime = Date.now();
+        next();
+    });
+
+    app.get("/users", (req, res) => {
+        res.json({
+            requestTime: req.requestTime
+        });
+    });
+
+Real Project Use Cases:
+
+    req.user
+    req.requestId
+    req.requestTime
+    req.permissions
+
+
+16. CAN MIDDLEWARE SEND A RESPONSE DIRECTLY?
+--------------------------------------------------
+
+Yes. Middleware can complete the request-response cycle without calling next().
+
+Example:
+
+    const adminMiddleware = (req, res, next) => {
+        if (req.user.role !== "admin") {
+            return res.status(403).json({
+                message: "Access denied"
+            });
+        }
+
+        next();
+    };
+
+If the user is not an admin, the controller does not execute.
+
+Note:
+This example assumes authentication middleware has already populated req.user.
+
+
+17. WHAT IS THE DIFFERENCE BETWEEN MIDDLEWARE AND CONTROLLER?
+--------------------------------------------------
+
+Middleware:
+
+- Processes incoming requests.
+- Performs authentication, validation and logging.
+- Usually reusable across multiple routes.
+- Usually calls next() or sends an early response.
+
+Controller:
+
+- Handles endpoint-specific business logic.
+- Performs database operations.
+- Usually sends the final response.
+
+Example:
+
+    app.post(
+        "/users",
+        authMiddleware,
+        validateUser,
+        createUserController
+    );
+
+Technically, Express controllers are also handler functions and can behave like middleware.
+
+
+18. WHAT IS THE DIFFERENCE BETWEEN app.use() AND app.all()?
+--------------------------------------------------
+
+app.use():
+
+- Used to register middleware or mount routers.
+- Supports all HTTP methods.
+- Matches path prefixes.
+
+Example:
+
+    app.use("/users", logger);
+
+Matches:
+
+    GET /users
+    POST /users
+    GET /users/101
+    DELETE /users/101
+
+app.all():
+
+- Used to register route handlers for all HTTP methods.
+- Matches the specified route pattern.
+
+Example:
+
+    app.all("/users", logger);
+
+Matches:
+
+    GET /users
+    POST /users
+    PUT /users
+    DELETE /users
+
+Does not automatically match:
+
+    GET /users/101
+
+Main Difference:
+app.use() is commonly used for shared middleware and router mounting, whereas app.all() is used to handle all HTTP methods for a specified route pattern.
+
+
+19. WHAT HAPPENS IF WE CALL next() AFTER res.send()?
+--------------------------------------------------
+
+Express continues executing subsequent matching handlers even though the response has already been sent.
+
+Example:
+
+    app.use((req, res, next) => {
+        res.send("Success");
+        next();
+    });
+
+    app.get("/users", (req, res) => {
+        res.send("Users data");
+    });
+
+Possible Error:
+
+    ERR_HTTP_HEADERS_SENT:
+    Cannot set headers after they are sent to the client.
+
+Best Practice:
+Normally, avoid calling next() after completing the response.
+
+Example:
+
+    return res.status(401).json({
+        message: "Unauthorized"
+    });
+
+
+20. WHAT IS next("route")?
+--------------------------------------------------
+
+Definition:
+next("route") skips the remaining handlers of the current route and passes control to the next matching route.
+
+Example:
+
+    app.get("/users", (req, res, next) => {
+        next("route");
+    }, (req, res) => {
+        res.send("First route");
+    });
+
+    app.get("/users", (req, res) => {
+        res.send("Second route");
+    });
+
+Output:
+
+    Second route
+
+Important:
+next("route") works in handlers registered using app.METHOD() or router.METHOD().
 

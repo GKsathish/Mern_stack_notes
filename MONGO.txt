@@ -918,7 +918,7 @@ I prevent duplicates using database-level unique indexes and handle duplicate-ke
 
 
 
-ay 1 – MongoDB Fundamentals & CRUD
+Day 1 – MongoDB Fundamentals & CRUD
 - Database and NoSQL database
 - MongoDB introduction and features
 - SQL vs NoSQL
@@ -939,6 +939,7 @@ ay 1 – MongoDB Fundamentals & CRUD
 - Upsert
 - Cursor
 - drop() vs deleteMany()
+
 Day 2 – Query Operators, Filtering & Schema Design
 - Comparison operators
 - Logical operators
@@ -961,6 +962,7 @@ Day 2 – Query Operators, Filtering & Schema Design
 - Many-to-many relationship
 - Schema validation
 - Soft delete vs hard delete
+
 Day 3 – Aggregation Framework
 - Aggregation introduction
 - Aggregation pipeline

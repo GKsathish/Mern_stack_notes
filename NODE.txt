@@ -327,6 +327,8 @@ File Reading Completed
 Worker Threads:
 
 Worker Threads are a Node.js feature that allows us to execute JavaScript code in multiple threads within the same process.
+Worker Threads are a Node.js feature that allows JavaScript code to execute in separate threads in parallel. They are mainly used to handle CPU-intensive tasks without blocking the main thread.
+
 Each Worker Thread has its own JavaScript execution environment (V8 isolate and Event Loop). Worker Threads are mainly used for CPU-intensive tasks to prevent blocking the main JavaScript thread.
 
 Large Excel file processing

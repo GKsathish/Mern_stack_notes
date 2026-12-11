@@ -12,7 +12,8 @@ DAY 1: TYPESCRIPT CORE TYPES
 1. TYPESCRIPT VS JAVASCRIPT
 
 Definition:
-TypeScript is a strongly typed superset of JavaScript developed by Microsoft. It adds static types, interfaces, generics and compile-time error checking to JavaScript.
+TypeScript is a superset of JavaScript that adds static typing and compile-time type checking. 
+It helps identify type-related errors during development and improves code maintainability and scalability.
 
 Example:
 let userId: number = 101;

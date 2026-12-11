@@ -229,11 +229,13 @@ Real-time use case: Closures, callbacks, React event handlers, and functions tha
 hoisting:
 
 
-Hoisting describes the behavior in which JavaScript establishes declarations and bindings before executing the relevant code. The exact behavior depends on the declaration type.
+Hoisting is a JavaScript mechanism in which variable and function declarations are registered in their respective scopes during the creation phase of the execution context, before the code execution phase.
+
+Note: Hoisting does not physically move declarations to the top of the code.
 
 Temporal Dead Zone:
 
-The Temporal Dead Zone is the period from entering the relevant lexical scope until a let, const, or class binding is initialized. Accessing the binding during that period throws a ReferenceError.
+The Temporal Dead Zone is the period between the beginning of a scope and the initialization of a variable declared using let or const, during which accessing the variable throws a ReferenceError.
 
 
 Follow-up interview question
@@ -410,14 +412,26 @@ nullish coalescing??:
 
 Interview definition:
 
-The nullish coalescing operator ?? returns its right-hand operand only when the left-hand operand is null or undefined.
-
+Definition: The nullish coalescing operator returns the right-hand operand only when the left-hand operand is null or undefined. Otherwise, it returns the left-hand operand.
 
 In JavaScript, ||, ??, and ?. solve different problems:
 
-|| — OR: falls back when the left value is any falsy value
+|| — OR: – Logical OR Operator
+Definition: The logical OR operator returns the first truthy operand.
+ If all operands are falsy, it returns the last operand.
+
+ console.log(10 || 20);        // 10
+console.log(0 || 20);         // 20
+console.log(null || "Guest"); // Guest
+console.log(false || true);  // true
+
 
 ?? — nullish coalescing: falls back only for null or undefined
+
+console.log(null ?? 100);      // 100
+console.log(undefined ?? 100); // 100
+console.log(0 ?? 100);         // 0
+console.log(false ?? true);    // false
 
 ?. — optional chaining: safely accesses a property/method without error if the value before it is null or undefined
 
@@ -428,8 +442,8 @@ JavaScript Interview Notes — Day 2
 
 Function Declaration
 
-Interview definition: A function declaration defines a named function using the function keyword. Its declaration is initialized in a way that allows it to be called before its textual position in the same applicable scope.
-
+function declaration is a way of defining a named function using the function keyword.
+ It is fully hoisted and can be called before its declaration within its scope.
 
 greet();
 
@@ -445,7 +459,9 @@ Real-time use case: Defining reusable business logic, utility functions and API 
 
 Function Expression:
 
-Interview definition: A function expression creates a function as part of an expression and assigns or passes that function as a value. 
+Definition: A function expression is a way of defining a function as an expression, which can be assigned to a variable.
+ It can be named or anonymous.
+
 The variable's declaration rules determine when it can be accessed.
 
 // greet(); // ReferenceError
@@ -465,11 +481,19 @@ Commonly used for named reusable functions                   Useful for callback
 
 Regular function:
 
- A function defined using function. Its this value depends on how it is called, unless it is bound explicitly.
+Definition: A regular function is a traditional function defined using the function keyword,
+ where the this value is determined by how the function is called.
+
+function multiply(a, b) {
+    return a * b;
+}
+
+console.log(multiply(5, 2)); // 10
 
 Arrow function: 
 
-A shorter function syntax that inherits this from its surrounding lexical environment. It does not have its own this or arguments binding and cannot be used as a constructor.
+n arrow function is a concise way of defining a function introduced in ES6. 
+It does not have its own this or arguments binding and inherits them from its enclosing lexical scope.
 
 function add(a, b) {
   return a + b;
