@@ -1,0 +1,1833 @@
+
+==================================================
+JAVASCRIPT REGULAR EXPRESSIONS (REGEX)
+DEFINITIONS, RULES, SYNTAX AND EXAMPLES
+==================================================
+
+1. REGEX DEFINITION
+--------------------------------------------------
+
+A Regular Expression is a sequence of characters
+that defines a search pattern used to match,
+search, validate, extract and manipulate strings.
+
+Regex is commonly used for:
+
+- Form validation
+- Email validation
+- Mobile number validation
+- Password validation
+- Search and filtering
+- String manipulation
+- Extracting information
+- MongoDB search
+
+
+2. REGEX SYNTAX
+--------------------------------------------------
+
+/pattern/flags
+
+Example:
+
+/ram/gi
+
+/   - Opening delimiter
+ram - Search pattern
+/   - Closing delimiter
+g   - Global flag
+i   - Case-insensitive flag
+
+
+3. REGEX RULES AND SYMBOLS
+==================================================
+
+3.1 CHARACTER CLASS ESCAPES
+--------------------------------------------------
+
+SYMBOL    DEFINITION
+--------------------------------------------------
+
+\d        Matches any digit from 0 to 9.
+
+\D        Matches any character except digits.
+
+\w        Matches English letters, digits
+          and underscore.
+          Equivalent to [a-zA-Z0-9_]
+          in ordinary matching.
+
+\W        Matches any non-word character.
+          Opposite of \w.
+
+\s        Matches whitespace characters,
+          including spaces, tabs and newlines.
+
+\S        Matches any non-whitespace character.
+
+.         Matches any character except
+          line terminators by default.
+
+\n        Matches a newline character.
+
+\t        Matches a tab character.
+
+\r        Matches a carriage return.
+
+\f        Matches a form feed character.
+
+\v        Matches a vertical tab.
+
+\0        Matches a null character.
+
+--------------------------------------------------
+
+REMEMBER:
+
+\d = Digit
+\D = Non-digit
+
+\w = Word character
+\W = Non-word character
+
+\s = Whitespace
+\S = Non-whitespace
+
+Uppercase D, W and S represent the opposite
+of lowercase d, w and s.
+
+
+3.2 CHARACTER CLASSES
+--------------------------------------------------
+
+SYMBOL          DEFINITION
+--------------------------------------------------
+
+[abc]           Matches any one character
+                among a, b and c.
+
+[^abc]          Matches any character except
+                a, b and c.
+
+[a-z]           Matches lowercase English letters.
+
+[A-Z]           Matches uppercase English letters.
+
+[0-9]           Matches digits from 0 to 9.
+
+[a-zA-Z]        Matches English letters.
+
+[a-zA-Z0-9]     Matches English letters and digits.
+
+[^0-9]          Matches non-digit characters.
+
+[^a-zA-Z]       Matches non-English-letter
+                characters.
+
+[a-zA-Z0-9_]    Matches English letters,
+                digits and underscore.
+
+[6-9]           Matches any digit from 6 to 9.
+
+--------------------------------------------------
+
+RULE:
+
+[] represents a character class.
+
+A character class normally matches one
+character at a time.
+
+[abc] means a OR b OR c.
+
+It does not mean the complete sequence abc.
+
+When ^ appears at the beginning of [],
+it represents negation (NOT).
+
+
+3.3 QUANTIFIERS
+--------------------------------------------------
+
+Definition:
+
+Quantifiers specify how many times the preceding
+character, character class or group can occur.
+
+SYMBOL    DEFINITION
+--------------------------------------------------
+
+*         Zero or more occurrences.
+
++         One or more occurrences.
+
+?         Zero or one occurrence (optional).
+
+{n}       Exactly n occurrences.
+
+{n,}      Minimum n occurrences.
+
+{n,m}     Minimum n and maximum m occurrences.
+
+--------------------------------------------------
+
+Examples of rules:
+
+a*       Zero or more a characters.
+
+a+       One or more a characters.
+
+a?       Zero or one a character.
+
+a{3}     Exactly three a characters.
+
+a{3,}    Minimum three a characters.
+
+a{2,5}   Between two and five a characters.
+
+\d{10}   Exactly ten digits.
+
+\d+      One or more consecutive digits.
+
+[a-z]+   One or more lowercase letters.
+
+--------------------------------------------------
+
+IMPORTANT RULE:
+
+A quantifier applies only to the preceding
+character, character class or group.
+
+ab+     = a followed by one or more b characters.
+
+(ab)+   = One or more occurrences of the group ab.
+
+
+3.4 ANCHORS AND BOUNDARIES
+--------------------------------------------------
+
+Definition:
+
+Anchors match positions in a string rather
+than actual characters.
+
+SYMBOL    DEFINITION
+--------------------------------------------------
+
+^         Matches the beginning of the input.
+
+$         Matches the end of the input.
+
+\b        Matches a word boundary.
+
+\B        Matches a non-word boundary.
+
+--------------------------------------------------
+
+Rules:
+
+/ram/      Contains ram.
+
+/^ram/     Starts with ram.
+
+/ram$/     Ends with ram.
+
+/^ram$/    Entire input must be ram.
+
+/\bram\b/  Matches ram as a complete word.
+
+Note:
+
+With the multiline flag (m), ^ and $ also
+match individual line boundaries.
+
+
+3.5 REGEX FLAGS
+--------------------------------------------------
+
+Definition:
+
+Flags modify the behavior of a regular expression.
+
+FLAG    NAME              DEFINITION
+--------------------------------------------------
+
+g       Global            Enables matching all
+                          non-overlapping
+                          occurrences in methods
+                          such as match().
+
+i       Ignore Case       Ignores uppercase and
+                          lowercase differences.
+
+m       Multiline         Allows ^ and $ to match
+                          individual line boundaries.
+
+s       DotAll            Allows dot to match
+                          line terminators.
+
+u       Unicode           Enables Unicode-aware
+                          matching.
+
+y       Sticky            Matches exactly at the
+                          lastIndex position.
+
+d       Has Indices       Provides start and end
+                          indexes of matches.
+
+v       Unicode Sets      Supports advanced Unicode
+                          character set operations.
+
+--------------------------------------------------
+
+Multiple flags can be combined.
+
+Example:
+
+/ram/gi
+
+g = Global
+i = Case-insensitive
+
+Note:
+
+The u and v flags cannot be combined.
+Modern flags require compatible runtimes.
+
+
+3.6 GROUPING AND ALTERNATION
+--------------------------------------------------
+
+SYMBOL          DEFINITION
+--------------------------------------------------
+
+(pattern)       Capturing group.
+                Groups and captures matched text.
+
+(?:pattern)     Non-capturing group.
+                Groups without capturing separately.
+
+(?<name>...)    Named capturing group.
+                Captures text using a group name.
+
+|               Alternation (OR operator).
+                Matches one of multiple patterns.
+
+\1              Backreference to the first
+                capturing group.
+
+\2              Backreference to the second
+                capturing group.
+
+\k<name>        Backreference to a named group.
+
+
+3.7 LOOKAHEAD AND LOOKBEHIND
+--------------------------------------------------
+
+Definition:
+
+Lookahead and lookbehind are zero-width assertions.
+
+They check surrounding conditions without
+consuming the surrounding characters.
+
+SYMBOL          DEFINITION
+--------------------------------------------------
+
+(?=pattern)     Positive lookahead.
+                Checks whether a pattern follows.
+
+(?!pattern)     Negative lookahead.
+                Checks whether a pattern does
+                not follow.
+
+(?<=pattern)    Positive lookbehind.
+                Checks whether a pattern precedes.
+
+(?<!pattern)    Negative lookbehind.
+                Checks whether a pattern does
+                not precede.
+
+
+3.8 GREEDY AND LAZY QUANTIFIERS
+--------------------------------------------------
+
+Greedy:
+
+Matches as much text as possible while
+satisfying the pattern.
+
+Lazy:
+
+Matches as little text as possible while
+satisfying the pattern.
+
+GREEDY       LAZY
+--------------------------------------------------
+
+*            *?
++            +?
+?            ??
+{n,m}        {n,m}?
+
+--------------------------------------------------
+
+.*           Matches as much text as possible.
+
+.*?          Matches as little text as possible.
+
+
+3.9 ESCAPING SPECIAL CHARACTERS
+--------------------------------------------------
+
+The following characters have special meanings
+in regular expressions:
+
+. * + ? ^ $ { } ( ) [ ] | \
+
+To match them literally, use a backslash.
+
+SYMBOL    DEFINITION
+--------------------------------------------------
+
+\.        Matches an actual dot.
+
+\*        Matches an actual star.
+
+\+        Matches an actual plus symbol.
+
+\?        Matches an actual question mark.
+
+\^        Matches an actual caret.
+
+\$        Matches an actual dollar symbol.
+
+\(        Matches an opening parenthesis.
+
+\)        Matches a closing parenthesis.
+
+\[        Matches an opening square bracket.
+
+\]        Matches a closing square bracket.
+
+\{        Matches an opening curly bracket.
+
+\}        Matches a closing curly bracket.
+
+\|        Matches an actual pipe symbol.
+
+\\        Matches an actual backslash.
+
+\/        Matches a forward slash in a regex literal.
+
+
+3.10 REPLACEMENT RULES
+--------------------------------------------------
+
+These symbols are used in replacement strings
+with replace() and replaceAll().
+
+SYMBOL       DEFINITION
+--------------------------------------------------
+
+$&           Entire matched text.
+
+$1           First captured group.
+
+$2           Second captured group.
+
+$$           Literal dollar symbol.
+
+$`           Text before the match.
+
+$'           Text after the match.
+
+$<name>      Named captured group.
+
+
+3.11 UNICODE PROPERTY ESCAPES
+--------------------------------------------------
+
+Used with Unicode-aware flags (u or v).
+
+SYMBOL       DEFINITION
+--------------------------------------------------
+
+\p{L}        Matches Unicode letters.
+
+\p{N}        Matches Unicode numbers.
+
+\p{M}        Matches Unicode combining marks.
+
+\p{P}        Matches Unicode punctuation.
+
+\p{S}        Matches Unicode symbols.
+
+\P{L}        Matches characters that are
+             not Unicode letters.
+
+
+==================================================
+4. EXAMPLES FOR EACH REGEX RULE
+==================================================
+
+
+4.1 \d - DIGIT
+--------------------------------------------------
+
+Matches individual digits from 0 to 9.
+
+const str = "Ram123@";
+
+console.log(str.match(/\d/g));
+
+// ["1", "2", "3"]
+
+Use case:
+
+Extract digits from a string.
+
+
+4.2 \D - NON-DIGIT
+--------------------------------------------------
+
+Matches everything except digits.
+
+const str = "Ram123@";
+
+console.log(str.match(/\D/g));
+
+// ["R", "a", "m", "@"]
+
+Remove non-digit characters:
+
+const mobile = "+91-98765-43210";
+
+console.log(mobile.replace(/\D/g, ""));
+
+// 919876543210
+
+Use case:
+
+Normalize formatted mobile numbers.
+
+
+4.3 \w - WORD CHARACTER
+--------------------------------------------------
+
+Matches English letters, digits and underscore
+in ordinary matching.
+
+const str = "Ram_123@#";
+
+console.log(str.match(/\w/g));
+
+// ["R", "a", "m", "_", "1", "2", "3"]
+
+Equivalent to:
+
+/[a-zA-Z0-9_]/g
+
+Use case:
+
+Username validation.
+
+
+4.4 \W - NON-WORD CHARACTER
+--------------------------------------------------
+
+Matches characters other than word characters.
+
+const str = "Ram_123@#";
+
+console.log(str.match(/\W/g));
+
+// ["@", "#"]
+
+Important:
+
+Underscore is a word character.
+Whitespace is a non-word character.
+
+
+4.5 \s - WHITESPACE
+--------------------------------------------------
+
+Matches spaces, tabs, newlines and other
+whitespace characters.
+
+const str = "Ram Kumar";
+
+console.log(str.match(/\s/g));
+
+// [" "]
+
+Remove all whitespace:
+
+console.log(str.replace(/\s/g, ""));
+
+// RamKumar
+
+Use case:
+
+Removing unwanted whitespace.
+
+
+4.6 \S - NON-WHITESPACE
+--------------------------------------------------
+
+Matches all characters except whitespace.
+
+const str = "Ram Kumar";
+
+console.log(str.match(/\S/g));
+
+// ["R", "a", "m", "K", "u", "m", "a", "r"]
+
+Extract complete words:
+
+console.log(str.match(/\S+/g));
+
+// ["Ram", "Kumar"]
+
+
+4.7 . - DOT
+--------------------------------------------------
+
+Matches any character except line terminators
+by default.
+
+console.log(/r.m/.test("ram")); // true
+console.log(/r.m/.test("rom")); // true
+console.log(/r.m/.test("r1m")); // true
+console.log(/r.m/.test("rm"));  // false
+
+Here:
+
+r = Mandatory r
+. = Any one allowed character
+m = Mandatory m
+
+To match an actual dot:
+
+console.log(/\./.test("gmail.com")); // true
+console.log(/\./.test("gmailcom"));  // false
+
+
+4.8 \n - NEWLINE
+--------------------------------------------------
+
+const str = "Ram\nKumar";
+
+console.log(str.split(/\n/));
+
+// ["Ram", "Kumar"]
+
+
+4.9 \t - TAB
+--------------------------------------------------
+
+const str = "Ram\tKumar";
+
+console.log(str.split(/\t/));
+
+// ["Ram", "Kumar"]
+
+
+==================================================
+5. CHARACTER CLASS EXAMPLES
+==================================================
+
+
+5.1 [abc]
+--------------------------------------------------
+
+const str = "apple banana";
+
+console.log(str.match(/[abc]/g));
+
+// ["a", "b", "a", "a", "a"]
+
+Matches individual a, b or c characters.
+
+
+5.2 [a-z]
+--------------------------------------------------
+
+const str = "Ram123";
+
+console.log(str.match(/[a-z]/g));
+
+// ["a", "m"]
+
+
+5.3 [A-Z]
+--------------------------------------------------
+
+const str = "RamKumar";
+
+console.log(str.match(/[A-Z]/g));
+
+// ["R", "K"]
+
+
+5.4 [0-9]
+--------------------------------------------------
+
+const str = "Ram123";
+
+console.log(str.match(/[0-9]/g));
+
+// ["1", "2", "3"]
+
+Equivalent to /\d/g.
+
+
+5.5 [a-zA-Z]
+--------------------------------------------------
+
+const str = "Ram123@";
+
+console.log(str.match(/[a-zA-Z]/g));
+
+// ["R", "a", "m"]
+
+
+5.6 [a-zA-Z0-9]
+--------------------------------------------------
+
+const str = "Ram123@#";
+
+console.log(str.match(/[a-zA-Z0-9]/g));
+
+// ["R", "a", "m", "1", "2", "3"]
+
+
+5.7 [^0-9]
+--------------------------------------------------
+
+const str = "Ram123";
+
+console.log(str.match(/[^0-9]/g));
+
+// ["R", "a", "m"]
+
+Equivalent to /\D/g.
+
+
+5.8 [^a-zA-Z0-9]
+--------------------------------------------------
+
+const str = "Ram@#123";
+
+console.log(str.match(/[^a-zA-Z0-9]/g));
+
+// ["@", "#"]
+
+Remove unwanted symbols:
+
+console.log(str.replace(/[^a-zA-Z0-9]/g, ""));
+
+// Ram123
+
+
+==================================================
+6. QUANTIFIER EXAMPLES
+==================================================
+
+
+6.1 * - ZERO OR MORE
+--------------------------------------------------
+
+const regex = /^a*$/;
+
+console.log(regex.test(""));    // true
+console.log(regex.test("a"));   // true
+console.log(regex.test("aaa")); // true
+console.log(regex.test("b"));   // false
+
+Reason:
+
+The character a is optional and can occur
+any number of times.
+
+
+6.2 + - ONE OR MORE
+--------------------------------------------------
+
+const regex = /^a+$/;
+
+console.log(regex.test(""));    // false
+console.log(regex.test("a"));   // true
+console.log(regex.test("aaa")); // true
+
+Reason:
+
+At least one a is mandatory.
+
+
+6.3 ? - ZERO OR ONE
+--------------------------------------------------
+
+const regex = /^colou?r$/;
+
+console.log(regex.test("color"));  // true
+console.log(regex.test("colour")); // true
+
+Reason:
+
+The character u is optional.
+
+
+6.4 {n} - EXACT COUNT
+--------------------------------------------------
+
+const regex = /^\d{6}$/;
+
+console.log(regex.test("123456"));  // true
+console.log(regex.test("12345"));   // false
+console.log(regex.test("1234567")); // false
+
+Use case:
+
+Six-digit OTP validation.
+
+
+6.5 {n,} - MINIMUM COUNT
+--------------------------------------------------
+
+const regex = /^[a-z]{3,}$/;
+
+console.log(regex.test("ra"));      // false
+console.log(regex.test("ram"));     // true
+console.log(regex.test("sathish")); // true
+
+
+6.6 {n,m} - MINIMUM AND MAXIMUM
+--------------------------------------------------
+
+const regex = /^[a-z]{3,5}$/;
+
+console.log(regex.test("ra"));      // false
+console.log(regex.test("ram"));     // true
+console.log(regex.test("kumar"));   // true
+console.log(regex.test("sathish")); // false
+
+
+6.7 DIFFERENCE BETWEEN \d AND \d+
+--------------------------------------------------
+
+const str = "Ram123 Kumar456";
+
+console.log(str.match(/\d/g));
+
+// ["1", "2", "3", "4", "5", "6"]
+
+console.log(str.match(/\d+/g));
+
+// ["123", "456"]
+
+\d  = Matches one digit at a time.
+
+\d+ = Matches one or more consecutive digits.
+
+
+6.8 DIFFERENCE BETWEEN * AND +
+--------------------------------------------------
+
+* allows zero occurrences.
++ requires at least one occurrence.
+
+const regex1 = /^\d*$/;
+const regex2 = /^\d+$/;
+
+console.log(regex1.test("")); // true
+console.log(regex2.test("")); // false
+
+
+==================================================
+7. ANCHOR EXAMPLES
+==================================================
+
+
+7.1 ^ - START
+--------------------------------------------------
+
+console.log(/^Ram/.test("Ram Kumar"));
+// true
+
+console.log(/^Ram/.test("Hello Ram"));
+// false
+
+
+7.2 $ - END
+--------------------------------------------------
+
+console.log(/Ram$/.test("Hello Ram"));
+// true
+
+console.log(/Ram$/.test("Ram Kumar"));
+// false
+
+
+7.3 ^ AND $ TOGETHER
+--------------------------------------------------
+
+console.log(/^Ram$/.test("Ram"));
+// true
+
+console.log(/^Ram$/.test("Ram Kumar"));
+// false
+
+Use case:
+
+Complete input validation.
+
+
+7.4 \b - WORD BOUNDARY
+--------------------------------------------------
+
+const regex = /\bram\b/;
+
+console.log(regex.test("ram kumar")); // true
+console.log(regex.test("program"));   // false
+
+Without word boundary:
+
+console.log(/ram/.test("program")); // true
+
+
+7.5 \B - NON-WORD BOUNDARY
+--------------------------------------------------
+
+console.log(/\Bram/.test("program")); // true
+console.log(/\Bram/.test("ram"));     // false
+
+
+7.6 IMPORTANT DIFFERENCE BETWEEN ^ SYMBOLS
+--------------------------------------------------
+
+/^ram/
+
+^ outside [] means beginning of input.
+
+/[^ram]/
+
+^ at the beginning inside [] means NOT.
+
+Matches a character other than r, a or m.
+
+
+==================================================
+8. REGEX FLAG EXAMPLES
+==================================================
+
+
+8.1 g - GLOBAL
+--------------------------------------------------
+
+const str = "ram ram ram";
+
+console.log(str.replace(/ram/, "hi"));
+
+// hi ram ram
+
+console.log(str.replace(/ram/g, "hi"));
+
+// hi hi hi
+
+
+8.2 i - IGNORE CASE
+--------------------------------------------------
+
+console.log(/ram/.test("RAM"));  // false
+console.log(/ram/i.test("RAM")); // true
+
+
+8.3 gi - GLOBAL AND IGNORE CASE
+--------------------------------------------------
+
+const str = "ram Ram RAM";
+
+console.log(str.match(/ram/gi));
+
+// ["ram", "Ram", "RAM"]
+
+
+8.4 m - MULTILINE
+--------------------------------------------------
+
+const str = "hello\nram";
+
+console.log(/^ram/.test(str));  // false
+console.log(/^ram/m.test(str)); // true
+
+
+8.5 s - DOTALL
+--------------------------------------------------
+
+console.log(/a.b/.test("a\nb"));  // false
+console.log(/a.b/s.test("a\nb")); // true
+
+
+8.6 u - UNICODE
+--------------------------------------------------
+
+console.log(/^.$/.test("😀"));  // false
+console.log(/^.$/u.test("😀")); // true
+
+
+8.7 y - STICKY
+--------------------------------------------------
+
+const regex = /ram/y;
+
+regex.lastIndex = 6;
+
+console.log(regex.test("hello ram"));
+
+// true
+
+
+8.8 d - MATCH INDICES
+--------------------------------------------------
+
+const result = /ram/d.exec("hello ram");
+
+console.log(result.indices[0]);
+
+// [6, 9]
+
+End index is exclusive.
+
+
+8.9 v - UNICODE SETS
+--------------------------------------------------
+
+const regex = /[\p{ASCII}&&\p{Letter}]/v;
+
+console.log(regex.test("A")); // true
+console.log(regex.test("1")); // false
+
+Matches characters that are both ASCII
+characters and Unicode letters.
+
+
+==================================================
+9. REGEX METHODS
+==================================================
+
+METHOD       PURPOSE                 RETURN TYPE
+--------------------------------------------------
+
+test()       Checks for a match      Boolean
+
+match()      Gets matched text       Array/null
+
+matchAll()   Gets all match details  Iterator
+
+replace()    Replaces matched text   String
+
+replaceAll() Replaces all matches    String
+
+search()     Finds first match       Number
+
+split()      Splits a string         Array
+
+exec()       Gets match details      Array/null
+
+
+9.1 test()
+--------------------------------------------------
+
+Used to check whether a pattern exists.
+
+const regex = /\d/;
+
+console.log(regex.test("ram123")); // true
+console.log(regex.test("ram"));    // false
+
+Use case:
+
+Form validation.
+
+
+9.2 match()
+--------------------------------------------------
+
+Used to extract matching values.
+
+const str = "ram123 kumar456";
+
+console.log(str.match(/\d+/g));
+
+// ["123", "456"]
+
+
+9.3 matchAll()
+--------------------------------------------------
+
+Returns an iterator containing all match details.
+
+const str = "ram123 kumar456";
+
+const result = [...str.matchAll(/\d+/g)];
+
+console.log(result[0][0]);    // 123
+console.log(result[0].index); // 3
+
+console.log(result[1][0]);    // 456
+console.log(result[1].index); // 12
+
+
+9.4 replace()
+--------------------------------------------------
+
+Used to replace matching text.
+
+const str = "ram123";
+
+console.log(str.replace(/\d/g, ""));
+
+// ram
+
+
+9.5 replaceAll()
+--------------------------------------------------
+
+Used to replace all occurrences.
+
+const str = "ram ram ram";
+
+console.log(str.replaceAll("ram", "hi"));
+
+// hi hi hi
+
+When using regex with replaceAll(),
+the g flag is mandatory.
+
+
+9.6 search()
+--------------------------------------------------
+
+Returns the first matched index.
+
+Returns -1 if no match exists.
+
+const str = "ram123";
+
+console.log(str.search(/\d/)); // 3
+console.log(str.search(/@/));  // -1
+
+
+9.7 split()
+--------------------------------------------------
+
+Splits a string based on a pattern.
+
+const str = "ram,kumar-sathish";
+
+console.log(str.split(/[,-]/));
+
+// ["ram", "kumar", "sathish"]
+
+
+9.8 exec()
+--------------------------------------------------
+
+Returns detailed information about a match.
+
+const result = /\d+/.exec("ram123");
+
+console.log(result[0]);    // 123
+console.log(result.index); // 3
+
+
+==================================================
+10. ADVANCED REGEX EXAMPLES
+==================================================
+
+
+10.1 ALTERNATION (|)
+--------------------------------------------------
+
+Matches one of multiple alternatives.
+
+const regex = /^(ram|kumar|sathish)$/;
+
+console.log(regex.test("ram"));   // true
+console.log(regex.test("kumar")); // true
+console.log(regex.test("raju"));  // false
+
+
+10.2 CAPTURING GROUPS
+--------------------------------------------------
+
+const str = "2026-12-25";
+
+const result = str.match(
+  /(\d{4})-(\d{2})-(\d{2})/
+);
+
+console.log(result[0]); // 2026-12-25
+console.log(result[1]); // 2026
+console.log(result[2]); // 12
+console.log(result[3]); // 25
+
+Each () captures a separate matched value.
+
+
+10.3 NON-CAPTURING GROUPS
+--------------------------------------------------
+
+const result = "ram123".match(
+  /(?:ram|kumar)(\d+)/
+);
+
+console.log(result[0]); // ram123
+console.log(result[1]); // 123
+
+(?:ram|kumar) groups the alternatives
+without separately capturing the matched value.
+
+
+10.4 NAMED CAPTURING GROUPS
+--------------------------------------------------
+
+const result = "2026-12-25".match(
+  /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/
+);
+
+console.log(result.groups.year);  // 2026
+console.log(result.groups.month); // 12
+console.log(result.groups.day);   // 25
+
+
+10.5 BACKREFERENCES
+--------------------------------------------------
+
+const regex = /\b(\w+)\s+\1\b/;
+
+console.log(regex.test("hello hello")); // true
+console.log(regex.test("hello world")); // false
+
+\1 matches the text captured by the first group.
+
+Use case:
+
+Identify duplicate words.
+
+
+10.6 POSITIVE LOOKAHEAD
+--------------------------------------------------
+
+Syntax: (?=pattern)
+
+const str = "100USD 200INR";
+
+console.log(str.match(/\d+(?=USD)/g));
+
+// ["100"]
+
+Matches digits only when followed by USD.
+
+USD is checked but not included in the result.
+
+
+10.7 NEGATIVE LOOKAHEAD
+--------------------------------------------------
+
+Syntax: (?!pattern)
+
+const regex = /^(?!admin$)[a-z]+$/i;
+
+console.log(regex.test("admin")); // false
+console.log(regex.test("ram"));   // true
+
+Use case:
+
+Prevent reserved usernames.
+
+
+10.8 POSITIVE LOOKBEHIND
+--------------------------------------------------
+
+Syntax: (?<=pattern)
+
+const str = "$100 200";
+
+console.log(str.match(/(?<=\$)\d+/g));
+
+// ["100"]
+
+Matches digits preceded by a dollar symbol.
+
+
+10.9 NEGATIVE LOOKBEHIND
+--------------------------------------------------
+
+Syntax: (?<!pattern)
+
+const str = "$100 200 $300 400";
+
+console.log(str.match(/(?<!\$)\b\d+/g));
+
+// ["200", "400"]
+
+Matches numbers not preceded by a dollar symbol.
+
+
+10.10 GREEDY VS LAZY
+--------------------------------------------------
+
+const str = "<b>Hello</b><b>World</b>";
+
+Greedy:
+
+console.log(str.match(/<.*>/g));
+
+// ["<b>Hello</b><b>World</b>"]
+
+Lazy:
+
+console.log(str.match(/<.*?>/g));
+
+// ["<b>", "</b>", "<b>", "</b>"]
+
+Use an HTML parser for complex HTML processing.
+
+
+10.11 UNICODE LETTERS
+--------------------------------------------------
+
+const regex = /^[\p{L}\p{M} ]+$/u;
+
+console.log(regex.test("Sathish")); // true
+console.log(regex.test("సతీష్"));   // true
+
+Use case:
+
+International name validation.
+
+
+==================================================
+11. REPLACEMENT SYMBOL EXAMPLES
+==================================================
+
+
+11.1 $& - ENTIRE MATCH
+--------------------------------------------------
+
+const str = "ram123";
+
+console.log(str.replace(/\d/g, "#$&"));
+
+// ram#1#2#3
+
+$& represents the original matched character.
+
+
+11.2 $1 AND $2 - CAPTURED GROUPS
+--------------------------------------------------
+
+const str = "Ram Kumar";
+
+console.log(
+  str.replace(/(\w+) (\w+)/, "$2 $1")
+);
+
+// Kumar Ram
+
+
+11.3 DATE FORMAT CONVERSION
+--------------------------------------------------
+
+const date = "2026-12-25";
+
+console.log(
+  date.replace(
+    /(\d{4})-(\d{2})-(\d{2})/,
+    "$3/$2/$1"
+  )
+);
+
+// 25/12/2026
+
+This changes the format, not date validity.
+
+
+11.4 $$ - LITERAL DOLLAR
+--------------------------------------------------
+
+console.log("100".replace(/\d+/g, "$$$&"));
+
+// $100
+
+$$ = Literal dollar
+$& = Matched text
+
+
+11.5 $` - TEXT BEFORE MATCH
+--------------------------------------------------
+
+console.log("abc123xyz".replace(/\d+/, "$`"));
+
+// abcabcxyz
+
+
+11.6 $' - TEXT AFTER MATCH
+--------------------------------------------------
+
+console.log("abc123xyz".replace(/\d+/, "$'"));
+
+// abcxyzxyz
+
+
+==================================================
+12. ESCAPING USER SEARCH INPUT
+==================================================
+
+const search = "ram.*";
+
+const safeSearch = search.replace(
+  /[.*+?^${}()|[\]\\]/g,
+  "\\$&"
+);
+
+console.log(safeSearch);
+
+// ram\.\*
+
+
+EXPLANATION:
+
+[ ]  = Character class.
+
+.*+?^${}()|[\]\\
+     = Regex special characters.
+
+g    = Match all special characters.
+
+\\   = Insert one actual backslash.
+
+$&   = Insert the original matched character.
+
+
+STEP-BY-STEP EXECUTION:
+
+Input: ram.*
+
+Character   Matched?    Replacement
+-----------------------------------
+r           No          r
+a           No          a
+m           No          m
+.           Yes         \.
+*           Yes         \*
+
+Output:
+
+ram\.\*
+
+
+WHY DO WE NEED THIS?
+
+Without escaping:
+
+const regex = new RegExp(".*");
+
+console.log(regex.test("Sathish")); // true
+
+Because .* is a regex pattern.
+
+
+With escaping:
+
+const regex = new RegExp("\\.\\*");
+
+console.log(regex.test("Sathish")); // false
+console.log(regex.test(".*"));      // true
+
+Now .* is treated as literal text.
+
+
+Alternative:
+
+const safeSearch = search.replace(
+  /[.*+?^${}()|[\]\\]/g,
+  (match) => "\\" + match
+);
+
+
+Modern alternative:
+
+const safeSearch = RegExp.escape(search);
+
+Requires a compatible JavaScript runtime.
+
+
+==================================================
+13. REAL-TIME FORM VALIDATION RULES
+==================================================
+
+
+13.1 NAME VALIDATION
+--------------------------------------------------
+
+const nameRegex = /^[a-zA-Z ]{2,50}$/;
+
+Rules:
+
+^          - Start
+[a-zA-Z ]  - English letters and spaces
+{2,50}     - Minimum 2, maximum 50 characters
+$          - End
+
+console.log(nameRegex.test("Ram Kumar"));
+// true
+
+console.log(nameRegex.test("Ram123"));
+// false
+
+Trim input before validation.
+This is a simplified English-name policy.
+
+
+13.2 EMAIL VALIDATION
+--------------------------------------------------
+
+const emailRegex =
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+Rules:
+
+^          - Beginning of input
+
+[^\s@]     - Any character except whitespace and @
+
++          - One or more occurrences
+
+@          - Mandatory @ symbol
+
+[^\s@]+    - Domain portion
+
+\.         - Mandatory actual dot
+
+[^\s@]+    - Remaining domain portion
+
+$          - End of input
+
+
+Example:
+
+sathish@gmail.com
+
+sathish  -> [^\s@]+
+@        -> @
+gmail    -> [^\s@]+
+.        -> \.
+com      -> [^\s@]+
+
+
+console.log(emailRegex.test("ram@gmail.com"));
+// true
+
+console.log(emailRegex.test("ramgmail.com"));
+// false
+
+console.log(emailRegex.test("ram@gmail"));
+// false
+
+console.log(emailRegex.test("@gmail.com"));
+// false
+
+This is basic email format validation.
+
+
+13.3 MOBILE NUMBER VALIDATION
+--------------------------------------------------
+
+const mobileRegex = /^[6-9]\d{9}$/;
+
+Rules:
+
+^       - Start
+
+[6-9]   - First digit must be 6, 7, 8 or 9
+
+\d      - Digit
+
+{9}     - Exactly nine occurrences
+
+$       - End
+
+
+Example:
+
+9876543210
+
+9         -> [6-9]
+876543210 -> \d{9}
+
+console.log(mobileRegex.test("9876543210"));
+// true
+
+console.log(mobileRegex.test("1234567890"));
+// false
+
+
+13.4 PASSWORD VALIDATION
+--------------------------------------------------
+
+Requirements:
+
+- Minimum eight characters
+- At least one uppercase letter
+- At least one lowercase letter
+- At least one number
+- At least one specified special character
+
+const passwordRegex =
+  /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$!%*?&]).{8,}$/;
+
+
+Rules:
+
+^                 - Start
+
+(?=.*[A-Z])       - At least one uppercase
+
+(?=.*[a-z])       - At least one lowercase
+
+(?=.*\d)          - At least one digit
+
+(?=.*[@#$!%*?&])  - At least one specified symbol
+
+.{8,}             - Minimum eight characters
+
+$                 - End
+
+
+console.log(passwordRegex.test("Ram@1234"));
+// true
+
+console.log(passwordRegex.test("ram123"));
+// false
+
+This is an example password policy.
+
+
+13.5 USERNAME VALIDATION
+--------------------------------------------------
+
+const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
+
+Rules:
+
+^               - Start
+
+[a-zA-Z0-9_]    - Letters, digits and underscore
+
+{3,20}          - Minimum 3, maximum 20 characters
+
+$               - End
+
+console.log(usernameRegex.test("ram_123"));
+// true
+
+
+13.6 OTP VALIDATION
+--------------------------------------------------
+
+const otpRegex = /^\d{6}$/;
+
+Rules:
+
+^     - Start
+\d    - Digit
+{6}   - Exactly six occurrences
+$     - End
+
+console.log(otpRegex.test("123456"));
+// true
+
+
+13.7 INDIAN PIN CODE VALIDATION
+--------------------------------------------------
+
+const pinRegex = /^[1-9]\d{5}$/;
+
+Rules:
+
+[1-9] - First digit cannot be zero.
+\d{5} - Remaining five digits.
+
+console.log(pinRegex.test("500001"));
+// true
+
+
+13.8 FILE EXTENSION VALIDATION
+--------------------------------------------------
+
+const fileRegex = /\.(jpg|jpeg|png|pdf)$/i;
+
+Rules:
+
+\.                - Actual dot
+
+(jpg|jpeg|png|pdf) - Allowed extensions
+
+$                 - End
+
+i                 - Case-insensitive
+
+console.log(fileRegex.test("photo.JPG"));
+// true
+
+console.log(fileRegex.test("file.exe"));
+// false
+
+File extension validation alone is not sufficient
+for secure file uploads.
+
+
+==================================================
+14. REGEX LASTINDEX
+==================================================
+
+Global and sticky regex maintain lastIndex.
+
+const regex = /ram/g;
+
+console.log(regex.test("ram")); // true
+console.log(regex.lastIndex);   // 3
+
+console.log(regex.test("ram")); // false
+console.log(regex.lastIndex);   // 0
+
+console.log(regex.test("ram")); // true
+
+Reason:
+
+The next execution starts searching from the
+previous lastIndex position.
+
+For form validation, avoid unnecessary g flags.
+
+
+==================================================
+15. REGEX SECURITY AND PERFORMANCE
+==================================================
+
+REGEX INJECTION:
+
+Occurs when untrusted input changes the intended
+behavior of a regular expression.
+
+Prevention:
+
+Escape dynamic user input when performing
+literal text searches.
+
+
+ReDoS:
+
+Regular Expression Denial of Service.
+
+Certain patterns can cause excessive backtracking
+and consume excessive CPU resources.
+
+Potentially expensive pattern:
+
+/^(a+)+$/
+
+Simpler alternative for this pattern:
+
+/^a+$/
+
+
+Node.js impact:
+
+Expensive synchronous regex execution can block
+the main JavaScript thread and delay API requests.
+
+
+BEST PRACTICES:
+
+1. Validate input type and length.
+2. Escape dynamic user search input.
+3. Avoid unnecessary nested quantifiers.
+4. Avoid arbitrary user-provided regex patterns.
+5. Avoid unnecessary g flags in validation.
+6. Validate on frontend and backend.
+7. Use normal string methods for simple operations.
+8. Use appropriate MongoDB indexes.
+
+
+==================================================
+16. QUICK REVISION - MOST IMPORTANT RULES
+==================================================
+
+\d          Digit
+\D          Non-digit
+
+\w          Word character
+\W          Non-word character
+
+\s          Whitespace
+\S          Non-whitespace
+
+.           Any except line terminators
+\.          Actual dot
+
+[]          Character class
+[^]         Negated character class syntax
+
+[a-z]       Lowercase letters
+[A-Z]       Uppercase letters
+[0-9]       Digits
+
+*           Zero or more
++           One or more
+?           Zero or one
+
+{n}         Exactly n
+{n,}        Minimum n
+{n,m}       Between n and m
+
+^           Start
+$           End
+
+\b          Word boundary
+\B          Non-word boundary
+
+g           Global
+i           Ignore case
+m           Multiline
+s           DotAll
+u           Unicode
+y           Sticky
+d           Match indices
+v           Unicode sets
+
+()          Capturing group
+(?:...)     Non-capturing group
+(?<name>..) Named capturing group
+
+|           OR
+\1          Backreference
+
+(?=...)     Positive lookahead
+(?!...)     Negative lookahead
+(?<=...)    Positive lookbehind
+(?<!...)    Negative lookbehind
+
+$&          Entire matched text
+$1          First captured group
+$2          Second captured group
+$$          Literal dollar
+
+==================================================
+END OF REGEX TUTORIAL
+==================================================
