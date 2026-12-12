@@ -2572,3 +2572,442 @@ Output:
 Important:
 next("route") works in handlers registered using app.METHOD() or router.METHOD().
 
+
+
+
+ROUTING AND REST APIs – EXPRESS.JS INTERVIEW QUESTIONS
+4+ years MERN Stack developer
+
+1. What is a REST API?
+
+Interview definition:
+REST (Representational State Transfer) is an architectural style used to design APIs that allow clients and servers to communicate using resources, standard HTTP methods and stateless requests.
+REST APIs commonly use JSON for data exchange.
+
+React Client <--> Express REST API <--> MongoDB Database
+
+Example:
+app.get("/api/users", async (req, res) => {
+    const users = await User.find();
+    res.json(users);
+});
+
+Follow-up: What is stateless in REST API?
+Stateless means the server does not depend on stored client session context from previous requests. Each request must contain the information required to process it.
+For example, a client sends its JWT token with every protected API request.
+
+------------------------------------------------------------
+2. What are HTTP methods?
+
+Interview definition:
+HTTP methods define the type of operation a client wants to perform on a server resource.
+
+GET     - Retrieve data: /users
+POST    - Create a resource or submit data: /users
+PUT     - Replace a resource: /users/101
+PATCH   - Partially update a resource: /users/101
+DELETE  - Delete a resource: /users/101
+HEAD    - Retrieve headers without response body: /users
+OPTIONS - Retrieve supported communication options: /users
+
+Express.js example:
+app.get("/users", getUsers);
+app.post("/users", createUser);
+app.put("/users/:id", replaceUser);
+app.patch("/users/:id", updateUser);
+app.delete("/users/:id", deleteUser);
+
+Follow-up: Can we retrieve data using POST?
+Yes, technically we can. However, GET is the standard method for retrieving resources. POST may be used for complex searches requiring a request body.
+
+------------------------------------------------------------
+3. What is the difference between PUT and PATCH?
+
+Interview definition:
+PUT is used to replace the complete representation of a resource, whereas PATCH is used to update specific fields of an existing resource.
+
+Existing user:
+{
+    "name": "Sathish",
+    "email": "sathish@example.com",
+    "role": "developer"
+}
+
+PUT request (complete replacement):
+{
+    "name": "Sathish Kumar",
+    "email": "new@example.com",
+    "role": "developer"
+}
+
+PATCH request (partial update):
+{
+    "name": "Sathish Kumar"
+}
+
+Mongoose implementation:
+// PUT
+app.put("/users/:id", async (req, res) => {
+    const user = await User.findOneAndReplace(
+        { _id: req.params.id },
+        req.body,
+        { new: true, runValidators: true }
+    );
+    res.json(user);
+});
+
+// PATCH
+app.patch("/users/:id", async (req, res) => {
+    const user = await User.findByIdAndUpdate(
+        req.params.id,
+        { $set: req.body },
+        { new: true, runValidators: true }
+    );
+    res.json(user);
+});
+
+PUT: Complete replacement; generally sends complete resource data; idempotent; replace employee details.
+PATCH: Partial update; sends only required changes; may or may not be idempotent; update employee designation.
+
+------------------------------------------------------------
+4. What is the difference between req.params, req.query and req.body?
+
+Interview definition:
+Express provides req.params, req.query and req.body to access different types of data sent by the client.
+
+req.params: GET /users/101
+Used to access dynamic route parameters. Use case: Get employee by ID.
+
+req.query: GET /users?page=1&limit=10
+Used to access URL query parameters. Use case: Pagination, search, filtering.
+
+req.body: POST /users
+{ "name": "Sathish" }
+Used to access data sent in the request body. Use case: Create or update employee.
+
+Example:
+app.use(express.json());
+
+// req.params
+app.get("/users/:id", (req, res) => {
+    console.log(req.params.id);
+    res.send("User details");
+});
+
+// req.query
+app.get("/users", (req, res) => {
+    console.log(req.query.page);
+    console.log(req.query.limit);
+    res.send("Users list");
+});
+
+// req.body
+app.post("/users", (req, res) => {
+    console.log(req.body.name);
+    res.send("User created");
+});
+
+Follow-up: Why is req.body undefined?
+Possible reasons include missing body-parsing middleware, an incorrect Content-Type header, or no request body being sent.
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+These middleware should be registered before the routes that need them.
+
+------------------------------------------------------------
+5. What is the difference between res.send(), res.json() and res.end()?
+
+Interview definition:
+These methods are used to send responses from the Express server to the client.
+
+res.send(): Sends strings, HTML, objects, arrays or buffers.
+res.json(): Sends a JSON response with the appropriate Content-Type.
+res.end(): Ends the response, optionally with raw data.
+
+Example:
+app.get("/message", (req, res) => {
+    res.send("Hello World");
+});
+app.get("/users", (req, res) => {
+    res.json({ name: "Sathish", role: "Developer" });
+});
+app.delete("/users/:id", (req, res) => {
+    res.status(204).end();
+});
+
+Follow-up: Can res.send() return JSON?
+Yes. When we pass an object or array to res.send(), Express sends a JSON response.
+res.send({ name: "Sathish" });
+res.json({ name: "Sathish" });
+Both work, but res.json() is preferred when explicitly returning JSON from REST APIs.
+
+Follow-up: Can we send two responses?
+No.
+res.send("Success");
+res.json({ message: "Completed" });
+This can cause ERR_HTTP_HEADERS_SENT.
+
+------------------------------------------------------------
+6. What is API versioning?
+
+Interview definition:
+API versioning is a technique used to manage different versions of an API without breaking existing client applications when new changes are introduced.
+
+Example:
+app.use("/api/v1/users", userRoutesV1);
+app.use("/api/v2/users", userRoutesV2);
+
+Old React App -> /api/v1/users -> Old response
+New React App -> /api/v2/users -> New response
+
+Types of API versioning:
+URL versioning: /api/v1/users
+Query versioning: /api/users?version=1
+Header versioning: API-Version: 1
+Media type versioning: Accept: application/vnd.company.v1+json
+
+Real project use case: Suppose your existing React application depends on an old API response structure. Instead of changing the existing API and breaking the application, you introduce a new API version.
+URL versioning is a common and straightforward approach.
+
+------------------------------------------------------------
+7. How do you implement pagination, filtering and sorting?
+
+Interview definition:
+Pagination is used to retrieve data in smaller chunks, filtering is used to retrieve records based on specific conditions, and sorting is used to arrange records in a particular order.
+These techniques improve API performance and reduce unnecessary data transfer.
+
+Example API:
+GET /api/products?page=2&limit=10&category=mobile&sort=price&order=asc
+
+Express.js + MongoDB implementation:
+app.get("/api/products", async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
+    const skip = (page - 1) * limit;
+    const filter = {};
+    if (typeof req.query.category === "string") {
+        filter.category = req.query.category;
+    }
+    const allowedFields = ["price", "name", "createdAt"];
+    const sortField = allowedFields.includes(req.query.sort)
+        ? req.query.sort : "createdAt";
+    const order = req.query.order === "asc" ? 1 : -1;
+    const products = await Product.find(filter)
+        .sort({ [sortField]: order, _id: 1 })
+        .skip(skip)
+        .limit(limit);
+    const total = await Product.countDocuments(filter);
+    res.json({ page, limit, total,
+        totalPages: Math.ceil(total / limit), data: products });
+});
+
+Understand pagination practically:
+Total records = 100, page = 2, limit = 10.
+Skip = (2 - 1) * 10 = 10.
+Records 11 to 20 are retrieved.
+
+Follow-up: What are the types of pagination?
+Offset-based pagination: Uses skip and limit; easy to implement; supports direct page navigation; large offsets can be slow.
+Cursor-based pagination: Uses a cursor or last record value; more complex; suitable for infinite scrolling; efficient with suitable indexes.
+Cursor-based pagination is generally preferred for large datasets and frequently changing feeds.
+
+------------------------------------------------------------
+8. What is idempotency?
+
+Interview definition:
+Idempotency means performing the same operation multiple times produces the same intended effect on the server as performing it once.
+
+Example:
+PUT /users/101
+{ "name": "Sathish", "status": "active" }
+Even if we send this request five times, the intended resource state remains the same.
+
+GET: Yes
+POST: No, by default
+PUT: Yes
+PATCH: Depends on implementation
+DELETE: Yes
+HEAD: Yes
+OPTIONS: Yes
+
+Real project use case: Payment API
+Suppose a user clicks the payment button twice because of a slow internet connection. Without idempotency, duplicate transactions may occur.
+
+POST /api/payments
+Idempotency-Key: payment-101
+
+Two requests with the same key -> Idempotency key check -> One payment processed; existing result returned for retry.
+The server can use a database with a unique constraint to atomically track idempotency keys and prevent duplicate payment processing.
+
+Follow-up: Why is DELETE idempotent?
+The first DELETE request removes the resource. Subsequent DELETE requests do not change the intended final state because the resource is already deleted.
+The response status codes may differ, but the intended effect remains the same.
+
+------------------------------------------------------------
+9. How do you validate incoming request data?
+
+Interview definition:
+Request validation is the process of verifying incoming client data before processing business logic or performing database operations.
+It ensures data integrity, prevents invalid data and improves application security.
+
+Common validation libraries: Joi, Zod, express-validator, Mongoose schema validation.
+
+Example using Joi:
+npm install joi
+
+const Joi = require("joi");
+const userSchema = Joi.object({
+    name: Joi.string().min(3).required(),
+    email: Joi.string().email().required(),
+    age: Joi.number().integer().min(18).required()
+});
+const validateUser = (req, res, next) => {
+    const { error, value } = userSchema.validate(req.body);
+    if (error) {
+        return res.status(400).json({ message: error.details[0].message });
+    }
+    req.body = value;
+    next();
+};
+app.post("/users", validateUser, createUser);
+
+Request execution flow:
+Client request -> Validation middleware
+Valid -> next() -> Controller -> Database operation
+Invalid -> 400 Bad Request
+
+Follow-up: Why do we need backend validation if React already validates data?
+Frontend validation improves user experience, but users can bypass frontend validation using Postman, browser developer tools or direct API requests. Therefore, backend validation is mandatory.
+
+Follow-up: Joi validation vs Mongoose validation?
+Joi validates incoming request data before business logic, whereas Mongoose validates document data according to the database model schema when validation is triggered. Both can be used together.
+
+------------------------------------------------------------
+10. What are HTTP status codes?
+
+Interview definition:
+HTTP status codes are standardized numerical codes returned by the server to indicate the result of an HTTP request.
+
+1xx Informational: Request received or processing
+2xx Success: Request completed successfully
+3xx Redirection: Further action or cache reuse
+4xx Client Error: Problem with the client request
+5xx Server Error: Server failed to complete the request
+
+Important status codes for interviews:
+200 OK - Fetch or update users
+201 Created - New user registered
+202 Accepted - Background job accepted
+204 No Content - Successful deletion
+301 Moved Permanently - Permanent URL change
+304 Not Modified - Reuse cached response
+400 Bad Request - Invalid input data
+401 Unauthorized - Missing or invalid authentication
+403 Forbidden - Insufficient permissions
+404 Not Found - User does not exist
+405 Method Not Allowed - Unsupported HTTP method
+409 Conflict - Duplicate email
+422 Unprocessable Content - Semantically invalid data
+429 Too Many Requests - Rate limit exceeded
+500 Internal Server Error - Unexpected server error
+502 Bad Gateway - Invalid upstream response
+503 Service Unavailable - Server temporarily unavailable
+504 Gateway Timeout - Upstream service timeout
+
+Example:
+res.status(200).json({ message: "Success" });
+res.status(201).json({ message: "User created" });
+res.status(400).json({ message: "Invalid data" });
+res.status(404).json({ message: "User not found" });
+res.status(500).json({ message: "Server error" });
+
+Follow-up: What is the difference between 401 and 403?
+401: The user is not properly authenticated.
+403: The server refuses access, commonly because the authenticated user does not have the required permissions.
+Example: A normal employee tries to access an admin dashboard API and receives 403 Forbidden.
+
+------------------------------------------------------------
+11. How do you structure REST APIs in a large application?
+
+Interview definition:
+In large Express.js applications, we follow a modular and layered architecture by separating routes, controllers, services, models, middleware and validation logic.
+This improves maintainability, scalability, reusability and testability.
+
+Project folder structure:
+src/
+  config/database.js
+  routes/user.routes.js
+  controllers/user.controller.js
+  services/user.service.js
+  models/user.model.js
+  middlewares/auth.middleware.js
+  middlewares/error.middleware.js
+  validators/user.validator.js
+  utils/logger.js
+  app.js
+  server.js
+
+API execution flow:
+React Client -> Express Router -> Middleware -> Controller -> Service -> Model -> MongoDB
+
+Step 1: Router (user.routes.js)
+const express = require("express");
+const router = express.Router();
+const userController = require("../controllers/user.controller");
+router.get("/", userController.getUsers);
+module.exports = router;
+
+Step 2: Controller (user.controller.js)
+const userService = require("../services/user.service");
+exports.getUsers = async (req, res, next) => {
+    try {
+        const users = await userService.getUsers();
+        res.status(200).json(users);
+    } catch (error) {
+        next(error);
+    }
+};
+
+Step 3: Service (user.service.js)
+const User = require("../models/user.model");
+exports.getUsers = async () => {
+    return User.find({ isActive: true });
+};
+
+Step 4: Model (user.model.js)
+const mongoose = require("mongoose");
+const userSchema = new mongoose.Schema({
+    name: String,
+    email: String,
+    isActive: { type: Boolean, default: true }
+});
+module.exports = mongoose.model("User", userSchema);
+
+Step 5: Register router (app.js)
+const express = require("express");
+const userRoutes = require("./routes/user.routes");
+const app = express();
+app.use(express.json());
+app.use("/api/v1/users", userRoutes);
+app.use((err, req, res, next) => {
+    res.status(500).json({ message: "Internal Server Error" });
+});
+module.exports = app;
+
+Responsibilities of each layer:
+Routes: Define API endpoints.
+Middleware: Authentication, authorization, validation.
+Controller: Handle request and response.
+Service: Business logic.
+Repository (optional): Database access abstraction.
+Model: Database schema and operations.
+Utils: Reusable helper functions.
+Config: Database and environment configuration.
+
+Follow-up: Why do we need a service layer?
+The service layer separates business logic from HTTP request and response handling. This allows the same business logic to be reused in REST APIs, background jobs, WebSocket handlers and scheduled tasks without duplicating code.
+
+Follow-up: Can we write database queries directly inside the controller?
+Yes, we can for small applications. However, for large applications, separating business logic into services improves maintainability and testability.
+

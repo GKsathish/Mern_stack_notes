@@ -1,0 +1,125 @@
+T 1: FRONTEND ARCHITECTURE
+
+Q1. What is frontend architecture? Answer: Frontend architecture defines how we structure and organize frontend applications, including UI components, business logic, state management, routing and API communication. It helps improve maintainability, scalability and reusability.
+
+Q2. What architecture did you follow in your project? Answer: In my RG Gaming Admin Portal, I followed a hybrid frontend architecture combining feature-based, component-based and layered approaches. For business modules such as user management and admin management, I followed a feature-based approach. For reusable UI elements such as buttons, tables and modals, I followed a component-based approach. For separating business logic, state management and API communication, I followed a layered approach. I maintained a centralized API service to reuse common API communication logic across features.
+
+Q3. Why did you choose hybrid architecture? Answer: Each approach solves a different problem. Feature-based architecture organizes business modules, component-based architecture improves UI reusability, and layered architecture separates responsibilities. Combining them helps maintain and extend the application easily.
+
+Q4. What is feature-based architecture? Answer: It organizes application code around business features. Each feature can contain its own components, hooks, state and API services. For example, users and admin management are separate modules in my project.
+
+Q5. What is component-based architecture? Answer: It divides the UI into independent, reusable components. For example, a common Table component can display users, admins or transactions by accepting different data and configurations through props.
+
+Q6. What is layered architecture? Answer: It separates application code according to responsibilities, such as UI rendering, business logic, state management and API communication. This makes changes and testing easier.
+
+Q7. Feature-based vs component-based architecture? Answer: Feature-based architecture focuses on organizing business functionality. Component-based architecture focuses on building reusable UI. They can coexist in the same application.
+
+Q8. Feature-based vs layered architecture? Answer: Feature-based architecture organizes code by business functionality, whereas layered architecture organizes code by technical responsibility. Each feature can contain its own layers.
+
+Q9. What is separation of concerns? Answer: It is a design principle where each module focuses on a specific responsibility. Components render UI, hooks coordinate reusable stateful logic, services communicate with APIs, and Redux manages shared state.
+
+Q10. Explain your folder structure. Answer: I organize business modules by feature, reusable UI in shared components, and common API communication in a service layer. A possible structure is:
+
+src/ features/ users/ components/ hooks/ usersApi.ts usersSlice.ts admin/ transactions/ components/ Button.tsx Table.tsx Modal.tsx services/ apiClient.ts websocket.ts store/ routes/ utils/ types/ App.tsx
+
+Q11. How do you separate business logic from UI? Answer: I use custom hooks for reusable stateful logic, pure functions for business rules and service functions for API calls. This keeps UI components focused on rendering and user interactions.
+
+Q12. How do you manage dependencies between features? Answer: I keep features independent where possible. Common functionality belongs in shared modules, and features communicate through clear interfaces or shared state when needed. I avoid circular dependencies and importing another feature’s private implementation.
+
+Q13. How do you decide whether a component should be shared? Answer: If a component is genuinely useful across multiple features and does not depend on feature-specific logic, I move it into shared components. Otherwise, I keep it inside its feature.
+
+Q14. How do you design a reusable table? Answer: I accept data, column definitions, loading state and action callbacks through props. The table handles common presentation while the feature handles API calls, permissions and business logic. For large datasets, I use server-side pagination or virtualization where appropriate.
+
+Q15. How does your architecture support scalability? Answer: New business modules can be added independently. Shared components and API services reduce duplication. Route-level lazy loading helps control initial bundle size as features grow.
+
+Q16. What are the disadvantages of hybrid architecture? Answer: Without clear conventions, it can lead to inconsistent folder structures, unnecessary abstractions and complex dependencies. I would address this with clear ownership, naming conventions and code reviews.
+
+Q17. What architecture challenges did you face? Sample answer: One common challenge is deciding what should remain feature-specific and what should be shared. I would keep business-specific code inside its feature and extract only genuinely reusable functionality. Use a real challenge from your project when answering.
+
+Q18. What is Atomic Design? Answer: It is a UI design methodology that organizes components into atoms, molecules, organisms, templates and pages. Examples are Button, SearchBox, Navbar, DashboardLayout and DashboardPage respectively.
+
+Q19. What is monolithic frontend architecture? Answer: The entire frontend is built and deployed as a single application, even if internally organized into independent features.
+
+Q20. What is micro-frontend architecture? Answer: It divides a frontend into smaller applications that teams can develop and deliver independently and integrate into one user experience. It introduces additional complexity in integration, routing, shared dependencies and deployment.
+
+Q21. Is feature-based architecture the same as micro-frontend? Answer: No. Feature-based architecture organizes source code. Micro-frontends organize independently deliverable applications. A feature-based React application can still be a monolith.
+
+Q22. What are MVC and MVVM? Answer: MVC separates Model, View and Controller. MVVM separates Model, View and ViewModel, which exposes presentation state and actions to the view. React is a UI library and does not enforce either pattern.
+
+PART 2: API AND STATE ARCHITECTURE
+
+Q23. What is a centralized API service layer? Answer: It is a reusable layer that manages common API communication and configuration instead of repeating them in every component. Feature-specific services can use the same API client.
+
+Example (illustrative): const apiClient = axios.create({ baseURL: import.meta.env.VITE_API_URL, timeout: 10000 }); const getUsers = () => apiClient.get(‘/users’); const getAdmins = () => apiClient.get(‘/admins’);
+
+Q24. Why use a single Axios instance? Answer: It centralizes base URL, timeout and common request/response handling. Multiple features can reuse the same instance. Separate instances may be appropriate for different backend services or authentication requirements.
+
+Q25. What are Axios interceptors? Answer: Request interceptors run before requests are sent, and response interceptors run before responses are returned to the calling code. They are useful for authentication headers and common error handling.
+
+Q26. Explain API data flow. Answer: A UI action triggers a custom hook or Redux async thunk, which calls a feature API service. The service uses the centralized API client to communicate with the backend. The response updates the relevant state and React renders the updated UI. Not every API call requires Redux.
+
+Q27. How do you handle API failures? Answer: I handle loading, success, empty and error states. I distinguish validation, authentication, network and server errors. I show useful feedback and retry only when safe. I cancel obsolete requests using AbortController where appropriate.
+
+Q28. How do you manage state in a large React application? Answer: I keep component-specific state local and use Redux Toolkit for shared application state when needed. Server data can be managed through RTK Query or another server-state library when caching and invalidation are required.
+
+Q29. Redux Toolkit vs Context API? Answer: Context is useful for sharing values such as theme or authentication context. Redux Toolkit provides structured state updates, selectors, middleware and debugging tools, making it useful for complex shared state.
+
+Q30. How do you avoid unnecessary API calls? Answer: I use debouncing for search, request cancellation, caching and request deduplication where appropriate. I avoid unnecessary effect dependencies and repeated fetching on every render.
+
+PART 3: GAMING ADMIN PORTAL SYSTEM DESIGN
+
+Q31. What is frontend system design? Answer: It is the process of designing the overall frontend solution, including requirements, architecture, data flow, API communication, state, performance, security and failure handling.
+
+Q32. How would you design a gaming admin dashboard? Answer: First I identify requirements such as user management, admin management, transaction monitoring and reports. I organize these into feature modules, build shared UI components, use centralized API services and manage shared state with Redux Toolkit. I use REST APIs for initial data and WebSocket for live updates. I consider RBAC, pagination, error handling, performance, testing and deployment.
+
+Q33. How do you implement authentication and authorization? Answer: Authentication verifies user identity. Authorization determines permitted actions. In my project, JWT authentication and RBAC protect access. The frontend controls route and action visibility based on permissions, but the backend must enforce authorization for every protected request.
+
+Q34. How would you design protected routes? Answer: A route guard checks authentication and required permissions before rendering a protected page. Unauthenticated users are redirected to login and unauthorized users see an access-denied page. Backend checks remain mandatory.
+
+Q35. How do you design a real-time dashboard? Answer: I fetch initial data through REST APIs and use WebSocket for incremental live updates. I update relevant state and render affected components. I would handle connection lifecycle, reconnection, cleanup and resynchronization after disconnects.
+
+Q36. Where should WebSocket connection logic live? Answer: I would maintain it in a dedicated service or provider rather than opening a connection in every component. Components subscribe to relevant data, and subscriptions are cleaned up when no longer needed.
+
+Q37. How do you handle thousands of WebSocket messages? Answer: I would batch or throttle non-critical UI updates, use selective Redux subscriptions and avoid storing unlimited message history. For transaction events, I preserve correctness and reconcile with the server rather than dropping important events.
+
+Q38. How do you handle WebSocket disconnection? Answer: I would show connection status, reconnect with exponential backoff and jitter, restore subscriptions and fetch missed or current data from the server. I clean up connections and timers on logout or teardown.
+
+Q39. How do you handle large transaction tables? Answer: I use server-side pagination, filtering and sorting to avoid loading all records. For large visible lists, virtualization can reduce DOM rendering cost. I also handle loading, empty and error states.
+
+Q40. How did you improve dashboard performance? Answer: In my project, I used code splitting, lazy loading, memoization and API-loading optimizations. The dashboard initial load time reduced from approximately 4.5 seconds to 3.1 seconds, around 31 percent. I would explain the actual measurement method used if asked; do not invent a profiling tool or test conditions.
+
+Q41. How do you prevent unnecessary re-renders? Answer: I keep state close to where it is used, use focused selectors and avoid unnecessary state updates. I use React.memo, useMemo and useCallback where profiling or component behavior justifies them.
+
+Q42. How do you secure a frontend application? Answer: I avoid unsafe HTML rendering, protect sensitive information, use HTTPS and handle authentication securely. I never rely on frontend permission checks alone. For cookie-based authentication, I also consider CSRF protection.
+
+Q43. How do you test frontend architecture? Answer: I use Jest for unit tests and React Testing Library for component behavior and integration tests. I test user interactions, API success and failure, loading states and permissions. Mock APIs where appropriate.
+
+Q44. How do you deploy React applications? Answer: I create a production build and serve static assets using Nginx with SSL/TLS. For SPA routing, I configure fallback to index.html for frontend routes. A reverse proxy can forward API requests to the backend. WebSocket proxying needs appropriate upgrade configuration.
+
+PART 4: PAYMENT PORTAL SCENARIOS
+
+Q45. How would you design a payment and recharge frontend? Answer: I would separate customer input, payment initiation, transaction status and receipt features. I validate input, handle loading and failure states, and use the backend as the source of truth for payment status.
+
+Q46. How do you prevent duplicate payments? Answer: I disable repeated submissions while a request is pending. For reliable prevention, the backend must enforce idempotency using a stable transaction or idempotency key. UI protection alone is insufficient.
+
+Q47. What happens if a payment API times out? Answer: A timeout does not necessarily mean the payment failed. I show a pending or unknown status and check transaction status through the backend before retrying. I avoid blindly initiating another payment.
+
+Q48. How do you share components across multiple portals? Answer: I maintain common UI components with consistent props and styles. A shared package or library can be used across applications. In my previous role, I worked on four portals using shared reusable components. Explain the actual sharing mechanism used rather than assuming a package registry or monorepo.
+
+PART 5: SYSTEM DESIGN ANSWERING FRAMEWORK
+
+1.  Clarify functional and non-functional requirements.
+2.  Identify pages, features and reusable components.
+3.  Explain architecture and state ownership.
+4.  Explain API contracts, data flow and caching.
+5.  Cover authentication, authorization and security.
+6.  Cover performance and scalability.
+7.  Cover failures, retries and recovery.
+8.  Cover testing, monitoring and deployment.
+9.  Explain trade-offs and alternatives.
+
+QUICK REVISION Feature-based = business modules. Component-based = reusable UI. Layered = separation of responsibilities. Hybrid = combining approaches. Centralized API client = reusable API configuration. Monolith = single application deployment. Micro-frontend = independently deliverable frontend applications. Frontend system design = complete frontend solution.
+
+INTERVIEW TIP For each question, remember: Definition -> Why -> How -> Project example -> Benefits or trade-offs.
+
+Accuracy note: These notes are tailored to your resume and your description of the Gaming Admin Portal. Folder names, code, specific implementation strategies and hypothetical system design answers are examples, not verified source code. Use past tense only for work you actually implemented. For proposed approaches, say ‘I would’.

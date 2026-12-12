@@ -1390,3 +1390,2255 @@ Practice note: Examples use mongosh unless stated otherwise. Run them independen
 
 DAY 1 COMPLETE.
 Next: Day 2 - Query operators, filtering and schema design.
+
+DAY 2 - MONGODB QUERY OPERATORS, FILTERING & SCHEMA DESIGN
+
+4+ Years MERN Stack Developer Interview Preparation
+
+==================================================
+1. COMPARISON OPERATORS
+==================================================
+
+Interview Definition:
+
+Comparison operators in MongoDB are used to compare
+document field values against specified values and
+retrieve documents that satisfy the given conditions.
+
+They are commonly used for price filtering, age
+restrictions, date ranges and transaction filtering.
+
+Operators:
+
+$eq  - Equal to
+$ne  - Not equal to
+$gt  - Greater than
+$gte - Greater than or equal to
+$lt  - Less than
+$lte - Less than or equal to
+$in  - Matches any specified value
+$nin - Does not match any specified value
+
+Sample Document:
+
+{
+    name: "Samsung Mobile",
+    price: 25000,
+    category: "electronics",
+    stock: 15
+}
+
+Examples:
+
+// Equal to
+db.products.find({
+    price: { $eq: 25000 }
+});
+
+// Not equal to
+db.products.find({
+    price: { $ne: 25000 }
+});
+
+// Greater than
+db.products.find({
+    price: { $gt: 20000 }
+});
+
+// Greater than or equal to
+db.products.find({
+    price: { $gte: 20000 }
+});
+
+// Less than
+db.products.find({
+    price: { $lt: 30000 }
+});
+
+// Less than or equal to
+db.products.find({
+    price: { $lte: 30000 }
+});
+
+// Price range
+db.products.find({
+    price: {
+        $gte: 10000,
+        $lte: 30000
+    }
+});
+
+// Multiple categories
+db.products.find({
+    category: {
+        $in: ["electronics", "clothing"]
+    }
+});
+
+// Exclude categories
+db.products.find({
+    category: {
+        $nin: ["electronics", "clothing"]
+    }
+});
+
+Real Project Use Case:
+
+In an e-commerce application, when a user selects
+a price range in the React UI, the backend uses
+$gte and $lte to retrieve matching products.
+
+Mongoose Example:
+
+const products = await Product.find({
+    price: {
+        $gte: 10000,
+        $lte: 50000
+    }
+});
+
+Follow-up Interview Questions:
+
+Q1. What is the difference between $gt and $gte?
+
+$gt excludes the specified value, whereas $gte
+includes the specified value.
+
+Q2. What is the difference between $in and $eq?
+
+$eq matches a specified value, whereas $in matches
+any value from a given array.
+
+Q3. Can comparison operators use indexes?
+
+Yes. Operators such as $eq, $gt, $gte and $in
+can benefit from appropriate indexes.
+
+$ne and $nin are often less selective and may
+not provide significant performance improvements.
+
+
+==================================================
+2. LOGICAL OPERATORS
+==================================================
+
+Interview Definition:
+
+Logical operators in MongoDB are used to combine
+multiple query conditions and retrieve documents
+based on logical relationships between conditions.
+
+Operators:
+
+$and - All conditions must match.
+$or  - At least one condition must match.
+$nor - None of the conditions must match.
+$not - Negates an operator expression.
+
+Examples:
+
+// AND
+db.products.find({
+    $and: [
+        { price: { $gt: 10000 } },
+        { stock: { $gt: 0 } }
+    ]
+});
+
+// Implicit AND
+db.products.find({
+    price: { $gt: 10000 },
+    stock: { $gt: 0 }
+});
+
+// OR
+db.products.find({
+    $or: [
+        { category: "mobile" },
+        { category: "laptop" }
+    ]
+});
+
+// NOR
+db.products.find({
+    $nor: [
+        { category: "mobile" },
+        { category: "laptop" }
+    ]
+});
+
+// NOT
+db.products.find({
+    price: {
+        $not: { $gt: 50000 }
+    }
+});
+
+Note:
+
+$not can also match documents where the specified
+field does not exist.
+
+Real Project Use Case:
+
+Retrieve active employees who belong to either
+the development or testing department.
+
+const employees = await Employee.find({
+    isActive: true,
+    $or: [
+        { department: "development" },
+        { department: "testing" }
+    ]
+});
+
+Follow-up Interview Questions:
+
+Q1. Is $and mandatory when combining conditions?
+
+No. MongoDB applies implicit AND when multiple
+field conditions are specified in the same query.
+
+Q2. What is the difference between $or and $in?
+
+$in is commonly used to match multiple possible
+values of the same field.
+
+$or can combine conditions involving different
+fields.
+
+Q3. Can we combine logical and comparison
+operators?
+
+Yes. Logical operators can contain comparison
+operators and other query expressions.
+
+
+==================================================
+3. ELEMENT OPERATORS
+==================================================
+
+Interview Definition:
+
+Element operators are used to query documents
+based on whether a field exists or whether a
+field contains a particular BSON data type.
+
+Operators:
+
+$exists - Checks whether a field exists.
+$type   - Checks the BSON data type.
+
+Examples:
+
+// Documents containing phone field
+db.users.find({
+    phone: { $exists: true }
+});
+
+// Documents without phone field
+db.users.find({
+    phone: { $exists: false }
+});
+
+// Age stored as a string
+db.users.find({
+    age: { $type: "string" }
+});
+
+// Age stored as a number
+db.users.find({
+    age: { $type: "number" }
+});
+
+Real Project Use Case:
+
+Find users who have not completed their profile.
+
+const users = await User.find({
+    profileImage: { $exists: false }
+});
+
+Follow-up Interview Questions:
+
+Q1. Does $exists: true match null values?
+
+Yes. If a field exists with a null value,
+it still matches.
+
+Q2. What is the difference between null and
+a missing field?
+
+A null field exists but contains a null value.
+A missing field is not present in the document.
+
+Q3. How do you find documents containing a
+non-null field?
+
+db.users.find({
+    phone: {
+        $exists: true,
+        $ne: null
+    }
+});
+
+
+==================================================
+4. UPDATE OPERATORS
+==================================================
+
+Interview Definition:
+
+Update operators in MongoDB are used to modify
+specific fields of existing documents without
+replacing the entire document.
+
+They support operations such as updating values,
+incrementing numbers, removing fields and
+modifying arrays.
+
+Operators:
+
+$set         - Sets or updates a field.
+$unset       - Removes a field.
+$inc         - Increments or decrements a number.
+$mul         - Multiplies a numeric value.
+$rename      - Renames a field.
+$min         - Updates if new value is smaller.
+$max         - Updates if new value is greater.
+$currentDate - Sets the current date.
+$setOnInsert - Sets fields during upsert insertion.
+$push        - Adds an array element.
+$pull        - Removes matching array elements.
+$addToSet    - Adds an element if not present.
+$pop         - Removes first or last array element.
+
+Examples:
+
+// Update price
+db.products.updateOne(
+    { name: "Mobile" },
+    { $set: { price: 30000 } }
+);
+
+// Increase stock
+db.products.updateOne(
+    { name: "Mobile" },
+    { $inc: { stock: 5 } }
+);
+
+// Decrease stock
+db.products.updateOne(
+    { name: "Mobile" },
+    { $inc: { stock: -1 } }
+);
+
+// Remove a field
+db.products.updateOne(
+    { name: "Mobile" },
+    { $unset: { discount: "" } }
+);
+
+// Multiply price
+db.products.updateOne(
+    { name: "Mobile" },
+    { $mul: { price: 2 } }
+);
+
+// Rename a field
+db.products.updateMany(
+    {},
+    { $rename: { productName: "name" } }
+);
+
+// Update minimum value
+db.products.updateOne(
+    { name: "Mobile" },
+    { $min: { price: 20000 } }
+);
+
+// Update maximum value
+db.products.updateOne(
+    { name: "Mobile" },
+    { $max: { price: 40000 } }
+);
+
+// Update timestamp
+db.products.updateOne(
+    { name: "Mobile" },
+    { $currentDate: { updatedAt: true } }
+);
+
+Real Project Use Case - Inventory Management:
+
+When a customer purchases a product, we need
+to reduce the available stock.
+
+const product = await Product.findOneAndUpdate(
+    {
+        _id: productId,
+        stock: { $gte: quantity }
+    },
+    {
+        $inc: { stock: -quantity }
+    },
+    {
+        new: true
+    }
+);
+
+The stock condition and update are performed
+atomically on the same document.
+
+This helps prevent negative inventory during
+concurrent requests.
+
+The application must validate that quantity
+is a positive number and handle a null result
+when sufficient stock is unavailable.
+
+Follow-up Interview Questions:
+
+Q1. What is the difference between $set and $inc?
+
+$set replaces the field value, whereas $inc
+increases or decreases the existing numeric value.
+
+Q2. Is $inc atomic?
+
+Yes. MongoDB update operations are atomic at
+the single-document level.
+
+Q3. What is upsert?
+
+Upsert updates an existing document if it matches
+the filter. Otherwise, it inserts a new document.
+
+db.users.updateOne(
+    { email: "user@example.com" },
+    {
+        $set: { name: "Sathish" },
+        $setOnInsert: {
+            createdAt: new Date()
+        }
+    },
+    { upsert: true }
+);
+
+Q4. What is the difference between updateOne()
+and updateMany()?
+
+updateOne() updates one matching document,
+whereas updateMany() updates all matching
+documents.
+
+updateMany() is atomic for each individual
+document, not for the entire operation.
+
+
+==================================================
+5. ARRAY OPERATORS
+==================================================
+
+Interview Definition:
+
+Array operators in MongoDB are used to query
+and manipulate fields containing arrays.
+
+They allow us to search for array elements,
+match multiple conditions, add values and
+remove values.
+
+Array Query Operators:
+
+$all       - Matches all specified values.
+$size      - Matches a specified array length.
+$elemMatch - Matches an array element satisfying
+             multiple conditions.
+
+Sample Document:
+
+{
+    name: "Sathish",
+    skills: ["React", "Node.js", "MongoDB"],
+    experience: [
+        {
+            technology: "React",
+            years: 4
+        },
+        {
+            technology: "Node.js",
+            years: 3
+        }
+    ]
+}
+
+Examples:
+
+// Contains React
+db.employees.find({
+    skills: "React"
+});
+
+// Contains both React and Node.js
+db.employees.find({
+    skills: {
+        $all: ["React", "Node.js"]
+    }
+});
+
+// Exactly three skills
+db.employees.find({
+    skills: { $size: 3 }
+});
+
+// Same element satisfies both conditions
+db.employees.find({
+    experience: {
+        $elemMatch: {
+            technology: "React",
+            years: { $gte: 4 }
+        }
+    }
+});
+
+Array Update Operators:
+
+// Add skill
+db.employees.updateOne(
+    { name: "Sathish" },
+    { $push: { skills: "Express.js" } }
+);
+
+// Add multiple skills
+db.employees.updateOne(
+    { name: "Sathish" },
+    {
+        $push: {
+            skills: {
+                $each: ["TypeScript", "Redis"]
+            }
+        }
+    }
+);
+
+// Add only if not already present
+db.employees.updateOne(
+    { name: "Sathish" },
+    { $addToSet: { skills: "React" } }
+);
+
+// Remove skill
+db.employees.updateOne(
+    { name: "Sathish" },
+    { $pull: { skills: "React" } }
+);
+
+// Remove last element
+db.employees.updateOne(
+    { name: "Sathish" },
+    { $pop: { skills: 1 } }
+);
+
+// Remove first element
+db.employees.updateOne(
+    { name: "Sathish" },
+    { $pop: { skills: -1 } }
+);
+
+Real Project Use Case:
+
+Adding products to a user's wishlist without
+adding duplicate products.
+
+await User.updateOne(
+    { _id: userId },
+    {
+        $addToSet: {
+            wishlist: productId
+        }
+    }
+);
+
+Follow-up Interview Questions:
+
+Q1. What is the difference between $push
+and $addToSet?
+
+$push allows duplicate values, whereas
+$addToSet prevents adding an already-existing
+value.
+
+Q2. What is the difference between $in and $all?
+
+$in matches any specified value, whereas $all
+requires all specified values to be present.
+
+Q3. Why do we use $elemMatch?
+
+It ensures that multiple conditions are
+satisfied by the same array element rather
+than different elements.
+
+Q4. Does $addToSet remove existing duplicates?
+
+No. It only prevents adding new duplicate values.
+
+
+==================================================
+6. EVALUATION OPERATORS
+==================================================
+
+Interview Definition:
+
+Evaluation operators are used to evaluate
+expressions, patterns or search conditions
+against document fields.
+
+Operators:
+
+$expr       - Evaluates aggregation expressions
+              inside queries.
+$regex      - Performs pattern matching.
+$mod        - Matches values based on remainder.
+$text       - Performs text search.
+$where      - Evaluates JavaScript expressions.
+$jsonSchema - Matches documents against a schema.
+
+Examples:
+
+// Compare two fields in the same document
+db.products.find({
+    $expr: {
+        $gt: [
+            "$soldQuantity",
+            "$availableQuantity"
+        ]
+    }
+});
+
+// Find names starting with S
+db.users.find({
+    name: { $regex: "^S" }
+});
+
+// Find even stock numbers
+db.products.find({
+    stock: { $mod: [2, 0] }
+});
+
+Text Search:
+
+db.products.createIndex({
+    name: "text",
+    description: "text"
+});
+
+db.products.find({
+    $text: {
+        $search: "mobile"
+    }
+});
+
+Real Project Use Case:
+
+Retrieve products where the selling price
+is lower than the purchase price.
+
+db.products.find({
+    $expr: {
+        $lt: [
+            "$sellingPrice",
+            "$purchasePrice"
+        ]
+    }
+});
+
+Follow-up Interview Questions:
+
+Q1. Why do we use $expr?
+
+It allows us to compare fields within the
+same document and use aggregation expressions
+inside a query.
+
+Q2. What is the difference between $regex
+and $text?
+
+$regex performs pattern matching, whereas
+$text performs term-based text searching
+using a text index.
+
+Q3. Should we use $where in production?
+
+Generally, no. It executes server-side
+JavaScript and can have performance and
+security disadvantages.
+
+$where is deprecated starting from MongoDB 8.0.
+
+
+==================================================
+7. PROJECTION
+==================================================
+
+Interview Definition:
+
+Projection in MongoDB is used to control which
+fields are returned from a query.
+
+Instead of retrieving the entire document,
+we can include or exclude specific fields
+based on application requirements.
+
+It reduces unnecessary data transfer and
+helps prevent exposing sensitive fields.
+
+Sample Document:
+
+{
+    _id: 101,
+    name: "Sathish",
+    email: "user@example.com",
+    password: "hashedPassword",
+    role: "developer"
+}
+
+Examples:
+
+// Include specific fields
+db.users.find(
+    {},
+    { name: 1, email: 1 }
+);
+
+// Exclude password
+db.users.find(
+    {},
+    { password: 0 }
+);
+
+// Exclude _id
+db.users.find(
+    {},
+    { name: 1, email: 1, _id: 0 }
+);
+
+Mongoose Implementation:
+
+const users = await User.find()
+    .select("name email role");
+
+const users = await User.find()
+    .select("-password");
+
+Real Project Use Case:
+
+When displaying employee details in a React
+dashboard, retrieve only the fields required
+by the UI instead of returning passwords,
+internal tokens or unnecessary data.
+
+Follow-up Interview Questions:
+
+Q1. Can we include and exclude fields in
+the same projection?
+
+Generally, no. The _id field is an exception.
+
+Example:
+
+{
+    name: 1,
+    email: 1,
+    _id: 0
+}
+
+Q2. Is _id returned by default?
+
+Yes. We must explicitly exclude it if it
+is not required.
+
+Q3. Does projection improve performance?
+
+Yes. It can reduce network traffic, response
+size and serialization overhead.
+
+With a covered query, MongoDB may retrieve
+results entirely from an index.
+
+
+==================================================
+8. SORTING
+==================================================
+
+Interview Definition:
+
+Sorting in MongoDB is used to arrange query
+results in ascending or descending order
+based on one or more document fields.
+
+1  - Ascending order.
+-1 - Descending order.
+
+Examples:
+
+// Low price to high price
+db.products.find().sort({
+    price: 1
+});
+
+// High price to low price
+db.products.find().sort({
+    price: -1
+});
+
+// Latest products first
+db.products.find().sort({
+    createdAt: -1
+});
+
+// Multiple fields
+db.products.find().sort({
+    price: 1,
+    _id: 1
+});
+
+Mongoose Implementation:
+
+const products = await Product.find()
+    .sort({ price: -1 });
+
+Real Project Use Case:
+
+In an e-commerce application, users can sort
+products by price, ratings or recently
+added products.
+
+Follow-up Interview Questions:
+
+Q1. How do you improve sorting performance?
+
+Create appropriate indexes on frequently
+sorted fields.
+
+db.products.createIndex({
+    price: 1
+});
+
+Q2. Can we sort by multiple fields?
+
+Yes. MongoDB sorts by the first field and
+uses subsequent fields to resolve equal values.
+
+Q3. Why include _id in sorting?
+
+Multiple documents may contain the same
+price or timestamp.
+
+Adding a unique field such as _id provides
+deterministic ordering, which is important
+for pagination.
+
+
+==================================================
+9. SKIP AND LIMIT
+==================================================
+
+Interview Definition:
+
+The skip() method is used to skip a specified
+number of documents from query results.
+
+The limit() method restricts the maximum
+number of documents returned.
+
+Both methods are commonly used to implement
+offset-based pagination.
+
+Example:
+
+db.products.find()
+    .sort({ _id: 1 })
+    .skip(10)
+    .limit(5);
+
+Explanation:
+
+Total records: 20
+
+Records 1 to 10   - Skipped.
+Records 11 to 15  - Returned.
+Records 16 to 20  - Remaining.
+
+More Examples:
+
+// First 10 documents
+db.products.find()
+    .sort({ _id: 1 })
+    .limit(10);
+
+// Skip first 20 and return next 10
+db.products.find()
+    .sort({ _id: 1 })
+    .skip(20)
+    .limit(10);
+
+Follow-up Interview Questions:
+
+Q1. What happens if skip exceeds the total
+number of documents?
+
+MongoDB returns an empty result.
+
+Q2. What happens if limit is zero?
+
+limit(0) means no limit is applied.
+
+Q3. Is skip efficient for large datasets?
+
+Large skip values can reduce performance
+because MongoDB must advance past the
+skipped results.
+
+Cursor-based pagination is generally more
+efficient for deep pagination.
+
+
+==================================================
+10. PAGINATION
+==================================================
+
+Interview Definition:
+
+Pagination is a technique used to divide large
+datasets into smaller chunks instead of
+retrieving all records in a single request.
+
+It improves application performance, reduces
+memory consumption and network traffic,
+and provides a better user experience.
+
+Types of Pagination:
+
+1. Offset-based pagination.
+2. Cursor-based pagination.
+
+Offset-based Pagination:
+
+Uses skip and limit.
+Supports direct page navigation.
+Easy to implement.
+Can become slow for large offsets.
+Suitable for admin dashboard tables.
+
+Cursor-based Pagination:
+
+Uses the last retrieved value as a cursor.
+Supports next-page navigation.
+Requires cursor management.
+Efficient with suitable indexes.
+Suitable for infinite scrolling.
+
+Pagination Formula:
+
+skip = (page - 1) * limit;
+
+Example:
+
+page = 3
+limit = 10
+
+skip = (3 - 1) * 10
+skip = 20
+
+Returns records 21 to 30.
+
+Express.js + Mongoose Implementation:
+
+app.get("/products", async (req, res) => {
+
+    const page = Math.max(
+        1, parseInt(req.query.page) || 1
+    );
+
+    const limit = Math.min(
+        100,
+        Math.max(
+            1, parseInt(req.query.limit) || 10
+        )
+    );
+
+    const skip = (page - 1) * limit;
+
+    const products = await Product.find()
+        .sort({ _id: 1 })
+        .skip(skip)
+        .limit(limit);
+
+    const total = await Product.countDocuments();
+
+    res.json({
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+        data: products
+    });
+});
+
+Cursor-based Pagination:
+
+const filter = lastId
+    ? { _id: { $gt: lastId } }
+    : {};
+
+const products = await Product.find(filter)
+    .sort({ _id: 1 })
+    .limit(10);
+
+The client sends the last retrieved ID when
+requesting the next set of records.
+
+Real Project Use Cases:
+
+Offset-based pagination:
+
+Employee management dashboards.
+Product tables.
+Admin dashboards.
+
+Cursor-based pagination:
+
+Transaction feeds.
+Notifications.
+Social media feeds.
+Infinite scrolling.
+
+Follow-up Interview Questions:
+
+Q1. Which pagination is better for millions
+of records?
+
+Cursor-based pagination is generally better
+for sequential navigation through large
+datasets because it avoids large offsets.
+
+Q2. Can offset pagination return duplicate
+records?
+
+Yes. Concurrent insertions or deletions
+can shift record positions between requests.
+
+Q3. Why should we restrict the limit value?
+
+To prevent clients from requesting excessively
+large datasets and consuming unnecessary
+server resources.
+
+Q4. Can cursor pagination directly jump to
+page 100?
+
+Generally, no. Cursor pagination requires
+the appropriate cursor value.
+
+Offset pagination is more suitable for
+direct page navigation.
+
+
+==================================================
+11. REGULAR EXPRESSIONS
+==================================================
+
+Interview Definition:
+
+Regular expressions in MongoDB are used to
+perform pattern-based searches on string fields.
+
+They are commonly used to implement search
+functionality, partial matching and
+case-insensitive searches.
+
+Examples:
+
+// Contains mobile
+db.products.find({
+    name: { $regex: "mobile" }
+});
+
+// Case-insensitive search
+db.products.find({
+    name: {
+        $regex: "mobile",
+        $options: "i"
+    }
+});
+
+// Starts with Samsung
+db.products.find({
+    name: { $regex: "^Samsung" }
+});
+
+// Ends with Pro
+db.products.find({
+    name: { $regex: "Pro$" }
+});
+
+Patterns:
+
+^React - Starts with React.
+React$ - Ends with React.
+React  - Contains React.
+i      - Case-insensitive option.
+
+Real Project Use Case:
+
+Implement product search functionality
+in a React application.
+
+app.get("/products/search", async (req, res) => {
+
+    const search = String(req.query.search || "")
+        .slice(0, 100);
+
+    const escaped = search.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&"
+    );
+
+    const products = await Product.find({
+        name: {
+            $regex: escaped,
+            $options: "i"
+        }
+    }).limit(20);
+
+    res.json(products);
+});
+
+Follow-up Interview Questions:
+
+Q1. Does $regex use indexes?
+
+Case-sensitive prefix expressions such as
+^Samsung can efficiently use suitable indexes.
+
+Unanchored and case-insensitive searches
+are often less efficient.
+
+Q2. Why should we escape user input?
+
+To prevent user-provided special characters
+from being interpreted as unintended
+regular expression patterns.
+
+Q3. What is better for large-scale search?
+
+MongoDB Search or a dedicated search engine
+is generally more suitable for advanced
+full-text search, autocomplete and
+relevance ranking.
+
+
+==================================================
+12. countDocuments() VS estimatedDocumentCount()
+==================================================
+
+Interview Definition:
+
+countDocuments() returns the count of documents
+matching a specified query condition.
+
+estimatedDocumentCount() uses collection
+metadata to estimate the total number of
+documents in a collection.
+
+countDocuments():
+
+- Supports filtering.
+- Counts matching documents.
+- Can be more expensive.
+- Suitable for filtered pagination.
+
+estimatedDocumentCount():
+
+- Does not support filtering.
+- Uses collection metadata.
+- Generally faster.
+- Suitable for approximate dashboard totals.
+
+Examples:
+
+// Count all documents
+db.users.countDocuments({});
+
+// Count active users
+db.users.countDocuments({
+    isActive: true
+});
+
+// Estimated collection count
+db.users.estimatedDocumentCount();
+
+Mongoose Implementation:
+
+const activeUsers = await User.countDocuments({
+    isActive: true
+});
+
+const totalUsers =
+    await User.estimatedDocumentCount();
+
+Real Project Use Case:
+
+For employee pagination, use countDocuments()
+with the same filter used to retrieve employees.
+
+const filter = {
+    department: "IT",
+    isActive: true
+};
+
+const total = await Employee.countDocuments(filter);
+
+const employees = await Employee.find(filter)
+    .sort({ _id: 1 })
+    .skip(0)
+    .limit(10);
+
+Follow-up Interview Questions:
+
+Q1. Which method is faster?
+
+estimatedDocumentCount() is generally faster
+because it uses collection metadata.
+
+Q2. Can we pass a filter to
+estimatedDocumentCount()?
+
+No. It estimates the total collection count.
+
+Q3. Which method should we use for filtered
+pagination?
+
+countDocuments(), because pagination requires
+the number of documents matching the
+applied filters.
+
+
+==================================================
+13. distinct()
+==================================================
+
+Interview Definition:
+
+The distinct() method is used to retrieve
+unique values of a specified field across
+documents in a collection.
+
+It also supports filtering documents before
+retrieving unique values.
+
+Sample Data:
+
+[
+    {
+        name: "Mobile",
+        category: "electronics"
+    },
+    {
+        name: "Laptop",
+        category: "electronics"
+    },
+    {
+        name: "Shirt",
+        category: "clothing"
+    },
+    {
+        name: "Shoes",
+        category: "footwear"
+    }
+]
+
+Example:
+
+db.products.distinct("category");
+
+Output:
+
+["electronics", "clothing", "footwear"]
+
+Note: The result order is not guaranteed.
+
+With Filtering:
+
+db.products.distinct(
+    "category",
+    { isActive: true }
+);
+
+Mongoose Implementation:
+
+const categories = await Product.distinct(
+    "category",
+    { isActive: true }
+);
+
+Real Project Use Case:
+
+Dynamically populate category, department
+or location dropdowns in a React application.
+
+Follow-up Interview Questions:
+
+Q1. What is the difference between
+distinct() and $group?
+
+distinct() retrieves unique field values.
+
+$group can group documents and calculate
+counts, sums, averages and other aggregated
+results.
+
+Q2. Can distinct() use indexes?
+
+Yes. Appropriate indexes can improve
+distinct query performance.
+
+Q3. Does distinct() return complete documents?
+
+No. It returns an array of unique field values.
+
+
+==================================================
+14. NESTED DOCUMENTS AND DOT NOTATION
+==================================================
+
+Interview Definition:
+
+Nested documents are documents stored inside
+another MongoDB document.
+
+Dot notation is used to access, query and
+update fields within nested documents and
+arrays.
+
+Sample Document:
+
+{
+    name: "Sathish",
+    address: {
+        city: "Hyderabad",
+        state: "Telangana",
+        pincode: 500001
+    }
+}
+
+Query Nested Fields:
+
+db.users.find({
+    "address.city": "Hyderabad"
+});
+
+Update Nested Fields:
+
+db.users.updateOne(
+    { name: "Sathish" },
+    {
+        $set: {
+            "address.city": "Bangalore"
+        }
+    }
+);
+
+Important Difference:
+
+// Updates only city
+{
+    $set: {
+        "address.city": "Bangalore"
+    }
+}
+
+// Replaces complete address object
+{
+    $set: {
+        address: {
+            city: "Bangalore"
+        }
+    }
+}
+
+The second operation removes the existing
+state and pincode fields from the address
+object.
+
+Real Project Use Case:
+
+Update a customer's shipping address,
+employee contact information or user
+preferences without replacing unrelated fields.
+
+Follow-up Interview Questions:
+
+Q1. Can we create indexes on nested fields?
+
+Yes.
+
+db.users.createIndex({
+    "address.city": 1
+});
+
+Q2. Can dot notation access array elements?
+
+Yes.
+
+db.users.find({
+    "skills.0": "React"
+});
+
+Q3. What is the maximum BSON document size?
+
+16 MiB per document.
+
+
+==================================================
+15. EMBEDDING VS REFERENCING
+==================================================
+
+Interview Definition:
+
+Embedding stores related data directly
+inside the same MongoDB document.
+
+Referencing stores related data in separate
+documents and connects them using identifiers
+such as ObjectId.
+
+The choice depends on data access patterns,
+relationship size, update frequency and
+consistency requirements.
+
+Embedding Example:
+
+{
+    name: "Sathish",
+    address: {
+        city: "Hyderabad",
+        state: "Telangana"
+    }
+}
+
+Mongoose Schema:
+
+const userSchema = new mongoose.Schema({
+    name: String,
+    address: {
+        city: String,
+        state: String,
+        pincode: Number
+    }
+});
+
+Referencing Example:
+
+Users Collection:
+
+{
+    _id: 101,
+    name: "Sathish",
+    addressId: 501
+}
+
+Addresses Collection:
+
+{
+    _id: 501,
+    city: "Hyderabad",
+    state: "Telangana"
+}
+
+Mongoose Schema:
+
+const userSchema = new mongoose.Schema({
+    name: String,
+    addressId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Address"
+    }
+});
+
+Retrieve Referenced Data:
+
+const user = await User.findById(userId)
+    .populate("addressId");
+
+Differences:
+
+Embedding:
+
+- Related data stored in the same document.
+- Usually requires one document read.
+- Suitable for bounded related data.
+- Can duplicate data.
+- Supports single-document atomic updates.
+
+Referencing:
+
+- Related data stored in separate documents.
+- May require additional queries or $lookup.
+- Suitable for large relationships.
+- Reduces duplication.
+- May require transactions for related updates.
+
+Real Project Use Case:
+
+Embed a customer's shipping address snapshot
+inside an order.
+
+Reference the customer ID because customer
+details are managed independently.
+
+Follow-up Interview Questions:
+
+Q1. When should we use embedding?
+
+When related data is frequently accessed
+together, belongs to the parent document
+and has a bounded size.
+
+Q2. When should we use referencing?
+
+When related data grows independently,
+is shared across multiple documents or
+is frequently updated separately.
+
+Q3. What is populate()?
+
+populate() is a Mongoose feature used to
+replace referenced IDs with corresponding
+documents by retrieving related data.
+
+Q4. What is the difference between
+populate() and $lookup?
+
+populate() is a Mongoose-level feature,
+whereas $lookup is a MongoDB aggregation
+stage that joins related collection data
+on the database server.
+
+
+==================================================
+16. NORMALIZATION VS DENORMALIZATION
+==================================================
+
+Interview Definition:
+
+Normalization is the process of organizing
+data into separate related collections
+to reduce duplication and improve consistency.
+
+Denormalization is the process of intentionally
+storing related or duplicate data together
+to improve read performance and reduce
+the need for joins.
+
+Normalized Example:
+
+Users Collection:
+
+{
+    _id: 101,
+    name: "Sathish",
+    email: "user@example.com"
+}
+
+Orders Collection:
+
+{
+    _id: 501,
+    userId: 101,
+    amount: 25000
+}
+
+Denormalized Example:
+
+{
+    _id: 501,
+    userId: 101,
+    customerName: "Sathish",
+    customerEmail: "user@example.com",
+    amount: 25000
+}
+
+Differences:
+
+Normalization:
+
+- Reduces data duplication.
+- Easier consistency management.
+- Additional reads may be required.
+- Suitable for frequently updated data.
+
+Denormalization:
+
+- Intentionally duplicates data.
+- May require synchronization.
+- Faster reads for common access patterns.
+- Suitable for read-heavy applications.
+
+Real Project Use Case:
+
+In an order management system, store the
+product ID as a reference but also store
+the product name and purchase price
+inside the order.
+
+{
+    productId: 101,
+    productName: "Samsung Mobile",
+    purchasePrice: 25000,
+    quantity: 2
+}
+
+Even if the product price changes later,
+the original order must retain its
+purchase price.
+
+Follow-up Interview Questions:
+
+Q1. Is MongoDB always denormalized?
+
+No. MongoDB supports both normalized
+and denormalized schema designs.
+
+Q2. What is the disadvantage of denormalization?
+
+Duplicate data can become inconsistent
+if fields representing current data
+are not synchronized properly.
+
+Q3. Can we use both approaches in the
+same application?
+
+Yes. Most practical MongoDB applications
+use a combination based on their read
+and write patterns.
+
+
+==================================================
+17. ONE-TO-ONE RELATIONSHIP
+==================================================
+
+Interview Definition:
+
+A one-to-one relationship exists when one
+document is associated with a maximum
+of one related document.
+
+Example:
+
+One User -> One Profile
+
+Using Embedding:
+
+const userSchema = new mongoose.Schema({
+    name: String,
+    email: String,
+    profile: {
+        phone: String,
+        address: String,
+        dateOfBirth: Date
+    }
+});
+
+Using Referencing:
+
+const profileSchema = new mongoose.Schema({
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+        unique: true
+    },
+    phone: String,
+    address: String
+});
+
+Retrieve Profile:
+
+const profile = await Profile.findOne({
+    userId: userId
+}).populate("userId");
+
+Real Project Use Case:
+
+An employee management application where
+each employee has one personal profile.
+
+Follow-up Interview Questions:
+
+Q1. How do you enforce a one-to-one
+relationship?
+
+Use a unique index on the reference field
+in the related collection.
+
+This ensures that multiple profiles cannot
+reference the same user.
+
+The application must separately ensure that
+the referenced user exists.
+
+Q2. Which is better, embedding or referencing?
+
+Embedding is suitable for small profile
+data accessed with the user.
+
+Referencing is suitable when profile data
+is managed separately.
+
+
+==================================================
+18. ONE-TO-MANY RELATIONSHIP
+==================================================
+
+Interview Definition:
+
+A one-to-many relationship exists when
+one parent document is associated with
+multiple related documents.
+
+For example, one customer can place
+multiple orders, but each order belongs
+to one customer.
+
+Relationship:
+
+Customer
+    |
+    |--- Order 1
+    |--- Order 2
+    |--- Order 3
+
+Mongoose Implementation:
+
+User Model:
+
+const userSchema = new mongoose.Schema({
+    name: String,
+    email: String
+});
+
+Order Model:
+
+const orderSchema = new mongoose.Schema({
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+        index: true
+    },
+    amount: Number,
+    status: String
+});
+
+Retrieve All Orders Belonging to a User:
+
+const orders = await Order.find({
+    userId: userId
+});
+
+Retrieve Orders with Customer Details:
+
+const orders = await Order.find({
+    userId: userId
+}).populate("userId", "name email");
+
+Real Project Use Cases:
+
+Customer -> Multiple Orders
+Department -> Multiple Employees
+Product -> Multiple Reviews
+User -> Multiple Notifications
+
+Follow-up Interview Questions:
+
+Q1. Where should we store the reference
+in a one-to-many relationship?
+
+For large or unbounded relationships,
+generally store the parent ID in each
+child document.
+
+Q2. Can we embed all orders inside a
+user document?
+
+Technically yes, but continuously growing
+arrays can create performance problems
+and eventually reach MongoDB's document
+size limit of 16 MiB.
+
+Q3. Why create an index on userId?
+
+To efficiently retrieve all orders
+associated with a particular user.
+
+
+==================================================
+19. MANY-TO-MANY RELATIONSHIP
+==================================================
+
+Interview Definition:
+
+A many-to-many relationship exists when
+multiple documents in one collection
+can be associated with multiple documents
+in another collection.
+
+For example, one student can enroll in
+multiple courses, and one course can
+contain multiple students.
+
+Relationship:
+
+Student 1 -> React, Node.js
+Student 2 -> React, MongoDB
+Student 3 -> Node.js, MongoDB
+
+Approach 1 - Array of References:
+
+const studentSchema = new mongoose.Schema({
+    name: String,
+    courses: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Course"
+    }]
+});
+
+Retrieve Student with Courses:
+
+const student = await Student.findById(studentId)
+    .populate("courses");
+
+This approach is suitable when the
+relationship size is reasonably bounded.
+
+Approach 2 - Separate Relationship Collection:
+
+Students Collection
+Courses Collection
+Enrollments Collection
+
+const enrollmentSchema = new mongoose.Schema({
+    studentId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Student",
+        required: true
+    },
+    courseId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Course",
+        required: true
+    },
+    enrolledAt: {
+        type: Date,
+        default: Date.now
+    },
+    status: String
+});
+
+Prevent Duplicate Enrollments:
+
+enrollmentSchema.index(
+    { studentId: 1, courseId: 1 },
+    { unique: true }
+);
+
+Retrieve Courses Belonging to a Student:
+
+const courses = await Enrollment.find({
+    studentId: studentId
+}).populate("courseId");
+
+Retrieve Students Belonging to a Course:
+
+const students = await Enrollment.find({
+    courseId: courseId
+}).populate("studentId");
+
+For efficient reverse lookups, create
+an additional index on courseId.
+
+Real Project Use Cases:
+
+Students <-> Courses
+Users <-> Roles
+Employees <-> Projects
+Products <-> Categories
+
+Follow-up Interview Questions:
+
+Q1. Why use a separate relationship collection?
+
+It handles large relationships more
+effectively and allows us to store
+additional relationship-specific information
+such as enrollment date, status and permissions.
+
+Q2. How do we prevent duplicate relationships?
+
+Use a compound unique index on both
+reference fields.
+
+Q3. Does MongoDB automatically enforce
+foreign key relationships?
+
+No. Referential integrity must generally
+be managed through application logic
+and, where required, transactions.
+
+
+==================================================
+20. SCHEMA VALIDATION
+==================================================
+
+Interview Definition:
+
+Schema validation is used to enforce rules
+on document structure, required fields,
+data types and allowed values before
+storing or updating documents.
+
+Although MongoDB supports a flexible
+document schema, validation helps maintain
+data integrity and consistency.
+
+Validation Layers:
+
+React Client
+    |
+    | Frontend validation
+    |
+Express API
+    |
+    | Joi / Zod request validation
+    |
+Mongoose
+    |
+    | Application-level schema validation
+    |
+MongoDB
+    |
+    | Database-level schema validation
+
+Mongoose Schema Validation:
+
+const userSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true,
+        minlength: 3,
+        trim: true
+    },
+    email: {
+        type: String,
+        required: true,
+        unique: true
+    },
+    age: {
+        type: Number,
+        min: 18,
+        max: 60
+    },
+    role: {
+        type: String,
+        enum: ["admin", "employee"],
+        default: "employee"
+    }
+}, {
+    timestamps: true
+});
+
+Common Mongoose Validation Options:
+
+required  - Field must be present.
+min       - Minimum numeric value.
+max       - Maximum numeric value.
+minlength - Minimum string length.
+maxlength - Maximum string length.
+enum      - Allowed values.
+match     - Regular expression validation.
+validate  - Custom validation.
+
+Custom Validation:
+
+phone: {
+    type: String,
+    validate: {
+        validator: function(value) {
+            return /^[0-9]{10}$/.test(value);
+        },
+        message: "Invalid phone number"
+    }
+}
+
+MongoDB Database-Level Validation:
+
+db.createCollection("employees", {
+    validator: {
+        $jsonSchema: {
+            bsonType: "object",
+            required: ["name", "email"],
+            properties: {
+                name: {
+                    bsonType: "string"
+                },
+                email: {
+                    bsonType: "string"
+                },
+                age: {
+                    bsonType: "int",
+                    minimum: 18
+                }
+            }
+        }
+    },
+    validationLevel: "strict",
+    validationAction: "error"
+});
+
+Real Project Use Case:
+
+Prevent invalid employee ages, missing
+emails, unsupported roles and incorrect
+data types from entering the database.
+
+Follow-up Interview Questions:
+
+Q1. Is unique: true a Mongoose validator?
+
+No. It is a helper for defining a MongoDB
+unique index.
+
+Duplicate values are rejected by the
+database with a duplicate key error,
+commonly E11000.
+
+Q2. Does Mongoose validate update operations
+automatically?
+
+Update validators are generally disabled
+by default.
+
+Enable them using runValidators: true.
+
+await User.findByIdAndUpdate(
+    userId,
+    { $set: { age: 25 } },
+    {
+        new: true,
+        runValidators: true
+    }
+);
+
+Update validators have limitations.
+
+They generally validate only updated
+paths and supported update operators.
+
+Q3. What is the difference between MongoDB
+and Mongoose validation?
+
+MongoDB validation is enforced at the
+database level.
+
+Mongoose validation is enforced through
+the application when its validation
+mechanisms are triggered.
+
+Q4. Why use both Joi and Mongoose validation?
+
+Joi validates incoming API requests,
+whereas Mongoose validates model data.
+
+They protect different layers of the
+application.
+
+Q5. Is frontend validation enough?
+
+No. Users can bypass frontend validation
+using Postman or direct API requests.
+
+Backend validation is necessary.
+
+
+==================================================
+21. SOFT DELETE VS HARD DELETE
+==================================================
+
+Interview Definition:
+
+Soft delete is a technique where a document
+is marked as deleted without physically
+removing it from the database.
+
+Hard delete permanently removes the
+document from the database.
+
+Soft deletion is commonly used when
+applications require data recovery,
+audit history or historical records.
+
+Differences:
+
+Soft Delete:
+
+- Marks a document as deleted.
+- Data can be restored.
+- Retains historical data.
+- Requires additional query filters.
+- Consumes storage.
+
+Hard Delete:
+
+- Physically removes a document.
+- Cannot normally be restored without backups.
+- Removes the stored record.
+- No additional deletion filters.
+- Reduces stored data.
+
+Mongoose Schema:
+
+const employeeSchema = new mongoose.Schema({
+    name: String,
+    email: String,
+    isDeleted: {
+        type: Boolean,
+        default: false
+    },
+    deletedAt: {
+        type: Date,
+        default: null
+    }
+}, {
+    timestamps: true
+});
+
+Soft Delete Implementation:
+
+await Employee.findByIdAndUpdate(
+    employeeId,
+    {
+        $set: {
+            isDeleted: true,
+            deletedAt: new Date()
+        }
+    }
+);
+
+Retrieve Active Records:
+
+const employees = await Employee.find({
+    isDeleted: false
+});
+
+Retrieve Deleted Records:
+
+const employees = await Employee.find({
+    isDeleted: true
+});
+
+Restore Deleted Records:
+
+await Employee.findByIdAndUpdate(
+    employeeId,
+    {
+        $set: {
+            isDeleted: false,
+            deletedAt: null
+        }
+    }
+);
+
+Hard Delete Implementation:
+
+await Employee.findByIdAndDelete(employeeId);
+
+Real Project Use Case:
+
+In an employee management application,
+when an employee is removed, their record
+may need to be retained for historical
+reports and audit purposes.
+
+Instead of permanently deleting the
+record, we mark it as deleted.
+
+Follow-up Interview Questions:
+
+Q1. What are the disadvantages of soft delete?
+
+It increases storage usage, requires
+additional filtering and can create
+unique index conflicts.
+
+Q2. What happens if a deleted user registers
+again with the same email?
+
+A normal unique index may prevent
+registration because the deleted record
+still exists.
+
+We can use a partial unique index if the
+business requirements allow email reuse.
+
+userSchema.index(
+    { email: 1 },
+    {
+        unique: true,
+        partialFilterExpression: {
+            isDeleted: false
+        }
+    }
+);
+
+This should replace a normal unique email
+index, not coexist with one that prevents
+email reuse.
+
+Q3. Can we automatically remove soft-deleted
+records after 30 days?
+
+Yes. We can use a TTL index on deletedAt.
+
+db.employees.createIndex(
+    { deletedAt: 1 },
+    { expireAfterSeconds: 2592000 }
+);
+
+Active records should have a null or missing
+deletedAt field.
+
+TTL deletion is asynchronous and is not
+guaranteed to occur at the exact expiration
+time.
+
+Q4. Which deletion method is better?
+
+It depends on business requirements,
+data retention policies, privacy obligations
+and whether data recovery is necessary.
+
+Q5. Can we implement soft delete using
+Mongoose middleware?
+
+Yes. We can use query middleware to
+automatically exclude deleted documents
+from normal find operations.
+
+However, aggregation, count, update and
+other operations must also be considered
+to avoid accidentally accessing deleted
+records.
+

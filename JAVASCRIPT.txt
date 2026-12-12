@@ -492,7 +492,7 @@ console.log(multiply(5, 2)); // 10
 
 Arrow function: 
 
-n arrow function is a concise way of defining a function introduced in ES6. 
+AN arrow function is a concise way of defining a function introduced in ES6. 
 It does not have its own this or arguments binding and inherits them from its enclosing lexical scope.
 
 function add(a, b) {

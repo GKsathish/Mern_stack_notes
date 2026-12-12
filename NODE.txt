@@ -404,11 +404,11 @@ Each child process has its own memory space and execution environment. Parent an
 
 child process has four methods 
 
-Method	Purpose
-spawn()	Executes a command in a new process with streaming output
-exec()	Executes a command using a shell and buffers output
-execFile()	Executes an executable directly without a shell by default
-fork()	Creates another Node.js process with IPC communication
+Method	      Purpose
+exec()	      Executes shell commands and returns buffered output.
+execFile()	  Executes an executable file directly without a shell by default.
+spawn()      	Starts a process and handles output through streams.
+fork()	       Creates a separate Node.js process with IPC communication.
 
 parent.js
 const { fork } = require("child_process");
