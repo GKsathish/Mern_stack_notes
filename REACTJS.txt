@@ -984,7 +984,8 @@ Custom hooks reuse stateful logic across components. Each caller receives indepe
 2. useReducer
 
 Definition:
-useReducer is an alternative to useState for managing complex state logic using actions and a reducer function.
+useReducer is a built-in React Hook used to manage component state using a reducer function.
+ It is particularly useful when state logic is complex, contains multiple related values, or when state transitions depend on different actions and previous state.
 
 Example:
 const [state, dispatch] = useReducer(reducer, { count: 0 });
@@ -1147,14 +1148,20 @@ useContext provides global-ish data without prop drilling. It is best for low-fr
 4. useId, useTransition AND useDeferredValue
 
 useId:
-Generates unique IDs for accessibility and form labels.
+useId is a built-in React Hook used to generate unique and stable IDs that remain consistent across component re-renders. 
+It is mainly used to improve accessibility by associating HTML elements, such as labels with input fields, and helps maintain consistent IDs between server-side rendering and client-side hydration.
 
 const id = useId();
 <label htmlFor={id}>Email</label>
 <input id={id} />
 
 useTransition:
+useTransition is a built-in React Hook used to mark state updates as non-urgent. It allows React to prioritize urgent updates, such as typing and button clicks, over expensive rendering operations. 
+It also provides an isPending flag to track the progress of a transition and display loading indicators when required.
+
 Technical definition: A React Hook that lets you mark a state update as a non-urgent transition, so urgent updates (typing, clicking) stay responsive while React renders the heavy update in the background.
+
+Real-time use case: Switching tabs, filtering large datasets and rendering complex dashboards.
 
 import { useState, useTransition } from "react";
 
@@ -1193,11 +1200,15 @@ Real-project use case: A large search result list should not make typing feel un
 
 Important: useTransition does not make an expensive calculation inherently faster or debounce network requests. It allows React to prioritize rendering work.
 
+Real-time use case: Switching tabs, filtering large datasets and rendering complex dashboards.
 Follow-up: Can a controlled text input's own state update be placed inside a transition?
 Generally, no. The state update controlling the input value must remain urgent; transition updates are for non-urgent work.
 
 useDeferredValue:
-Technical definition: useDeferredValue lets React defer updating a value used by part of the UI, allowing more urgent updates to render first.
+
+useDeferredValue is a built-in React Hook used to improve application performance by allowing expensive components to continue rendering with a previous value while React prepares the latest value in the background.
+ This helps keep user interactions smooth and responsive, especially when working with large datasets, search results and filtering operations.
+
 Technical definition: A React Hook that lets you defer updating a value used by part of the UI. React first re-renders with the old value, then re-renders in the background with the new value.
 
 import { useDeferredValue, useMemo, useState } from "react";

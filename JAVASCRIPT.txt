@@ -1455,7 +1455,9 @@ The recursion may continue until the call stack limit is exceeded.
 
 5.2 What is the rest operator?
 
-The rest syntax collects remaining values into an array or object.
+Rest syntax collects multiple remaining values into a single array or collects remaining own enumerable properties into a new object.
+ It is commonly used in variable-length function arguments, destructuring and reusable functions.
+ 
 The rest parameter (...) allows a function to accept any number of arguments and collect them into a single array, making functions more flexible and dynamic.
 
 
@@ -1498,7 +1500,8 @@ console.log(profileData); // Output: { id: 101, email: "coder@example.com", role
 
 5.3 What is the spread operator?
 
-Spread syntax expands iterable values or enumerable object properties into another expression.
+The spread operator is an ES6 syntax that expands iterable elements into individual elements or copies an object's own enumerable properties into another object. 
+It is commonly used for copying, merging, passing function arguments and performing immutable state updates.
 
 The JavaScript spread operator (...) allows you to expand or "unpack" an iterable (like an array, object, or string) into individual elements. Introduced in ES6, it provides a clean, concise syntax for copying, merging, and passing data structures.
 
