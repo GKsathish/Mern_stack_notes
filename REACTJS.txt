@@ -1887,6 +1887,7 @@ export const fetchUsers = createAsyncThunk(
     return await response.json();
   }
 );
+
 const userSlice = createSlice({
   name: "users",
 

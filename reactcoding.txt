@@ -1226,6 +1226,81 @@ export const ToastProvider = ({ children }) => {
 25. Like button with optimistic update
 ======================================
 
+
+import {
+    useState,
+    useOptimistic,
+    useTransition
+} from "react";
+
+function LikeButton() {
+    const [state, setState] = useState({
+        likes: 10,
+        liked: false
+    });
+
+    const [isPending, startTransition] = useTransition();
+
+    const [optimisticState, addOptimistic] = useOptimistic(
+        state,
+        (currentState, newLiked) => ({
+            liked: newLiked,
+            likes: currentState.likes + (newLiked ? 1 : -1)
+        })
+    );
+
+    const handleLike = () => {
+        const newLiked = !optimisticState.liked;
+
+        startTransition(async () => {
+            // Optimistic update
+            addOptimistic(newLiked);
+
+            try {
+                const response = await fetch(
+                    "https://api.example.com/like",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            liked: newLiked
+                        })
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Like request failed");
+                }
+
+                // Update actual state after success
+                startTransition(() => {
+                    setState(prev => ({
+                        liked: newLiked,
+                        likes: prev.likes + (newLiked ? 1 : -1)
+                    }));
+                });
+
+            } catch (error) {
+                // Optimistic state automatically reverts
+                alert("Could not update like");
+            }
+        });
+    };
+
+    return (
+        <button onClick={handleLike} disabled={isPending}>
+            {optimisticState.liked ? "❤️ Liked" : "🤍 Like"}
+            ({optimisticState.likes})
+        </button>
+    );
+}
+
+export default LikeButton;
+
+manual:
+
 import { useState } from "react";
 
 function LikeButton() {
