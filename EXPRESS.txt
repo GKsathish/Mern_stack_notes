@@ -3011,3 +3011,1776 @@ The service layer separates business logic from HTTP request and response handli
 Follow-up: Can we write database queries directly inside the controller?
 Yes, we can for small applications. However, for large applications, separating business logic into services improves maintainability and testability.
 
+
+# 4. ERROR HANDLING – EXPRESS.JS
+
+4+ Years MERN Stack Developer Interview Preparation
+
+==================================================
+
+## 1. How do you handle errors in Express.js?
+
+**Interview definition:**
+
+Error handling in Express.js is the process of catching, processing and responding to errors that occur during the request-response lifecycle.
+
+Express provides built-in error handling and allows developers to implement centralized error-handling middleware using next(error).
+
+**Error-handling techniques:**
+
+- try...catch
+- next(error)
+- Global error-handling middleware
+- Custom error classes
+- Async error wrappers
+- Promise rejection handling
+
+**Example:**
+
+```javascript
+app.get("/users/:id", async (req, res, next) => {
+    try {
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        res.json(user);
+
+    } catch (error) {
+        next(error);
+    }
+});
+```
+
+**Global error handler:**
+
+```javascript
+app.use((err, req, res, next) => {
+    res.status(500).json({
+        message: "Internal Server Error"
+    });
+});
+```
+
+**Real-time use case:**
+
+In an employee management application, errors may occur because of invalid employee IDs, database failures, duplicate emails or unauthorized access.
+
+Instead of writing separate error-handling logic in every controller, we forward errors to centralized middleware.
+
+**Follow-up: What is the difference between next() and next(error)?**
+
+next(): Continues normal middleware execution.
+
+next(error): Skips normal middleware and forwards the error to error-handling middleware.
+
+**Follow-up: Does Express automatically catch synchronous errors?**
+
+Yes. Express automatically catches synchronous exceptions thrown inside route handlers and middleware.
+
+```javascript
+app.get("/users", (req, res) => {
+    throw new Error("Something went wrong");
+});
+```
+
+**Follow-up: What are operational errors and programmer errors?**
+
+Operational errors are expected runtime failures.
+
+Examples:
+
+- User not found
+- Invalid input
+- Database timeout
+- Network failure
+
+Programmer errors are bugs caused by incorrect application code.
+
+Examples:
+
+- Accessing undefined properties
+- Incorrect application logic
+- ReferenceError
+- TypeError caused by a programming mistake
+
+Operational errors should be handled gracefully. Programmer errors should be logged, investigated and fixed.
+
+==================================================
+
+## 2. What is global error-handling middleware?
+
+**Interview definition:**
+
+Global error-handling middleware is a centralized Express middleware that handles errors forwarded from routes, controllers and other middleware and returns consistent error responses to the client.
+
+It accepts four parameters: err, req, res and next.
+
+**Syntax:**
+
+```javascript
+app.use((err, req, res, next) => {
+    // Handle error
+});
+```
+
+**Example:**
+
+```javascript
+const errorHandler = (err, req, res, next) => {
+
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    const statusCode = err.statusCode || 500;
+
+    res.status(statusCode).json({
+        success: false,
+        message: statusCode === 500
+            ? "Internal Server Error"
+            : err.message
+    });
+};
+
+module.exports = errorHandler;
+```
+
+**Register middleware:**
+
+```javascript
+app.use(express.json());
+
+app.use("/api/users", userRoutes);
+
+app.use("/api/products", productRoutes);
+
+app.use(errorHandler);
+```
+
+**Execution flow:**
+
+```text
+Client Request
+      |
+      v
+Route
+      |
+      v
+Controller
+      |
+      v
+Service
+      |
+      v
+Error Occurs
+      |
+      v
+next(error)
+      |
+      v
+Global Error Middleware
+      |
+      v
+Error Response
+```
+
+**Real-time use case:**
+
+In an e-commerce application, users, products, orders and payments modules can use the same global error handler.
+
+**Follow-up: Why does error middleware have four parameters?**
+
+Express identifies error-handling middleware based on its four-parameter signature.
+
+```javascript
+(err, req, res, next)
+```
+
+Normal middleware has three parameters.
+
+```javascript
+(req, res, next)
+```
+
+**Follow-up: What happens if we remove the next parameter?**
+
+Express will not recognize it as standard error-handling middleware.
+
+**Follow-up: Why should global error middleware be registered after routes?**
+
+Express executes middleware in registration order. Error middleware must be registered after the routes whose errors it needs to handle.
+
+**Follow-up: Can we have multiple error-handling middleware functions?**
+
+Yes.
+
+```javascript
+app.use(errorLogger);
+app.use(databaseErrorHandler);
+app.use(globalErrorHandler);
+```
+
+One middleware can log errors, another can transform database errors, and the final middleware can send the response.
+
+**Follow-up: What happens if we don't implement global error middleware?**
+
+Express uses its built-in default error handler. Custom middleware provides better control over response formatting, logging and security.
+
+==================================================
+
+## 3. How do you handle asynchronous errors?
+
+**Interview definition:**
+
+Asynchronous errors occur during asynchronous operations such as database queries, API calls, file operations and Promise execution.
+
+We handle asynchronous errors using try...catch, Promise.catch(), async wrappers or Express 5's automatic Promise rejection handling.
+
+**Method 1: Using try...catch**
+
+```javascript
+app.get("/users", async (req, res, next) => {
+    try {
+        const users = await User.find();
+
+        res.json(users);
+
+    } catch (error) {
+        next(error);
+    }
+});
+```
+
+**Method 2: Using Promise.catch()**
+
+```javascript
+app.get("/users", (req, res, next) => {
+    User.find()
+        .then(users => {
+            res.json(users);
+        })
+        .catch(next);
+});
+```
+
+**Method 3: Using reusable async wrapper**
+
+```javascript
+const asyncHandler = (fn) => {
+    return (req, res, next) => {
+        return Promise.resolve(
+            fn(req, res, next)
+        ).catch(next);
+    };
+};
+```
+
+Usage:
+
+```javascript
+app.get("/users", asyncHandler(async (req, res) => {
+    const users = await User.find();
+
+    res.json(users);
+}));
+```
+
+**Real-time use case:**
+
+If MongoDB becomes unavailable while fetching employee records, the database Promise rejects.
+
+The error is forwarded to global error middleware, which logs the failure and returns an appropriate HTTP response.
+
+**Follow-up: Can try...catch handle Promise rejections without await?**
+
+No, an ordinary try...catch block cannot automatically catch a Promise rejection that is not awaited.
+
+Incorrect:
+
+```javascript
+try {
+    Promise.reject(new Error("Failed"));
+} catch (error) {
+    console.log(error);
+}
+```
+
+Correct, inside an async function:
+
+```javascript
+try {
+    await Promise.reject(new Error("Failed"));
+} catch (error) {
+    console.log(error.message);
+}
+```
+
+**Follow-up: Can try...catch catch errors inside setTimeout()?**
+
+An outer try...catch cannot catch an exception thrown later inside a timer callback.
+
+Correct approach:
+
+```javascript
+app.get("/test", (req, res, next) => {
+    setTimeout(() => {
+        try {
+            throw new Error("Failed");
+        } catch (error) {
+            next(error);
+        }
+    }, 1000);
+});
+```
+
+**Follow-up: What is an unhandled Promise rejection?**
+
+An unhandled Promise rejection occurs when a Promise rejects without an appropriate rejection handler.
+
+```javascript
+Promise.reject(new Error("Database failed"));
+```
+
+Depending on Node.js configuration, it can terminate the process.
+
+**Follow-up: Is process.on("unhandledRejection") a replacement for Express error middleware?**
+
+No.
+
+Express error middleware handles request-level errors.
+
+Process-level error handlers are used for unexpected process failures, logging and coordinating graceful shutdown.
+
+==================================================
+
+## 4. How does async error handling differ between Express 4 and Express 5?
+
+**Interview definition:**
+
+Express 4 does not automatically forward rejected Promises from asynchronous route handlers to error-handling middleware.
+
+Developers must explicitly use try...catch, Promise.catch(next) or an async wrapper.
+
+Express 5 automatically forwards rejected Promises and exceptions from Promise-returning route handlers and middleware to the error handler.
+
+**Express 4 example:**
+
+```javascript
+app.get("/users", async (req, res, next) => {
+    try {
+        const users = await User.find();
+
+        res.json(users);
+
+    } catch (error) {
+        next(error);
+    }
+});
+```
+
+**Express 5 example:**
+
+```javascript
+app.get("/users", async (req, res) => {
+    const users = await User.find();
+
+    res.json(users);
+});
+```
+
+If User.find() rejects, Express 5 automatically forwards the error to global error middleware.
+
+**Differences:**
+
+Express 4:
+
+- Automatically catches synchronous exceptions.
+- Requires manual Promise rejection handling.
+- Commonly uses async wrappers.
+- Requires manual callback error handling.
+
+Express 5:
+
+- Automatically catches synchronous exceptions.
+- Automatically forwards returned Promise rejections.
+- Async wrappers are generally unnecessary.
+- Still requires manual callback error handling.
+
+**Follow-up: Do we still need try...catch in Express 5?**
+
+Yes, when we need additional error recovery, cleanup, transaction rollback or error transformation.
+
+```javascript
+app.post("/orders", async (req, res) => {
+    try {
+        const order = await createOrder(req.body);
+
+        res.status(201).json(order);
+
+    } catch (error) {
+        console.error("Order creation failed");
+
+        throw error;
+    }
+});
+```
+
+**Follow-up: Does Express 5 automatically catch every asynchronous error?**
+
+No. It automatically handles errors from Promises returned by route handlers and middleware.
+
+Detached asynchronous operations, timers, callbacks and background jobs require appropriate error handling.
+
+**Follow-up: What happens if we don't await or return a Promise?**
+
+```javascript
+app.get("/users", async (req, res) => {
+    fetchUsers();
+
+    res.send("Success");
+});
+```
+
+If fetchUsers() rejects, Express may not receive the error.
+
+Correct:
+
+```javascript
+app.get("/users", async (req, res) => {
+    const users = await fetchUsers();
+
+    res.json(users);
+});
+```
+
+**Follow-up: Does Express 5 automatically send a successful response when a Promise resolves?**
+
+No. We must explicitly send a response using res.json(), res.send(), res.end() or another appropriate response method.
+
+==================================================
+
+## 5. How do you create custom error classes?
+
+**Interview definition:**
+
+Custom error classes extend JavaScript's built-in Error class to provide application-specific information such as HTTP status codes, error codes and operational error indicators.
+
+They help standardize error handling across an application.
+
+**Example: AppError.js**
+
+```javascript
+class AppError extends Error {
+
+    constructor(message, statusCode) {
+        super(message);
+
+        this.name = this.constructor.name;
+        this.statusCode = statusCode;
+        this.isOperational = true;
+
+        Error.captureStackTrace(
+            this,
+            this.constructor
+        );
+    }
+}
+
+module.exports = AppError;
+```
+
+**Usage:**
+
+```javascript
+const AppError = require("./utils/AppError");
+
+app.get("/users/:id", async (req, res, next) => {
+    try {
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            throw new AppError("User not found", 404);
+        }
+
+        res.json(user);
+
+    } catch (error) {
+        next(error);
+    }
+});
+```
+
+**Global error handler:**
+
+```javascript
+app.use((err, req, res, next) => {
+
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    res.status(err.statusCode || 500).json({
+        success: false,
+        message: err.isOperational
+            ? err.message
+            : "Internal Server Error"
+    });
+});
+```
+
+**Response:**
+
+```json
+{
+    "success": false,
+    "message": "User not found"
+}
+```
+
+**Creating specific error classes:**
+
+```javascript
+class NotFoundError extends AppError {
+    constructor(message = "Resource not found") {
+        super(message, 404);
+    }
+}
+
+class ValidationError extends AppError {
+    constructor(message = "Invalid input") {
+        super(message, 400);
+    }
+}
+
+class UnauthorizedError extends AppError {
+    constructor(message = "Authentication required") {
+        super(message, 401);
+    }
+}
+
+class ForbiddenError extends AppError {
+    constructor(message = "Access denied") {
+        super(message, 403);
+    }
+}
+
+class ConflictError extends AppError {
+    constructor(message = "Resource already exists") {
+        super(message, 409);
+    }
+}
+```
+
+**Usage:**
+
+```javascript
+if (!user) {
+    throw new NotFoundError("Employee not found");
+}
+```
+
+**Real-time use case:**
+
+In an employee management application, custom errors can represent missing employees, duplicate email addresses, invalid access tokens and insufficient permissions.
+
+**Follow-up: Why do we use super(message)?**
+
+super(message) calls the parent Error class constructor and initializes the error message.
+
+In a derived class, super() must be called before accessing this.
+
+**Follow-up: What is Error.captureStackTrace()?**
+
+It is a V8-specific method used to capture stack trace information and optionally exclude unnecessary constructor frames.
+
+**Follow-up: What is isOperational?**
+
+It is a custom property used to identify expected application errors.
+
+```javascript
+this.isOperational = true;
+```
+
+It is not a built-in JavaScript or Express property.
+
+**Follow-up: What is the difference between Error and AppError?**
+
+Error:
+
+- Built-in JavaScript class.
+- Contains message and stack.
+- Does not contain an HTTP status code by default.
+
+AppError:
+
+- Custom application error class.
+- Contains message, stack and custom properties.
+- Can contain HTTP status codes.
+- Used for application-specific errors.
+
+**Follow-up: What is the difference between throw new Error() and next(error)?**
+
+throw new Error() throws an exception and interrupts normal execution.
+
+next(error) forwards an error to Express error middleware but does not automatically stop execution of the current function.
+
+```javascript
+return next(new AppError("Invalid input", 400));
+```
+
+==================================================
+
+## 6. How do you handle 404 errors?
+
+**Interview definition:**
+
+A 404 Not Found error occurs when the requested API endpoint or resource does not exist.
+
+In Express, we handle unmatched routes using fallback middleware registered after all valid routes and before global error-handling middleware.
+
+**Example 1: Route not found**
+
+```javascript
+app.use("/api/users", userRoutes);
+
+app.use("/api/products", productRoutes);
+
+app.use((req, res, next) => {
+    next(new AppError("Route not found", 404));
+});
+
+app.use(errorHandler);
+```
+
+**Example 2: Resource not found**
+
+```javascript
+app.get("/users/:id", async (req, res, next) => {
+    try {
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            return next(
+                new AppError("User not found", 404)
+            );
+        }
+
+        res.json(user);
+
+    } catch (error) {
+        next(error);
+    }
+});
+```
+
+**Difference between route not found and resource not found:**
+
+Route not found:
+
+- API endpoint does not exist.
+- Example: GET /api/unknown
+- Handled by fallback middleware.
+
+Resource not found:
+
+- API endpoint exists, but the requested record does not exist.
+- Example: GET /api/users/valid-but-missing-id
+- Handled by controller or service.
+
+**Follow-up: Does Express automatically consider an unmatched route an error?**
+
+No. An unmatched route is not automatically treated as an exception.
+
+Express returns a default 404 response if no middleware handles the request.
+
+**Follow-up: Why should 404 middleware be placed after all routes?**
+
+If it is registered before valid routes, it may intercept requests before they reach the correct route handler.
+
+**Correct middleware order:**
+
+```javascript
+app.use(express.json());
+
+app.use("/api/users", userRoutes);
+
+app.use("/api/products", productRoutes);
+
+app.use(notFoundHandler);
+
+app.use(errorHandler);
+```
+
+**Follow-up: What is the difference between 404 and 405?**
+
+404: Requested resource or endpoint was not found.
+
+405: Resource exists, but the requested HTTP method is not supported.
+
+Express does not automatically return 405 for every unsupported method.
+
+**Follow-up: What status code should we return for an invalid MongoDB ObjectId?**
+
+Invalid ObjectId format: 400 Bad Request.
+
+Valid ObjectId but resource does not exist: 404 Not Found.
+
+==================================================
+
+## 7. How do you handle MongoDB validation errors?
+
+**Interview definition:**
+
+MongoDB and Mongoose errors occur when database operations fail because of invalid data, incorrect data types, duplicate unique values, connection failures or database constraints.
+
+We handle these errors by identifying their error types or error codes and converting them into meaningful HTTP responses.
+
+**Common errors:**
+
+- ValidationError: Mongoose schema validation failed. Status: 400 or 422.
+- CastError: Invalid value for a schema type. Status: 400.
+- Error code 11000: Duplicate unique index value. Status: 409.
+- Error code 121: MongoDB document validation failed. Status: 400 or 422.
+- Database unavailable: Status 503 when appropriate.
+- Unexpected database error: Status 500.
+
+**Mongoose schema example:**
+
+```javascript
+const mongoose = require("mongoose");
+
+const userSchema = new mongoose.Schema({
+
+    name: {
+        type: String,
+        required: true,
+        minlength: 3
+    },
+
+    email: {
+        type: String,
+        required: true,
+        unique: true
+    },
+
+    age: {
+        type: Number,
+        min: 18
+    }
+});
+
+const User = mongoose.model("User", userSchema);
+```
+
+**Handling ValidationError:**
+
+```javascript
+if (err.name === "ValidationError") {
+    return res.status(400).json({
+        success: false,
+        message: "Validation failed"
+    });
+}
+```
+
+**Handling CastError:**
+
+```javascript
+if (err.name === "CastError") {
+    return res.status(400).json({
+        success: false,
+        message: "Invalid field value"
+    });
+}
+```
+
+Example:
+
+```javascript
+await User.findById("123");
+```
+
+Mongoose may throw a CastError because the ID format is invalid.
+
+**Handling duplicate key errors:**
+
+```javascript
+if (err.code === 11000) {
+    return res.status(409).json({
+        success: false,
+        message: "Resource already exists"
+    });
+}
+```
+
+**Combined database error middleware:**
+
+```javascript
+const databaseErrorHandler = (err, req, res, next) => {
+
+    if (err.name === "ValidationError") {
+        return next(
+            new AppError("Invalid input data", 400)
+        );
+    }
+
+    if (err.name === "CastError") {
+        return next(
+            new AppError("Invalid field value", 400)
+        );
+    }
+
+    if (err.code === 11000) {
+        return next(
+            new AppError("Resource already exists", 409)
+        );
+    }
+
+    if (err.code === 121) {
+        return next(
+            new AppError("Document validation failed", 400)
+        );
+    }
+
+    next(err);
+};
+```
+
+**Real-time use case:**
+
+A user attempts to register using an email address that already exists in the database.
+
+MongoDB rejects the insert because of the unique index, and the API returns 409 Conflict.
+
+**Follow-up: Is unique: true a Mongoose validator?**
+
+No. It instructs Mongoose to define a MongoDB unique index.
+
+```javascript
+email: {
+    type: String,
+    unique: true
+}
+```
+
+Duplicate values are rejected by MongoDB with error code 11000 when the unique index exists.
+
+**Follow-up: Why do we use runValidators: true?**
+
+Mongoose update validators are disabled by default for operations such as findByIdAndUpdate().
+
+```javascript
+await User.findByIdAndUpdate(
+    id,
+    { age: 10 },
+    {
+        new: true,
+        runValidators: true
+    }
+);
+```
+
+runValidators: true enables supported update validation rules.
+
+Update validation has limitations compared with document validation using save().
+
+**Follow-up: How do you validate MongoDB ObjectId before querying?**
+
+```javascript
+if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+    return next(
+        new AppError("Invalid user ID", 400)
+    );
+}
+```
+
+**Follow-up: Can we prevent duplicate emails using findOne() before insert?**
+
+```javascript
+const existingUser = await User.findOne({ email });
+
+if (existingUser) {
+    throw new AppError("Email already exists", 409);
+}
+```
+
+This improves the user experience, but two concurrent requests may pass this check simultaneously.
+
+Therefore, a database unique index is necessary to guarantee uniqueness, and we should handle error code 11000.
+
+==================================================
+
+## 8. How do you prevent exposing sensitive error details?
+
+**Interview definition:**
+
+We prevent exposing sensitive error details by separating internal error logging from client-facing error responses.
+
+In production, we return safe and meaningful error messages while storing sanitized diagnostic information in secure server-side logs.
+
+**Incorrect approach:**
+
+```javascript
+app.use((err, req, res, next) => {
+    res.status(500).json({
+        message: err.message,
+        stack: err.stack,
+        error: err
+    });
+});
+```
+
+This may expose sensitive application information.
+
+**Information that should not be exposed:**
+
+- Stack traces
+- Database connection strings
+- Passwords
+- Access tokens
+- Internal file paths
+- Database queries
+- Environment variables
+- API keys
+- Internal application architecture
+
+**Correct approach:**
+
+```javascript
+app.use((err, req, res, next) => {
+
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    const isOperational = err.isOperational === true;
+
+    const statusCode = isOperational
+        ? err.statusCode
+        : 500;
+
+    res.status(statusCode).json({
+        success: false,
+        message: isOperational
+            ? err.message
+            : "Internal Server Error"
+    });
+});
+```
+
+Only deliberately constructed, safe operational error messages should be returned to the client.
+
+**Development vs production:**
+
+```javascript
+const errorHandler = (err, req, res, next) => {
+
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    const isDevelopment =
+        process.env.NODE_ENV === "development";
+
+    const isOperational = err.isOperational === true;
+
+    const statusCode = isOperational
+        ? err.statusCode
+        : 500;
+
+    const response = {
+        success: false,
+        message: isOperational
+            ? err.message
+            : "Internal Server Error"
+    };
+
+    if (isDevelopment) {
+        response.debugMessage = err.message;
+        response.stack = err.stack;
+    }
+
+    res.status(statusCode).json(response);
+};
+```
+
+Development debugging details should only be exposed in trusted development environments.
+
+**Production response:**
+
+```json
+{
+    "success": false,
+    "message": "Internal Server Error"
+}
+```
+
+**Real-time use case:**
+
+If a payment API fails because of a database connection error, the frontend should display a safe message.
+
+The backend should record necessary diagnostic information in secure logs.
+
+**Logging using Winston:**
+
+```javascript
+logger.error("Request failed", {
+    requestId: req.id,
+    method: req.method,
+    path: req.path,
+    statusCode: 500,
+    errorName: err.name
+});
+```
+
+**Follow-up: What is the difference between logging and error handling?**
+
+Logging:
+
+- Records application events.
+- Used for debugging and monitoring.
+- Tools: Winston, Pino and Morgan.
+
+Error handling:
+
+- Processes application failures.
+- Handles recovery and HTTP responses.
+- Uses try...catch, custom errors and error middleware.
+
+**Follow-up: What is a correlation ID or request ID?**
+
+A request ID is a unique identifier assigned to an incoming request.
+
+It helps developers trace requests across controllers, services and distributed systems.
+
+```javascript
+const { randomUUID } = require("crypto");
+
+app.use((req, res, next) => {
+    req.id = randomUUID();
+
+    res.setHeader("X-Request-ID", req.id);
+
+    next();
+});
+```
+
+**Error response:**
+
+```json
+{
+    "success": false,
+    "message": "Internal Server Error",
+    "requestId": "request-123"
+}
+```
+
+**Follow-up: Should we return err.message directly to the client?**
+
+Only when the error message is known to be safe and intended for client consumption.
+
+Unexpected database errors and third-party API errors should be transformed into safe application messages.
+
+**Follow-up: What is error monitoring?**
+
+Error monitoring is the process of collecting, tracking and analyzing application errors to identify production issues.
+
+Common tools:
+
+- Sentry
+- Datadog
+- New Relic
+- CloudWatch
+
+==================================================
+
+## 9. What causes the Cannot set headers after they are sent error?
+
+**Interview definition:**
+
+ERR_HTTP_HEADERS_SENT occurs when an application attempts to modify HTTP response headers after they have already been sent to the client.
+
+It commonly happens when we attempt to send multiple responses for a single request.
+
+**Error message:**
+
+```text
+Error [ERR_HTTP_HEADERS_SENT]:
+Cannot set headers after they are sent to the client
+```
+
+**Cause 1: Sending multiple responses**
+
+Incorrect:
+
+```javascript
+app.get("/users", (req, res) => {
+    res.json({ message: "Success" });
+
+    res.send("Completed");
+});
+```
+
+The first response completes the HTTP response. The second response attempts to send another response.
+
+**Cause 2: Missing return statement**
+
+Incorrect:
+
+```javascript
+app.get("/users/:id", (req, res) => {
+
+    if (req.params.id === "0") {
+        res.status(400).json({
+            message: "Invalid ID"
+        });
+    }
+
+    res.status(200).json({
+        message: "Success"
+    });
+});
+```
+
+Correct:
+
+```javascript
+app.get("/users/:id", (req, res) => {
+
+    if (req.params.id === "0") {
+        return res.status(400).json({
+            message: "Invalid ID"
+        });
+    }
+
+    res.status(200).json({
+        message: "Success"
+    });
+});
+```
+
+**Cause 3: Calling next() after sending a response**
+
+Incorrect:
+
+```javascript
+app.use((req, res, next) => {
+    res.json({ message: "Success" });
+
+    next();
+});
+
+app.get("/users", (req, res) => {
+    res.json({ message: "Users list" });
+});
+```
+
+Correct:
+
+```javascript
+app.use((req, res, next) => {
+
+    if (!req.headers.authorization) {
+        return res.status(401).json({
+            message: "Unauthorized"
+        });
+    }
+
+    next();
+});
+```
+
+Note: This example only checks whether the authorization header exists. Actual authentication requires token verification.
+
+**Cause 4: Multiple asynchronous operations sending responses**
+
+Incorrect:
+
+```javascript
+app.get("/dashboard", (req, res, next) => {
+
+    User.find()
+        .then(users => res.json(users))
+        .catch(next);
+
+    Product.find()
+        .then(products => res.json(products))
+        .catch(next);
+});
+```
+
+Correct:
+
+```javascript
+app.get("/dashboard", async (req, res, next) => {
+    try {
+        const [users, products] = await Promise.all([
+            User.find(),
+            Product.find()
+        ]);
+
+        res.json({
+            users,
+            products
+        });
+
+    } catch (error) {
+        next(error);
+    }
+});
+```
+
+**Cause 5: Modifying headers after sending a response**
+
+Incorrect:
+
+```javascript
+res.json({ message: "Success" });
+
+res.setHeader("X-Custom-Header", "test");
+```
+
+Correct:
+
+```javascript
+res.setHeader("X-Custom-Header", "test");
+
+res.json({ message: "Success" });
+```
+
+**Cause 6: Error occurs after response streaming starts**
+
+```javascript
+app.get("/download", (req, res, next) => {
+
+    const stream = fs.createReadStream("large-file.pdf");
+
+    stream.on("error", next);
+
+    stream.pipe(res);
+});
+```
+
+If an error occurs after response headers have been sent, global middleware cannot send another JSON response.
+
+Correct global error handling:
+
+```javascript
+app.use((err, req, res, next) => {
+
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    res.status(500).json({
+        message: "Internal Server Error"
+    });
+});
+```
+
+When headers have already been sent, Express's default error handler may close the connection.
+
+**Follow-up: What is res.headersSent?**
+
+It is a boolean property indicating whether HTTP response headers have already been sent.
+
+```javascript
+console.log(res.headersSent); // false
+
+res.json({ message: "Success" });
+
+console.log(res.headersSent); // true
+```
+
+**Follow-up: What is the difference between res.headersSent and res.writableEnded?**
+
+res.headersSent:
+
+- Indicates whether response headers have been sent.
+- Response body may still be streaming.
+
+res.writableEnded:
+
+- Indicates whether res.end() has been called.
+- No more response data should be written.
+
+**Follow-up: Does res.send() automatically stop JavaScript execution?**
+
+No.
+
+```javascript
+app.get("/test", (req, res) => {
+    res.send("Success");
+
+    console.log("Still executing");
+});
+```
+
+To exit the current function:
+
+```javascript
+return res.send("Success");
+```
+
+**Follow-up: Does return res.json() return data to the frontend?**
+
+res.json() sends the JSON response to the frontend.
+
+The return keyword exits the current JavaScript function.
+
+**Follow-up: Can we send multiple chunks in a single response?**
+
+Yes. We cannot send multiple independent final responses, but we can stream multiple chunks within one HTTP response.
+
+```javascript
+app.get("/stream", (req, res) => {
+
+    res.setHeader("Content-Type", "text/plain");
+
+    res.write("First chunk\n");
+
+    res.write("Second chunk\n");
+
+    res.end("Completed");
+});
+```
+
+This is useful for file downloads, streaming APIs and Server-Sent Events.
+
+==================================================
+
+# PRODUCTION-STYLE ERROR HANDLING IMPLEMENTATION
+
+## Folder structure
+
+```text
+src/
+├── controllers/
+│   └── user.controller.js
+├── services/
+│   └── user.service.js
+├── routes/
+│   └── user.routes.js
+├── models/
+│   └── user.model.js
+├── middlewares/
+│   ├── error.middleware.js
+│   └── notFound.middleware.js
+├── utils/
+│   ├── AppError.js
+│   └── asyncHandler.js
+└── app.js
+```
+
+## 1. AppError.js
+
+```javascript
+class AppError extends Error {
+
+    constructor(message, statusCode) {
+        super(message);
+
+        this.name = this.constructor.name;
+        this.statusCode = statusCode;
+        this.isOperational = true;
+
+        Error.captureStackTrace(
+            this,
+            this.constructor
+        );
+    }
+}
+
+module.exports = AppError;
+```
+
+## 2. asyncHandler.js
+
+```javascript
+const asyncHandler = (fn) => {
+    return (req, res, next) => {
+        return Promise.resolve(
+            fn(req, res, next)
+        ).catch(next);
+    };
+};
+
+module.exports = asyncHandler;
+```
+
+## 3. user.service.js
+
+```javascript
+const User = require("../models/user.model");
+const AppError = require("../utils/AppError");
+const mongoose = require("mongoose");
+
+exports.getUserById = async (id) => {
+
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        throw new AppError("Invalid user ID", 400);
+    }
+
+    const user = await User.findById(id)
+        .select("name email");
+
+    if (!user) {
+        throw new AppError("User not found", 404);
+    }
+
+    return user;
+};
+```
+
+## 4. user.controller.js
+
+```javascript
+const userService = require("../services/user.service");
+const asyncHandler = require("../utils/asyncHandler");
+
+exports.getUser = asyncHandler(async (req, res) => {
+
+    const user = await userService.getUserById(
+        req.params.id
+    );
+
+    res.status(200).json({
+        success: true,
+        data: user
+    });
+});
+```
+
+## 5. user.routes.js
+
+```javascript
+const express = require("express");
+const controller = require("../controllers/user.controller");
+
+const router = express.Router();
+
+router.get("/:id", controller.getUser);
+
+module.exports = router;
+```
+
+## 6. notFound.middleware.js
+
+```javascript
+const AppError = require("../utils/AppError");
+
+const notFoundHandler = (req, res, next) => {
+    next(new AppError("API route not found", 404));
+};
+
+module.exports = notFoundHandler;
+```
+
+## 7. error.middleware.js
+
+```javascript
+const AppError = require("../utils/AppError");
+
+const errorHandler = (err, req, res, next) => {
+
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    let error = err;
+
+    if (err.name === "CastError") {
+        error = new AppError("Invalid field value", 400);
+    }
+
+    if (err.name === "ValidationError") {
+        error = new AppError("Validation failed", 400);
+    }
+
+    if (err.code === 11000) {
+        error = new AppError("Resource already exists", 409);
+    }
+
+    if (err.code === 121) {
+        error = new AppError("Invalid document data", 400);
+    }
+
+    if (err.type === "entity.parse.failed") {
+        error = new AppError("Invalid JSON request", 400);
+    }
+
+    if (err.type === "entity.too.large") {
+        error = new AppError("Request body too large", 413);
+    }
+
+    const isOperational = error instanceof AppError
+        && error.isOperational === true;
+
+    const validStatus =
+        Number.isInteger(error.statusCode)
+        && error.statusCode >= 400
+        && error.statusCode <= 599;
+
+    const statusCode = isOperational && validStatus
+        ? error.statusCode
+        : 500;
+
+    console.error({
+        requestId: req.id,
+        errorName: err.name,
+        statusCode
+    });
+
+    const response = {
+        success: false,
+        message: isOperational && validStatus
+            ? error.message
+            : "Internal Server Error",
+        requestId: req.id
+    };
+
+    if (process.env.NODE_ENV === "development") {
+        response.stack = err.stack;
+    }
+
+    res.status(statusCode).json(response);
+};
+
+module.exports = errorHandler;
+```
+
+## 8. app.js
+
+```javascript
+const express = require("express");
+const { randomUUID } = require("crypto");
+
+const userRoutes = require("./routes/user.routes");
+
+const notFoundHandler = require(
+    "./middlewares/notFound.middleware"
+);
+
+const errorHandler = require(
+    "./middlewares/error.middleware"
+);
+
+const app = express();
+
+app.use((req, res, next) => {
+    req.id = randomUUID();
+
+    res.setHeader("X-Request-ID", req.id);
+
+    next();
+});
+
+app.use(express.json());
+
+app.use("/api/v1/users", userRoutes);
+
+app.use(notFoundHandler);
+
+app.use(errorHandler);
+
+module.exports = app;
+```
+
+## Complete error execution flow
+
+```text
+React Frontend
+      |
+      v
+Express Router
+      |
+      v
+Controller
+      |
+      v
+Service
+      |
+      v
+MongoDB
+      |
+      v
+Error Occurs
+      |
+      v
+Custom AppError / Database Error
+      |
+      v
+Async Handler
+      |
+      v
+next(error)
+      |
+      v
+Global Error Middleware
+      |
+      v
+Logging + Status Code + Safe Message
+      |
+      v
+React Frontend
+```
+
+==================================================
+
+# SCENARIO-BASED INTERVIEW QUESTIONS
+
+**1. MongoDB connection fails. How do you handle it?**
+
+Catch the error, log diagnostic information and return 503 Service Unavailable when the database is temporarily unavailable.
+
+**2. User enters an invalid ObjectId. How do you handle it?**
+
+Validate the ObjectId before querying MongoDB and return 400 Bad Request.
+
+**3. User does not exist in the database. What do you do?**
+
+Throw a custom AppError with status code 404.
+
+**4. Two users register with the same email simultaneously. How do you prevent duplicate records?**
+
+Use a MongoDB unique index and handle duplicate key error code 11000 with a 409 Conflict response.
+
+**5. A Promise rejects in Express 4. What happens?**
+
+We must manually forward the rejection using try...catch, Promise.catch(next) or an async wrapper.
+
+**6. A Promise rejects in Express 5. What happens?**
+
+If the Promise is returned by the route handler or middleware, Express automatically forwards the error to error middleware.
+
+**7. A user requests an invalid API endpoint. How do you handle it?**
+
+Implement 404 fallback middleware after all valid routes.
+
+**8. An API sends two responses. How do you fix it?**
+
+Correct the control flow using return statements and ensure only one final response is sent.
+
+**9. An error occurs after response headers have been sent. What do you do?**
+
+Check res.headersSent and delegate using next(error).
+
+**10. A production API exposes stack traces. How do you prevent it?**
+
+Return safe error messages to the client and store sanitized diagnostic information in secure server-side logs.
+
+**11. How do you trace a production API failure?**
+
+Use request IDs, structured logging and error monitoring tools.
+
+**12. Every controller contains repetitive try...catch blocks. How do you improve it?**
+
+Use a reusable async wrapper in Express 4 or automatic Promise rejection handling in Express 5.
+
+**13. The client sends malformed JSON. How do you handle it?**
+
+Identify the body-parser error type entity.parse.failed and return 400 Bad Request.
+
+**14. The request body exceeds the configured limit. What status code do you return?**
+
+413 Content Too Large.
+
+==================================================
+
+# QUICK INTERVIEW REVISION
+
+Error handling:
+Catch and process application failures.
+
+Global error middleware:
+Centralized error handling with four parameters.
+
+next(error):
+Forwards errors to error-handling middleware.
+
+Async error handling:
+try...catch, Promise.catch(), async wrapper.
+
+Express 4:
+Manual Promise rejection forwarding.
+
+Express 5:
+Automatic returned Promise rejection forwarding.
+
+Custom error class:
+Extends JavaScript's built-in Error class.
+
+Operational errors:
+Expected runtime failures.
+
+Programmer errors:
+Application coding bugs.
+
+404 handling:
+Fallback middleware after valid routes.
+
+ValidationError:
+Mongoose schema validation failure.
+
+CastError:
+Invalid field type or value.
+
+11000:
+Duplicate unique index value.
+
+121:
+MongoDB document validation failure.
+
+400:
+Bad Request.
+
+401:
+Authentication required or invalid credentials.
+
+403:
+Access forbidden.
+
+404:
+Resource not found.
+
+409:
+Conflict.
+
+413:
+Content Too Large.
+
+422:
+Unprocessable Content.
+
+500:
+Internal Server Error.
+
+503:
+Service Unavailable.
+
+Error security:
+Hide sensitive internal details.
+
+res.headersSent:
+Indicates whether response headers were sent.
+
+res.writableEnded:
+Indicates whether res.end() has been called.
+
+ERR_HTTP_HEADERS_SENT:
+Attempt to modify already-sent response headers.
+
+Request ID:
+Used to trace requests and errors.
+
+return:
+Exits the current JavaScript function.
+
+==================================================
+
+COVERAGE: 9/9 TOPICS COMPLETED.
