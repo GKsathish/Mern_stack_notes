@@ -4784,3 +4784,591 @@ Exits the current JavaScript function.
 ==================================================
 
 COVERAGE: 9/9 TOPICS COMPLETED.
+
+
+# DAY 5 – AUTHENTICATION AND AUTHORIZATION
+## MERN STACK – 4+ YEARS INTERVIEW PREPARATION
+
+--------------------------------------------------
+1. WHAT IS AUTHENTICATION VS AUTHORIZATION?
+--------------------------------------------------
+
+Technical Definition:
+
+Authentication is the process of verifying the identity of a user.
+
+Authorization is the process of determining what resources or actions an authenticated user is allowed to access.
+
+Simple Explanation:
+
+Authentication = Who are you?
+Authorization = What can you access?
+
+Example:
+
+1. User enters email and password.
+2. Backend verifies the credentials. This is Authentication.
+3. User tries to access the Admin Dashboard.
+4. Backend checks whether the user has an Admin role. This is Authorization.
+
+Interview Question:
+Can authorization happen without authentication?
+
+Answer:
+Yes, publicly accessible resources can be accessed without authentication. However, user-specific authorization generally requires an authenticated identity.
+
+--------------------------------------------------
+2. WHAT IS JWT AUTHENTICATION?
+--------------------------------------------------
+
+Technical Definition:
+
+JWT (JSON Web Token) is a compact, URL-safe token format used to securely transmit information between parties. It is commonly used for stateless authentication and authorization.
+
+Simple Explanation:
+
+After successful login, the backend generates a JWT token and sends it to the client.
+
+The client sends that token with subsequent requests to access protected APIs.
+
+Example:
+
+const jwt = require("jsonwebtoken");
+
+const token = jwt.sign(
+  {
+    userId: user._id,
+    role: user.role
+  },
+  process.env.JWT_SECRET,
+  {
+    expiresIn: "15m"
+  }
+);
+
+Explanation:
+
+userId = Identifies the user.
+role = User's role.
+JWT_SECRET = Secret used to sign the token.
+expiresIn = Token expiration time.
+
+--------------------------------------------------
+3. HOW DOES JWT WORK INTERNALLY?
+--------------------------------------------------
+
+Technical Definition:
+
+JWT consists of three parts: Header, Payload, and Signature. These parts are Base64URL-encoded and separated by dots.
+
+JWT Structure:
+
+Header.Payload.Signature
+
+1. HEADER:
+
+Contains the token type and signing algorithm.
+
+Example:
+{
+  "alg": "HS256",
+  "typ": "JWT"
+}
+
+2. PAYLOAD:
+
+Contains user-related claims such as user ID, role and expiration time.
+
+Example:
+{
+  "userId": "123",
+  "role": "admin"
+}
+
+3. SIGNATURE:
+
+Used to verify that the token has not been modified and was signed using the expected secret or key.
+
+JWT Authentication Flow:
+
+1. User enters email and password in React.
+2. React sends login request to Express.
+3. Express validates user credentials.
+4. Backend generates JWT token.
+5. Backend sends token to frontend.
+6. Frontend stores token using a secure storage strategy.
+7. Frontend sends token with protected API requests.
+8. Backend verifies JWT.
+9. If valid, the user gets access to the protected API.
+
+Important Interview Point:
+
+JWT payload is encoded, not encrypted by default.
+
+Never store passwords or sensitive information inside JWT payload.
+
+Interview Question:
+
+What happens if someone modifies the JWT payload?
+
+Answer:
+
+The signature verification will fail because the modified token will not have a valid signature.
+
+--------------------------------------------------
+4. WHAT ARE ACCESS TOKENS AND REFRESH TOKENS?
+--------------------------------------------------
+
+Technical Definition:
+
+Access Token:
+
+A short-lived token used to access protected APIs.
+
+Refresh Token:
+
+A longer-lived token used to generate a new access token without requiring the user to log in again.
+
+Difference:
+
+ACCESS TOKEN:
+- Short expiration time.
+- Used for API access.
+- Sent with protected API requests.
+- Frequently renewed.
+
+REFRESH TOKEN:
+- Longer expiration time.
+- Used to generate new access tokens.
+- Sent to refresh endpoint.
+- Must be stored and protected carefully.
+
+Example:
+
+Access Token = 15 minutes.
+Refresh Token = 7 days.
+
+These are example durations, not mandatory values.
+
+Refresh Token Flow:
+
+1. User logs in.
+2. Backend generates access and refresh tokens.
+3. Access token expires.
+4. Frontend calls refresh-token API.
+5. Backend validates refresh token.
+6. Backend generates a new access token.
+7. User continues using the application without logging in again.
+
+--------------------------------------------------
+5. HOW DO YOU HANDLE TOKEN EXPIRATION?
+--------------------------------------------------
+
+Technical Definition:
+
+Token expiration is handled by validating the token's expiration claim and issuing a new access token through a valid refresh token when required.
+
+Example:
+
+const jwt = require("jsonwebtoken");
+
+function verifyToken(req, res, next) {
+
+  const token = req.cookies.accessToken;
+
+  if (!token) {
+    return res.status(401).json({
+      message: "Token missing"
+    });
+  }
+
+  try {
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    req.user = decoded;
+
+    next();
+
+  } catch (error) {
+
+    return res.status(401).json({
+      message: "Token expired or invalid"
+    });
+
+  }
+}
+
+Production Handling:
+
+1. Verify access token on every protected request.
+2. If expired, return HTTP 401.
+3. Frontend calls refresh-token API.
+4. Backend validates refresh token.
+5. Backend issues a new access token.
+6. If refresh token is expired or invalid, redirect user to login.
+
+Interview Question:
+
+What happens if both access and refresh tokens expire?
+
+Answer:
+
+The user must authenticate again by providing their login credentials.
+
+--------------------------------------------------
+6. HOW DO YOU IMPLEMENT ROLE-BASED ACCESS CONTROL (RBAC)?
+--------------------------------------------------
+
+Technical Definition:
+
+RBAC is an authorization mechanism where permissions are assigned based on user roles rather than assigning permissions individually to every user.
+
+Example:
+
+ADMIN:
+Create, Read, Update, Delete.
+
+MANAGER:
+Create, Read, Update.
+
+USER:
+Read.
+
+Step 1: Store role in MongoDB.
+
+const userSchema = new mongoose.Schema({
+
+  name: String,
+
+  email: String,
+
+  password: String,
+
+  role: {
+    type: String,
+    enum: ["admin", "manager", "user"],
+    default: "user"
+  }
+
+});
+
+Step 2: Create authorization middleware.
+
+const authorizeRoles = (...roles) => {
+
+  return (req, res, next) => {
+
+    if (!roles.includes(req.user.role)) {
+
+      return res.status(403).json({
+        message: "Access denied"
+      });
+
+    }
+
+    next();
+
+  };
+
+};
+
+Step 3: Protect routes.
+
+router.delete(
+  "/users/:id",
+  verifyToken,
+  authorizeRoles("admin"),
+  deleteUser
+);
+
+Explanation:
+
+verifyToken = Checks authentication.
+
+authorizeRoles = Checks authorization.
+
+Only Admin users can delete users.
+
+Interview Question:
+
+What is the difference between 401 and 403?
+
+Answer:
+
+401 = User is not authenticated or credentials are invalid.
+
+403 = User is authenticated but does not have permission to access the resource.
+
+--------------------------------------------------
+7. WHAT IS BCRYPT?
+--------------------------------------------------
+
+Technical Definition:
+
+bcrypt is a password-hashing algorithm used to securely hash passwords before storing them in a database. It uses a salt and configurable cost factor to make password cracking more difficult.
+
+Simple Explanation:
+
+We should never store passwords directly in MongoDB.
+
+Instead:
+
+1. User enters password.
+2. bcrypt hashes the password.
+3. Hashed password is stored in MongoDB.
+4. During login, bcrypt compares the entered password with the stored hash.
+
+Registration Example:
+
+const bcrypt = require("bcrypt");
+
+const hashedPassword = await bcrypt.hash(
+  password,
+  10
+);
+
+await User.create({
+  email,
+  password: hashedPassword
+});
+
+Login Example:
+
+const isMatch = await bcrypt.compare(
+  password,
+  user.password
+);
+
+if (!isMatch) {
+
+  return res.status(401).json({
+    message: "Invalid credentials"
+  });
+
+}
+
+Interview Question:
+
+Why can't we decrypt a bcrypt password?
+
+Answer:
+
+bcrypt is a one-way hashing algorithm, not encryption. We verify passwords using comparison rather than decryption.
+
+--------------------------------------------------
+8. WHAT IS SESSION-BASED AUTHENTICATION?
+--------------------------------------------------
+
+Technical Definition:
+
+Session-based authentication is an authentication mechanism where the server creates and maintains a session for an authenticated user and identifies that session using a session ID stored in a browser cookie.
+
+How It Works:
+
+1. User logs in.
+2. Backend verifies credentials.
+3. Server creates a session.
+4. Server stores session information in memory or a session store such as Redis.
+5. Browser receives a session ID through a cookie.
+6. Browser sends the session cookie with subsequent requests.
+7. Server validates the session ID.
+
+MERN Example:
+
+const session = require("express-session");
+
+app.use(session({
+
+  secret: process.env.SESSION_SECRET,
+
+  resave: false,
+
+  saveUninitialized: false,
+
+  cookie: {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax"
+  }
+
+}));
+
+Important Point:
+
+For production applications, use a persistent session store such as Redis instead of the default in-memory store.
+
+--------------------------------------------------
+9. DIFFERENCE BETWEEN JWT AND SESSION AUTHENTICATION
+--------------------------------------------------
+
+JWT AUTHENTICATION:
+
+1. Token-based authentication.
+2. Usually stateless.
+3. Server verifies the token.
+4. Token contains claims.
+5. Revocation requires additional handling.
+6. Commonly used in APIs and distributed systems.
+
+SESSION AUTHENTICATION:
+
+1. Session-based authentication.
+2. Stateful authentication.
+3. Server checks the session store.
+4. Session data is maintained server-side.
+5. Sessions can be invalidated server-side.
+6. Commonly used in traditional web applications.
+
+Interview Answer:
+
+JWT authentication is generally stateless because the server verifies the token without looking up a session for every request.
+
+Session authentication is stateful because the server maintains session information and validates the session ID on each request.
+
+Both approaches can be secure when implemented correctly.
+
+--------------------------------------------------
+10. HOW DO YOU IMPLEMENT LOGOUT WITH JWT?
+--------------------------------------------------
+
+Technical Definition:
+
+JWT logout involves clearing the client's authentication credentials and invalidating or revoking refresh tokens so they cannot be used to obtain new access tokens.
+
+Example:
+
+app.post("/logout", async (req, res) => {
+
+  // Revoke refresh token in database
+
+  await RefreshToken.deleteOne({
+    tokenHash: req.user.refreshTokenHash
+  });
+
+  // Clear authentication cookies
+
+  res.clearCookie("accessToken");
+
+  res.clearCookie("refreshToken");
+
+  res.status(200).json({
+    message: "Logged out successfully"
+  });
+
+});
+
+Important Interview Point:
+
+Simply deleting the JWT from frontend storage does not invalidate an already issued access token.
+
+A stolen access token can remain usable until expiration unless additional revocation mechanisms are implemented.
+
+--------------------------------------------------
+11. WHAT ARE HTTPONLY, SECURE AND SAMESITE COOKIES?
+--------------------------------------------------
+
+These are important cookie security attributes.
+
+1. HTTPONLY:
+
+Prevents JavaScript from accessing the cookie through document.cookie.
+
+Example:
+
+httpOnly: true
+
+Purpose:
+
+Helps reduce the risk of token theft through XSS attacks.
+
+2. SECURE:
+
+Ensures the browser sends the cookie only over HTTPS connections.
+
+Example:
+
+secure: true
+
+Purpose:
+
+Protects cookies during transmission.
+
+3. SAMESITE:
+
+Controls when cookies are sent with cross-site requests.
+
+Example:
+
+sameSite: "strict"
+
+Values:
+
+Strict:
+Cookie is sent only in same-site contexts.
+
+Lax:
+Allows cookies in certain cross-site top-level navigations.
+
+None:
+Allows cross-site cookie sending. Secure must also be enabled.
+
+Purpose:
+
+Helps protect against CSRF attacks.
+
+Interview Question:
+
+Why do we use HttpOnly cookies for authentication?
+
+Answer:
+
+HttpOnly cookies prevent JavaScript from reading authentication cookies, reducing the risk of token theft through XSS attacks. CSRF protection is still required where applicable.
+
+--------------------------------------------------
+12. WHERE SHOULD AUTHENTICATION TOKENS BE STORED?
+--------------------------------------------------
+
+Technical Definition:
+
+Authentication tokens should be stored using secure storage mechanisms that minimize exposure to XSS and CSRF attacks.
+
+Three commonly discussed options:
+
+1. LOCAL STORAGE:
+
+Advantages:
+Easy to implement.
+
+Disadvantages:
+Accessible to JavaScript and vulnerable to token theft through XSS.
+
+2. SESSION STORAGE:
+
+Advantages:
+Data is cleared when the tab session ends.
+
+Disadvantages:
+Accessible to JavaScript and vulnerable to token theft through XSS.
+
+3. HTTPONLY COOKIE:
+
+Advantages:
+Not accessible to JavaScript.
+
+Disadvantages:
+Requires appropriate CSRF protection.
+
+Recommended Production Approach:
+
+1. Access token: Store in memory or use a secure HttpOnly cookie.
+2. Refresh token: Store in a Secure, HttpOnly cookie.
+3. Use HTTPS.
+4. Configure SameSite appropriately.
+5. Implement CSRF protection when needed.
+6. Rotate refresh tokens.
+7. Revoke refresh tokens during logout.
+
