@@ -1455,6 +1455,62 @@ Real-World Use Case:
 
 Real-World Use Case:"Its primary purpose is preventing memory leaks and race conditions—we use it to clear active timers ( clearInterval), remove global window event listeners, close open WebSocket subscriptions, and abort in-flight HTTP requests via AbortControllerwhen a user navigates away."
 
+
+
+What are lifecycle methods?
+
+React lifecycle methods are built-in methods in class components. They let us run logic at different stages of a component's life. There are three phases: Mounting, Updating, and Unmounting.
+
+Mounting: the component is initialized and inserted into the DOM.
+
+Updating: React re-renders the component when its props or state change.
+
+Unmounting: the component is removed from the DOM, and we do cleanup.
+
+In functional components, we handle these side effects with hooks like useEffect and useLayoutEffect.
+
+2. Mounting phase
+
+Mounting is the first phase. The component is created, rendered, and inserted into the DOM for the first time.
+
+Order	Method	Purpose
+1	constructor()	Initializes state and binds event handlers
+2	static getDerivedStateFromProps()	Optionally derives state from props
+3	render()	Returns the JSX for the UI
+4	componentDidMount()	Runs after the component is mounted, so it suits initial API calls
+
+Functional equivalent: useEffect(() => {...}, []). An empty dependency array runs the effect once, on mount.
+
+3. Updating phase
+
+Updating happens when props or state change. React re-renders and updates only the DOM elements that differ.
+
+Order	Method	Purpose
+1	static getDerivedStateFromProps()	Updates derived state if needed
+2	shouldComponentUpdate()	Decides whether to continue rendering
+3	render()	Returns the updated JSX
+4	getSnapshotBeforeUpdate()	Captures DOM info before the changes are applied
+5	componentDidUpdate()	Runs after the DOM is updated
+Functional equivalent: useEffect(() => {...}, [dependency]). The effect runs when the listed value changes.
+
+Performance note: shouldComponentUpdate() prevents unnecessary renders in class components. Functional components use React.memo(), useMemo(), and useCallback() for this. These are optimization tools, not exact lifecycle replacements, so don't call them that in an interview.
+
+4. Unmounting phase
+
+Unmounting is the final phase, when the component is removed from the DOM. We clean up here to prevent memory leaks and unwanted background processes, such as timers and WebSocket connections.
+
+Class method: componentWillUnmount()
+
+Functional equivalent: the cleanup function returned from useEffect.
+
+5. Error handling methods
+Method	Purpose
+Method	Purpose
+static getDerivedStateFromError()	Updates state so a fallback UI is shown
+componentDidCatch()	Logs error information for debugging
+Error Boundaries show a fallback UI when a component crashes, so the whole app doesn't go down. They still require class components.
+
+
 --------------------------------------------------------------------
 5. KEYS, COMPONENT IDENTITY AND STATE PRESERVATION
 
