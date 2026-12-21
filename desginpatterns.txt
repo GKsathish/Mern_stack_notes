@@ -1,0 +1,725 @@
+CREATIONAL DESIGN PATTERNS IN JAVASCRIPT
+========================================
+
+1. INTRODUCTION
+Creational Design Patterns deal with how objects are created in an application. They provide structured ways to create objects while hiding object-creation logic. They improve reusability, flexibility, and maintainability.
+
+The five commonly discussed creational design patterns are:
+1. Singleton Pattern
+2. Factory Pattern
+3. Abstract Factory Pattern
+4. Builder Pattern
+5. Prototype Pattern
+
+
+2. SINGLETON PATTERN
+
+INTERVIEW DEFINITION:
+Singleton Pattern ensures that only one instance of an object is created and provides a way to access that same instance whenever it is needed.
+
+WHY DO WE USE IT?
+Imagine a MERN application needs a shared database connection manager. Instead of creating separate manager instances in different modules, we can reuse one shared instance.
+
+JAVASCRIPT CODE:
+
+class Database {
+  constructor() {
+    if (Database.instance) {
+      return Database.instance;
+    }
+
+    this.connection = "Database Connected";
+    Database.instance = this;
+  }
+
+  connect() {
+    console.log(this.connection);
+  }
+}
+
+const db1 = new Database();
+const db2 = new Database();
+
+console.log(db1 === db2); // true
+db1.connect();
+
+OUTPUT:
+true
+Database Connected
+
+HOW DOES IT WORK?
+1. The first time new Database() is called, Database.instance does not exist.
+2. A new object is created and stored in Database.instance.
+3. When new Database() is called again, the constructor finds the existing instance.
+4. It returns the same object instead of creating another one.
+
+REAL-TIME USE CASES:
+Shared database connection manager, logger service, and application configuration manager.
+
+INTERVIEW QUESTION:
+Q: How do you ensure only one instance is created in JavaScript?
+Answer: I maintain an instance reference inside the class. Before creating a new object, I check whether an instance already exists. If it exists, I return the existing instance; otherwise, I create and store a new instance.
+
+NOTE:
+In Node.js, module caching can also help share an exported object within the same module-loading context. Database connection lifecycle and process boundaries still need to be handled carefully.
+
+
+3. FACTORY PATTERN
+
+INTERVIEW DEFINITION:
+Factory Pattern provides a common method for creating different types of objects without exposing the object-creation logic to the client.
+
+WHY DO WE USE IT?
+Imagine an application supports multiple payment methods such as UPI and Credit Card. A factory centralizes the object-creation conditions instead of repeating them throughout the application.
+
+JAVASCRIPT CODE:
+
+class UPIPayment {
+  pay() {
+    console.log("UPI Payment Successful");
+  }
+}
+
+class CardPayment {
+  pay() {
+    console.log("Card Payment Successful");
+  }
+}
+
+class PaymentFactory {
+  static createPayment(type) {
+    if (type === "UPI") {
+      return new UPIPayment();
+    }
+
+    if (type === "CARD") {
+      return new CardPayment();
+    }
+
+    throw new Error("Invalid Payment Type");
+  }
+}
+
+const payment1 = PaymentFactory.createPayment("UPI");
+const payment2 = PaymentFactory.createPayment("CARD");
+
+payment1.pay();
+payment2.pay();
+
+OUTPUT:
+UPI Payment Successful
+Card Payment Successful
+
+HOW DOES IT WORK?
+1. Separate classes define the behavior of UPI and Card payments.
+2. PaymentFactory handles object creation.
+3. The client calls createPayment() with the required type.
+4. The factory checks the type and creates the corresponding object.
+5. The client uses the returned object without handling its creation logic.
+
+REAL-TIME USE CASES:
+Payment gateway selection, notification creation (Email, SMS, Push), user-role objects, and report formats.
+
+INTERVIEW QUESTION:
+Q: What is the main advantage of Factory Pattern?
+Answer: It centralizes object-creation logic and separates object creation from business logic. This makes the code easier to maintain and extend.
+
+
+4. ABSTRACT FACTORY PATTERN
+
+INTERVIEW DEFINITION:
+Abstract Factory Pattern provides a common interface for creating families of related objects without specifying their concrete classes.
+
+WHY DO WE USE IT?
+Imagine a UI application supports Light and Dark themes. Each theme has related components, such as buttons and inputs. We can use a separate factory for each theme so that the client receives a matching family of components.
+
+JAVASCRIPT CODE:
+
+class LightButton {
+  render() {
+    console.log("Light Button");
+  }
+}
+
+class LightInput {
+  render() {
+    console.log("Light Input");
+  }
+}
+
+class DarkButton {
+  render() {
+    console.log("Dark Button");
+  }
+}
+
+class DarkInput {
+  render() {
+    console.log("Dark Input");
+  }
+}
+
+class LightThemeFactory {
+  createButton() {
+    return new LightButton();
+  }
+
+  createInput() {
+    return new LightInput();
+  }
+}
+
+class DarkThemeFactory {
+  createButton() {
+    return new DarkButton();
+  }
+
+  createInput() {
+    return new DarkInput();
+  }
+}
+
+function renderUI(factory) {
+  const button = factory.createButton();
+  const input = factory.createInput();
+
+  button.render();
+  input.render();
+}
+
+renderUI(new LightThemeFactory());
+renderUI(new DarkThemeFactory());
+
+OUTPUT:
+Light Button
+Light Input
+Dark Button
+Dark Input
+
+HOW DOES IT WORK?
+1. Separate Button and Input classes are created for both themes.
+2. Each theme has its own factory.
+3. The Light factory creates Light Button and Light Input.
+4. The Dark factory creates Dark Button and Dark Input.
+5. The client uses the factory without knowing the concrete component classes.
+
+REAL-TIME USE CASES:
+Light and Dark theme component families, multiple cloud-provider integrations, different database-provider implementations, and platform-specific UI component creation.
+
+INTERVIEW QUESTION:
+Q: What is the difference between Factory and Abstract Factory?
+Answer: Factory Pattern creates an object based on a requested type. Abstract Factory creates families of related objects that are designed to work together.
+
+
+5. BUILDER PATTERN
+
+INTERVIEW DEFINITION:
+Builder Pattern is used to create complex objects step by step. It is especially useful when an object has multiple optional properties.
+
+WHY DO WE USE IT?
+Imagine creating a user profile with Name, Email, Phone, Address, and Role. Some properties may be mandatory, while others are optional. A Builder lets us add optional properties through separate methods rather than passing many arguments to a constructor.
+
+JAVASCRIPT CODE:
+
+class User {
+  constructor(builder) {
+    this.name = builder.name;
+    this.email = builder.email;
+    this.phone = builder.phone;
+    this.address = builder.address;
+    this.role = builder.role;
+  }
+}
+
+class UserBuilder {
+  constructor(name, email) {
+    this.name = name;
+    this.email = email;
+  }
+
+  setPhone(phone) {
+    this.phone = phone;
+    return this;
+  }
+
+  setAddress(address) {
+    this.address = address;
+    return this;
+  }
+
+  setRole(role) {
+    this.role = role;
+    return this;
+  }
+
+  build() {
+    return new User(this);
+  }
+}
+
+const user = new UserBuilder("Sathish", "sathish@gmail.com")
+  .setPhone("9876543210")
+  .setAddress("Hyderabad")
+  .setRole("Developer")
+  .build();
+
+console.log(user);
+
+OUTPUT:
+{
+  name: "Sathish",
+  email: "sathish@gmail.com",
+  phone: "9876543210",
+  address: "Hyderabad",
+  role: "Developer"
+}
+
+HOW DOES IT WORK?
+1. UserBuilder receives mandatory properties.
+2. Optional properties are added through separate setter methods.
+3. Each setter returns this, which enables method chaining.
+4. build() creates and returns the final User object.
+5. The result is a fully constructed object.
+
+REAL-TIME USE CASES:
+User profile creation, complex API request configuration, query configuration, and e-commerce product configuration.
+
+INTERVIEW QUESTION:
+Q: Why use Builder Pattern instead of a constructor?
+Answer: When an object has many optional properties, a constructor with many parameters can become difficult to read and maintain. Builder Pattern allows the object to be constructed step by step and improves readability.
+
+
+6. PROTOTYPE PATTERN
+
+INTERVIEW DEFINITION:
+Prototype Pattern creates new objects by using an existing object as a prototype, rather than defining all shared properties and methods again.
+
+WHY DO WE USE IT?
+Imagine an application has a common product configuration. We want to create multiple product objects that share the same default properties and methods, while each object has its own name.
+
+JAVASCRIPT CODE:
+
+const productPrototype = {
+  category: "Electronics",
+  warranty: "1 Year",
+
+  display() {
+    console.log(this.name, this.category, this.warranty);
+  }
+};
+
+const product1 = Object.create(productPrototype);
+product1.name = "Laptop";
+
+const product2 = Object.create(productPrototype);
+product2.name = "Mobile";
+
+product1.display();
+product2.display();
+
+OUTPUT:
+Laptop Electronics 1 Year
+Mobile Electronics 1 Year
+
+HOW DOES IT WORK?
+1. productPrototype contains shared properties and a method.
+2. Object.create(productPrototype) creates a new object with productPrototype as its prototype.
+3. The new object can access inherited properties and methods.
+4. Each new object can also have its own properties.
+5. Objects can override inherited properties when needed.
+
+REAL-TIME USE CASES:
+Creating objects with shared default configurations, reusable templates, and sharing common methods through prototypes.
+
+INTERVIEW QUESTION:
+Q: What is the difference between Prototype and Singleton?
+Answer: Singleton ensures that only one instance is used. Prototype creates new objects that use an existing object as their prototype.
+
+IMPORTANT JAVASCRIPT NOTE:
+Object.create() creates an object with the specified prototype; it does not perform a deep clone. If you need an independent copy of nested data, consider structuredClone() when supported.
+
+
+7. QUICK INTERVIEW REVISION
+
+SINGLETON: One shared instance. JavaScript approach: store and reuse an instance.
+FACTORY: Create an object based on a type. JavaScript approach: factory method.
+ABSTRACT FACTORY: Create a family of related objects. JavaScript approach: multiple related factories.
+BUILDER: Create a complex object step by step. JavaScript approach: builder methods and method chaining.
+PROTOTYPE: Create objects using an existing prototype. JavaScript approach: Object.create().
+
+
+8. SCENARIO-BASED INTERVIEW QUESTIONS
+
+Q1. Your application needs only one shared database connection manager. Which pattern would you use?
+Answer: Singleton Pattern, because it provides one shared instance of the connection manager within the relevant application context.
+
+Q2. Your application supports UPI, Card, and PayPal payments. Which pattern would you use?
+Answer: Factory Pattern, because the factory can create the required payment object based on the payment type.
+
+Q3. Your UI supports Light and Dark themes, each with matching buttons and inputs. Which pattern would you use?
+Answer: Abstract Factory Pattern, because each factory creates a family of related UI components.
+
+Q4. You need to create a user object with many optional properties. Which pattern would you use?
+Answer: Builder Pattern, because it allows the object to be constructed step by step.
+
+Q5. You need multiple objects that share common properties and methods from an existing object. Which pattern would you use?
+Answer: Prototype Pattern, because new objects can use an existing object as their prototype.
+
+
+9. IMPORTANT DIFFERENCES
+
+FACTORY VS ABSTRACT FACTORY:
+Factory creates an object based on a type or condition. Abstract Factory creates families of related objects.
+
+BUILDER VS FACTORY:
+Factory focuses on deciding which object to create. Builder focuses on constructing a complex object step by step.
+
+SINGLETON VS PROTOTYPE:
+Singleton provides one shared instance. Prototype supports creating multiple objects that use a shared prototype.
+
+
+FINAL INTERVIEW TIP
+
+For each pattern, prepare its definition, the problem it solves, JavaScript implementation, real-time use case, and difference from similar patterns. Do not memorize only definitions. Explain why you would choose a particular pattern for a particular problem in a real project.
+
+
+STRUCTURAL DESIGN PATTERNS IN JAVASCRIPT
+========================================
+
+
+
+Definition
+----------
+Structural Design Patterns describe how classes and objects are composed to form larger, flexible, reusable, and maintainable structures. They help components work together while reducing unnecessary coupling.
+
+The 7 commonly recognized Structural Design Patterns are:
+1. Adapter
+2. Bridge
+3. Composite
+4. Decorator
+5. Facade
+6. Flyweight
+7. Proxy
+
+
+1. ADAPTER PATTERN
+------------------
+Interview definition: The Adapter Pattern allows two incompatible interfaces to work together by converting one interface into another interface expected by the client.
+
+When to use: Use it when an existing API or service returns data in a format that your application does not expect.
+
+JavaScript example:
+
+// Third-party API
+class ThirdPartyAPI {
+getUserData() {
+        return {
+first_name: "Sathish", last_name: "Kumar"
+        };
+    }
+}
+
+// Adapter
+class UserAdapter {
+constructor(api) {
+        this.api = api;
+    }
+
+getUser() {
+        const data = this.api.getUserData();
+
+        return {
+firstName: data.first_name, lastName: data.last_name
+        };
+    }
+}
+
+// Usage
+const api = new ThirdPartyAPI();
+const adapter = new UserAdapter(api);
+
+console.log(adapter.getUser());
+// { firstName: "Sathish", lastName: "Kumar" }
+
+MERN use cases:
+- Integrating third-party APIs.
+- Converting different payment gateway responses into a common format.
+- Handling different authentication providers.
+
+Interview follow-up:
+Q: Why do we use the Adapter Pattern?
+A: We use it when two components have incompatible interfaces and we want
+them to work together without changing their existing implementations.
+
+
+2. BRIDGE PATTERN
+-----------------
+Interview definition: The Bridge Pattern separates abstraction from implementation so both can change independently.
+
+JavaScript example:
+
+class EmailSender {
+send(message) {
+        console.log("Email:", message);
+    }
+}
+
+class SMSSender {
+send(message) {
+        console.log("SMS:", message);
+    }
+}
+
+class Notification {
+constructor(sender) {
+        this.sender = sender;
+    }
+
+notify(message) {
+        this.sender.send(message);
+    }
+}
+
+const email = new Notification(new EmailSender());
+email.notify("Welcome!");
+
+const sms = new Notification(new SMSSender());
+sms.notify("Welcome!");
+
+MERN use cases:
+- Supporting multiple notification providers.
+- Supporting different payment methods.
+- Separating business logic from service implementations.
+
+
+3. COMPOSITE PATTERN
+--------------------
+Interview definition: The Composite Pattern allows us to treat individual objects and groups of objects in the same way through a common interface.
+
+JavaScript example:
+
+class File {
+constructor(name) {
+        this.name = name;
+    }
+
+show() {
+        console.log(this.name);
+    }
+}
+
+class Folder {
+constructor(name) {
+        this.name = name;
+        this.items = [];
+    }
+
+add(item) {
+        this.items.push(item);
+    }
+
+show() {
+        console.log(this.name);
+        this.items.forEach(item => item.show());
+    }
+}
+
+const file1 = new File("resume.pdf");
+const file2 = new File("profile.png");
+
+const folder = new Folder("Documents");
+folder.add(file1); folder.add(file2);
+
+folder.show();
+
+MERN use cases:
+- Nested comments.
+- File and folder management.
+- Nested categories.
+- Organization hierarchies.
+
+
+4. DECORATOR PATTERN
+--------------------
+Interview definition: The Decorator Pattern adds new functionality to an existing object dynamically without modifying its original implementation.
+
+JavaScript example:
+
+function basicUser(user) {
+    return {
+name: user.name
+    };
+}
+
+function addPremiumFeatures(user) {
+    return {
+...user, premium: true, discount: 20
+    };
+}
+
+const user = basicUser({ name: "Sathish" });
+const premiumUser = addPremiumFeatures(user);
+
+console.log(premiumUser);
+// { name: "Sathish", premium: true, discount: 20 }
+
+MERN use cases:
+- Adding logging around existing functions.
+- Extending service behavior.
+- Adding optional functionality to objects.
+- Middleware can be conceptually similar, although middleware is not
+automatically an implementation of the Decorator Pattern.
+
+
+5. FACADE PATTERN
+-----------------
+Interview definition: The Facade Pattern provides a simple interface to interact with multiple complex subsystems.
+
+JavaScript example:
+
+class AuthService {
+login() {
+        console.log("User authenticated");
+    }
+}
+
+class DatabaseService {
+connect() {
+        console.log("Database connected");
+    }
+}
+
+class TokenService {
+generate() {
+        console.log("Token generated");
+    }
+}
+
+class LoginFacade {
+constructor() {
+        this.auth = new AuthService();
+        this.db = new DatabaseService();
+        this.token = new TokenService();
+    }
+
+loginUser() {
+        this.db.connect();
+        this.auth.login();
+        this.token.generate();
+    }
+}
+
+const login = new LoginFacade();
+login.loginUser();
+
+MERN use cases:
+- Simplifying complex service operations.
+- Login and registration workflows.
+- Payment processing.
+- Coordinating multiple backend services behind one interface.
+
+
+6. FLYWEIGHT PATTERN
+--------------------
+Interview definition: The Flyweight Pattern reduces memory usage by sharing common data between multiple objects instead of storing duplicate copies.
+
+JavaScript example:
+
+class UserRole {
+constructor(role, permissions) {
+        this.role = role;
+        this.permissions = permissions;
+    }
+}
+
+class RoleFactory {
+constructor() {
+        this.roles = {};
+    }
+
+getRole(role) {
+        if (!this.roles[role]) {
+            this.roles[role] = new UserRole(
+role, role === "admin" ? ["read", "write", "delete"] : ["read"]
+            );
+        }
+
+        return this.roles[role];
+    }
+}
+
+const factory = new RoleFactory();
+
+const user1 = factory.getRole("admin");
+const user2 = factory.getRole("admin");
+
+console.log(user1 === user2); // true
+
+MERN use cases:
+- Sharing common configuration or role data.
+- Reusing repeated immutable data.
+- Reducing memory use when many objects share the same state.
+
+
+7. PROXY PATTERN
+----------------
+Interview definition: The Proxy Pattern provides an intermediate object that controls access to another object.
+
+JavaScript example:
+
+const user = {
+name: "Sathish", role: "admin"
+};
+
+const userProxy = new Proxy(user, {
+get(target, property) {
+        console.log(`Accessing ${String(property)}`);
+        return target[property];
+    },
+
+set(target, property, value) {
+        if (property === "role" && value !== "admin") {
+            console.log("Unauthorized role change");
+            return false;
+        }
+
+target[property] = value;
+        return true;
+    }
+});
+
+console.log(userProxy.name);
+userProxy.role = "admin";
+
+MERN use cases:
+- Logging property access.
+- Lazy loading.
+- Caching.
+- Intercepting and validating object operations.
+
+Note: A JavaScript Proxy can intercept object operations. Client-side checks are not a replacement for server-side authorization and validation.
+
+
+QUICK REVISION
+--------------
+Pattern       Main purpose -------       ------------ Adapter       Makes incompatible interfaces compatible. Bridge        Separates abstraction and implementation. Composite     Treats individual and group objects uniformly. Decorator     Adds functionality dynamically. Facade        Simplifies access to complex subsystems. Flyweight     Shares common data to reduce memory usage. Proxy         Controls access to an object.
+
+
+COMMON INTERVIEW QUESTIONS
+-------------------------
+1. What are Structural Design Patterns?
+2. What is the difference between Adapter and Facade?
+3. What is the difference between Decorator and Proxy?
+4. What is the difference between Bridge and Adapter?
+5. Where can structural patterns be useful in a MERN application?
+6. Which pattern helps reduce memory usage?
+Answer: Flyweight Pattern.
+7. Which pattern is useful for nested comments or file systems?
+Answer: Composite Pattern.
+8. Which pattern provides a simple interface to complex subsystems?
+Answer: Facade Pattern.
+
+
+SHORT INTERVIEW SUMMARY
+-----------------------
+Structural Design Patterns help organize objects and classes and define how they work together. The seven main patterns are Adapter, Bridge, Composite, Decorator, Facade, Flyweight, and Proxy. They improve flexibility, reusability, and maintainability by structuring relationships between components.

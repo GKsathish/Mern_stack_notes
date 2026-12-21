@@ -1,30 +1,54 @@
 T 1: FRONTEND ARCHITECTURE
 
-Q1. What is frontend architecture? Answer: Frontend architecture defines how we structure and organize frontend applications, including UI components, business logic, state management, routing and API communication. It helps improve maintainability, scalability and reusability.
+Q1. What is frontend architecture?
 
-Q2. What architecture did you follow in your project? Answer: In my RG Gaming Admin Portal, I followed a hybrid frontend architecture combining feature-based, component-based and layered approaches. For business modules such as user management and admin management, I followed a feature-based approach. For reusable UI elements such as buttons, tables and modals, I followed a component-based approach. For separating business logic, state management and API communication, I followed a layered approach. I maintained a centralized API service to reuse common API communication logic across features.
+ Answer: Frontend architecture defines how we structure and organize frontend applications, including UI components, business logic, state management, routing and API communication. It helps improve maintainability, scalability and reusability.
 
-Q3. Why did you choose hybrid architecture? Answer: Each approach solves a different problem. Feature-based architecture organizes business modules, component-based architecture improves UI reusability, and layered architecture separates responsibilities. Combining them helps maintain and extend the application easily.
+Q2. What architecture did you follow in your project?
 
-Q4. What is feature-based architecture? Answer: It organizes application code around business features. Each feature can contain its own components, hooks, state and API services. For example, users and admin management are separate modules in my project.
+ Answer: In my RG Gaming Admin Portal, I followed a hybrid frontend architecture combining feature-based, component-based and layered approaches. For business modules such as user management and admin management, I followed a feature-based approach. For reusable UI elements such as buttons, tables and modals, I followed a component-based approach. For separating business logic, state management and API communication, I followed a layered approach. I maintained a centralized API service to reuse common API communication logic across features.
 
-Q5. What is component-based architecture? Answer: It divides the UI into independent, reusable components. For example, a common Table component can display users, admins or transactions by accepting different data and configurations through props.
+Q3. Why did you choose hybrid architecture? 
 
-Q6. What is layered architecture? Answer: It separates application code according to responsibilities, such as UI rendering, business logic, state management and API communication. This makes changes and testing easier.
+ Answer: Each approach solves a different problem. Feature-based architecture organizes business modules, component-based architecture improves UI reusability, and layered architecture separates responsibilities. Combining them helps maintain and extend the application easily.
 
-Q7. Feature-based vs component-based architecture? Answer: Feature-based architecture focuses on organizing business functionality. Component-based architecture focuses on building reusable UI. They can coexist in the same application.
+Q4. What is feature-based architecture?
 
-Q8. Feature-based vs layered architecture? Answer: Feature-based architecture organizes code by business functionality, whereas layered architecture organizes code by technical responsibility. Each feature can contain its own layers.
+ Answer: It organizes application code around business features. Each feature can contain its own components, hooks, state and API services. For example, users and admin management are separate modules in my project.
 
-Q9. What is separation of concerns? Answer: It is a design principle where each module focuses on a specific responsibility. Components render UI, hooks coordinate reusable stateful logic, services communicate with APIs, and Redux manages shared state.
+Q5. What is component-based architecture?
 
-Q10. Explain your folder structure. Answer: I organize business modules by feature, reusable UI in shared components, and common API communication in a service layer. A possible structure is:
+ Answer: It divides the UI into independent, reusable components. For example, a common Table component can display users, admins or transactions by accepting different data and configurations through props.
+
+Q6. What is layered architecture?
+
+ Answer: It separates application code according to responsibilities, such as UI rendering, business logic, state management and API communication. This makes changes and testing easier.
+
+Q7. Feature-based vs component-based architecture? 
+
+ Answer: Feature-based architecture focuses on organizing business functionality. Component-based architecture focuses on building reusable UI. They can coexist in the same application.
+
+Q8. Feature-based vs layered architecture? 
+
+ Answer: Feature-based architecture organizes code by business functionality, whereas layered architecture organizes code by technical responsibility. Each feature can contain its own layers.
+
+Q9. What is separation of concerns?
+
+ Answer: It is a design principle where each module focuses on a specific responsibility. Components render UI, hooks coordinate reusable stateful logic, services communicate with APIs, and Redux manages shared state.
+
+Q10. Explain your folder structure.
+
+ Answer: I organize business modules by feature, reusable UI in shared components, and common API communication in a service layer. A possible structure is:
 
 src/ features/ users/ components/ hooks/ usersApi.ts usersSlice.ts admin/ transactions/ components/ Button.tsx Table.tsx Modal.tsx services/ apiClient.ts websocket.ts store/ routes/ utils/ types/ App.tsx
 
-Q11. How do you separate business logic from UI? Answer: I use custom hooks for reusable stateful logic, pure functions for business rules and service functions for API calls. This keeps UI components focused on rendering and user interactions.
+Q11. How do you separate business logic from UI? 
 
-Q12. How do you manage dependencies between features? Answer: I keep features independent where possible. Common functionality belongs in shared modules, and features communicate through clear interfaces or shared state when needed. I avoid circular dependencies and importing another feature’s private implementation.
+ Answer: I use custom hooks for reusable stateful logic, pure functions for business rules and service functions for API calls. This keeps UI components focused on rendering and user interactions.
+
+Q12. How do you manage dependencies between features?
+ 
+ Answer: I keep features independent where possible. Common functionality belongs in shared modules, and features communicate through clear interfaces or shared state when needed. I avoid circular dependencies and importing another feature’s private implementation.
 
 Q13. How do you decide whether a component should be shared? Answer: If a component is genuinely useful across multiple features and does not depend on feature-specific logic, I move it into shared components. Otherwise, I keep it inside its feature.
 
