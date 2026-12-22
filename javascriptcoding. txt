@@ -1607,3 +1607,89 @@ console.log(countLetters("Hello World"));
 - Time Complexity: O(n)
 - Space Complexity: O(n)
 The match() method creates arrays containing matched characters.
+
+ Group By / Count By Property – JavaScript Interview Question
+===================================
+
+const employees = [
+  { id: 1, name: "Sathish", department: "IT" },
+  { id: 2, name: "Rahul", department: "HR" },
+  { id: 3, name: "Kiran", department: "IT" },
+  { id: 4, name: "Arun", department: "Sales" },
+  { id: 5, name: "Ravi", department: "HR" },
+  { id: 6, name: "Raj", department: "IT" }
+];
+
+const result = {};
+
+for (const emp of employees) {
+  if (emp.department !== undefined) {
+    if (result[emp.department]) {
+      result[emp.department]++;
+    } else {
+      result[emp.department] = 1;
+    }
+  }
+}
+
+console.log(result);
+
+
+ Invert object keys and values
+==============================
+
+const obj = {
+  name: "Sathish",
+  age: "25",
+  city: "Hyderabad"
+};
+
+const result = {};
+
+for (let key in obj) {
+  result[obj[key]] = key;
+}
+
+console.log(result);
+
+Transpose of matrix:
+=====================
+
+const matrix = [
+  [1, 2, 3],
+  [4, 5, 6]
+];
+
+const result = [];
+
+for (let i = 0; i < matrix[0].length; i++) {
+  result[i] = [];
+
+  for (let j = 0; j < matrix.length; j++) {
+    result[i][j] = matrix[j][i];
+  }
+}
+
+console.log(result);
+
+
+ Rotate a matrix 90 degrees
+==============================
+
+const matrix = [
+  [1, 2, 3],
+  [4, 5, 6],
+  [7, 8, 9]
+];
+
+const result = [];
+
+for (let i = 0; i < matrix[0].length; i++) {
+  result[i] = [];
+
+  for (let j = matrix.length - 1; j >= 0; j--) {
+    result[i].push(matrix[j][i]);
+  }
+}
+
+console.log(result);

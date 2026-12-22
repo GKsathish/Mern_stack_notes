@@ -1565,3 +1565,64 @@ export default function useWindowSize() {
 }
 
 
+
+
+ Stopwatch / countdown timer
+===============================
+import { useState, useRef } from "react";
+
+function Stopwatch() {
+  const [seconds, setSeconds] = useState(0);
+  const timerRef = useRef(null);
+
+  const start = () => {
+    if (timerRef.current !== null) return;
+
+    timerRef.current = setInterval(() => {
+      setSeconds((prev) => prev + 1);
+    }, 1000);
+  };
+
+  const stop = () => {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  };
+
+  const reset = () => {
+    stop();
+    setSeconds(0);
+  };
+
+  const formatTime = () => {
+    const hours = String(Math.floor(seconds / 3600)).padStart(2, "0");
+    const minutes = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+    const secs = String(seconds % 60).padStart(2, "0");
+
+    return `${hours}:${minutes}:${secs}`;
+  };
+
+
+const formatTime = () => {
+  const date = new Date();
+
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const seconds = String(date.getSeconds()).padStart(2, "0");
+
+  return `${hours}:${minutes}:${seconds}`;
+};
+
+  return (
+    <div>
+      <h2>Stopwatch</h2>
+
+      <h1>{formatTime()}</h1>
+
+      <button onClick={start}>Start</button>
+      <button onClick={stop}>Stop</button>
+      <button onClick={reset}>Reset</button>
+    </div>
+  );
+}
+
+export default Stopwatch;

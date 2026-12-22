@@ -831,3 +831,58 @@ app.get("/products", cacheMiddleware(60), (req, res) => {
 app.listen(5000, () => {
   console.log("Server running on port 5000");
 });
+
+
+Simple Pub-Sub with Redis – Node.js Interview Coding
+=====================================================
+
+npm install redis
+
+subscriber.js
+---------------
+
+const redis = require("redis");
+
+const subscriber = redis.createClient();
+
+async function startSubscriber() {
+  await subscriber.connect();
+
+  console.log("Subscriber connected");
+
+  await subscriber.subscribe("notifications", (message) => {
+    console.log("Received message:", message);
+  });
+}
+
+startSubscriber();
+
+publisher.js
+------------
+
+const redis = require("redis");
+
+const publisher = redis.createClient();
+
+async function startPublisher() {
+  await publisher.connect();
+
+  console.log("Publisher connected");
+
+  await publisher.publish(
+    "notifications",
+    "New user registered"
+  );
+
+  await publisher.quit();
+}
+
+startPublisher();
+
+
+node subscriber.js,node publisher.js
+
+Subscriber connected
+Received message: New user registered
+
+
