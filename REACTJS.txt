@@ -2102,23 +2102,73 @@ Thunk is simpler and sufficient for most async API calls. Saga is useful for com
 
 Definition:
 RTK Query is a data fetching and caching tool built into Redux Toolkit.
+ It automatically manages API requests, loading states, caching, refetching, and error handling.
 
 Example:
-const api = createApi({
-  reducerPath: "api",
-  baseQuery: fetchBaseQuery({ baseUrl: "/api" }),
-  endpoints: builder => ({
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+
+export const usersApi = createApi({
+  reducerPath: "usersApi",
+
+  baseQuery: fetchBaseQuery({
+    baseUrl: "https://api.example.com/"
+  }),
+
+  endpoints: (builder) => ({
     getUsers: builder.query({
       query: () => "users"
     })
   })
 });
 
+export const { useGetUsersQuery } = usersApi;
+
+import { configureStore } from "@reduxjs/toolkit";
+import { usersApi } from "./usersApi";
+
+export const store = configureStore({
+  reducer: {
+    [usersApi.reducerPath]: usersApi.reducer
+  },
+
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(usersApi.middleware)
+});
+
+
+import { useGetUsersQuery } from "./usersApi";
+
+export default function Users() {
+  const {
+    data,
+    isLoading,
+    isError,
+    error
+  } = useGetUsersQuery();
+
+  if (isLoading) return <p>Loading...</p>;
+
+  if (isError) return <p>Error: {JSON.stringify(error)}</p>;
+
+  return (
+    <div>
+      {data.map((user) => (
+        <p key={user.id}>{user.name}</p>
+      ))}
+    </div>
+  );
+}
+
+
 Use case:
 Server data fetching, caching, refetching, request deduplication.
 
 Internal working:
 RTK Query creates a cache entry based on endpoint and query arguments. Components using the same query share cached data and in-flight requests.
+
+
+"While working with RTK Query, common challenges include stale cached data, unnecessary API requests and API failures. I handle stale data using providesTags and invalidatesTags. For API failures, I use isError and error states with retry functionality. I also configure refetching and cache retention based on application requirements. This helps maintain consistent server data and improves application performance."
+
 
 Follow-up questions:
 1. Difference between Redux and RTK Query?
