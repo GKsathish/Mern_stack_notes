@@ -723,3 +723,276 @@ Answer: Facade Pattern.
 SHORT INTERVIEW SUMMARY
 -----------------------
 Structural Design Patterns help organize objects and classes and define how they work together. The seven main patterns are Adapter, Bridge, Composite, Decorator, Facade, Flyweight, and Proxy. They improve flexibility, reusability, and maintainability by structuring relationships between components.
+
+
+
+
+BEHAVIORAL DESIGN PATTERNS – MERN STACK INTERVIEW NOTES
+
+TOP 5 IMPORTANT PATTERNS
+
+1. STRATEGY PATTERN
+
+DEFINITION:
+Strategy Pattern allows us to use different approaches to perform the same task. We can change the approach without changing the main code.
+
+REAL-TIME EXAMPLE:
+In an e-commerce application, customers can pay using UPI, Credit Card, or PayPal. Each payment method has a different payment process, but all perform the same task: making a payment.
+
+JAVASCRIPT CODE:
+class UPIPayment {
+    pay(amount) {
+        console.log(`Paid ${amount} using UPI`);
+    }
+}
+
+class CardPayment {
+    pay(amount) {
+        console.log(`Paid ${amount} using Card`);
+    }
+}
+
+class Payment {
+    constructor(strategy) {
+        this.strategy = strategy;
+    }
+
+    makePayment(amount) {
+        this.strategy.pay(amount);
+    }
+}
+
+const payment = new Payment(new UPIPayment());
+payment.makePayment(1000);
+
+const cardPayment = new Payment(new CardPayment());
+cardPayment.makePayment(2000);
+
+USAGE:
+Payment methods, discount calculations, shipping methods, and authentication methods.
+
+EASY POINT TO REMEMBER:
+Strategy = Different ways to perform the same task.
+
+
+2. OBSERVER PATTERN
+
+DEFINITION:
+Observer Pattern allows one object to notify multiple objects automatically whenever its state changes.
+
+REAL-TIME EXAMPLE:
+In an e-commerce application, when an order is placed, the system can notify the email service and SMS service.
+
+JAVASCRIPT CODE:
+class Order {
+    constructor() {
+        this.observers = [];
+    }
+
+    subscribe(observer) {
+        this.observers.push(observer);
+    }
+
+    notify() {
+        this.observers.forEach(observer => observer());
+    }
+
+    placeOrder() {
+        console.log("Order placed");
+        this.notify();
+    }
+}
+
+const emailNotification = () => {
+    console.log("Email sent");
+};
+
+const smsNotification = () => {
+    console.log("SMS sent");
+};
+
+const order = new Order();
+order.subscribe(emailNotification);
+order.subscribe(smsNotification);
+order.placeOrder();
+
+USAGE:
+Email and SMS notifications, real-time notifications, Node.js EventEmitter, and WebSocket event updates.
+
+EASY POINT TO REMEMBER:
+Observer = Notify multiple objects when something changes.
+
+
+3. CHAIN OF RESPONSIBILITY PATTERN
+
+DEFINITION:
+Chain of Responsibility Pattern passes a request through multiple handlers. Each handler processes the request or passes it to the next handler.
+
+REAL-TIME EXAMPLE:
+In an Express application, a request can pass through authentication, validation, and authorization middleware before reaching the controller.
+
+JAVASCRIPT / EXPRESS CODE:
+const express = require("express");
+const app = express();
+
+const authentication = (req, res, next) => {
+    console.log("Authentication checked");
+    next();
+};
+
+const validation = (req, res, next) => {
+    console.log("Validation checked");
+    next();
+};
+
+const authorization = (req, res, next) => {
+    console.log("Authorization checked");
+    next();
+};
+
+app.get(
+    "/profile",
+    authentication,
+    validation,
+    authorization,
+    (req, res) => {
+        res.send("Profile data");
+    }
+);
+
+app.listen(3000);
+
+USAGE:
+Authentication, authorization, request validation, logging, and Express middleware.
+
+EASY POINT TO REMEMBER:
+Chain of Responsibility = Pass a request through multiple handlers.
+
+NOTE:
+This Express middleware example demonstrates the chain-of-handlers approach.
+
+
+4. STATE PATTERN
+
+DEFINITION:
+State Pattern allows an object to change its behavior based on its current state.
+
+REAL-TIME EXAMPLE:
+In an e-commerce application, an order can move through Pending, Confirmed, Shipped, and Delivered states. The allowed action depends on the current state.
+
+JAVASCRIPT CODE:
+class PendingState {
+    next(order) {
+        console.log("Order confirmed");
+        order.state = new ConfirmedState();
+    }
+}
+
+class ConfirmedState {
+    next(order) {
+        console.log("Order shipped");
+        order.state = new ShippedState();
+    }
+}
+
+class ShippedState {
+    next(order) {
+        console.log("Order delivered");
+        order.state = new DeliveredState();
+    }
+}
+
+class DeliveredState {
+    next(order) {
+        console.log("Order already delivered");
+    }
+}
+
+class Order {
+    constructor() {
+        this.state = new PendingState();
+    }
+
+    nextStatus() {
+        this.state.next(this);
+    }
+}
+
+const order = new Order();
+order.nextStatus();
+order.nextStatus();
+order.nextStatus();
+order.nextStatus();
+
+USAGE:
+Order management, payment status, booking systems, user account status, and workflow management.
+
+EASY POINT TO REMEMBER:
+State = Object behavior changes based on its current state.
+
+
+5. COMMAND PATTERN
+
+DEFINITION:
+Command Pattern converts a request or operation into a separate object. This helps us execute, manage, and undo operations.
+
+REAL-TIME EXAMPLE:
+In a text editor, when a user types something, the application can store that action as a command. The command can be executed and later undone.
+
+JAVASCRIPT CODE:
+class TextEditor {
+    constructor() {
+        this.text = "";
+    }
+
+    write(text) {
+        this.text += text;
+    }
+
+    delete(length) {
+        this.text = this.text.slice(0, -length);
+    }
+}
+
+class WriteCommand {
+    constructor(editor, text) {
+        this.editor = editor;
+        this.text = text;
+    }
+
+    execute() {
+        this.editor.write(this.text);
+    }
+
+    undo() {
+        this.editor.delete(this.text.length);
+    }
+}
+
+const editor = new TextEditor();
+const command = new WriteCommand(editor, "Hello");
+
+command.execute();
+console.log(editor.text); // Hello
+
+command.undo();
+console.log(editor.text); // Empty string
+
+USAGE:
+Undo and Redo functionality, background jobs, task scheduling, admin actions, and workflow operations.
+
+EASY POINT TO REMEMBER:
+Command = Convert an operation into an object.
+
+
+QUICK INTERVIEW REVISION
+
+STRATEGY: Different approaches for the same task. Example: Payment methods.
+OBSERVER: Notify multiple objects when something changes. Example: Notifications.
+CHAIN OF RESPONSIBILITY: Pass a request through multiple handlers. Example: Express middleware.
+STATE: Behavior changes based on current state. Example: Order status.
+COMMAND: Convert an operation into an object. Example: Undo and Redo.
+
+INTERVIEW ANSWER TIP:
+For each pattern, explain the definition in one or two sentences, then give one real-time project example. If the interviewer asks further, explain the code and usage.
+

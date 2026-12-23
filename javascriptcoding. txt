@@ -1693,3 +1693,151 @@ for (let i = 0; i < matrix[0].length; i++) {
 }
 
 console.log(result);
+
+
+ Transform API response (rename keys, nested to flat)
+=======================================================
+
+const apiResponse = {
+    status: true,
+    data: [
+        {
+            user_id: 101,
+            first_name: "Sathish",
+            last_name: "Kumar",
+            user_details: {
+                age: 25,
+                email_id: "sathish@gmail.com",
+                address: {
+                    city: "Hyderabad",
+                    state: "Telangana"
+                }
+            },
+            company: {
+                company_name: "ABC Technologies",
+                role: "Developer"
+            }
+        },
+        {
+            user_id: 102,
+            first_name: "Ram",
+            last_name: "Kumar",
+            user_details: {
+                age: 28,
+                email_id: "ram@gmail.com",
+                address: {
+                    city: "Bangalore",
+                    state: "Karnataka"
+                }
+            },
+            company: {
+                company_name: "XYZ Technologies",
+                role: "Tester"
+            }
+        }
+    ]
+};
+
+
+output:
+
+{
+    success: true,
+    users: [
+        {
+            userId: 101,
+            firstName: "Sathish",
+            lastName: "Kumar",
+            age: 25,
+            email: "sathish@gmail.com",
+            city: "Hyderabad",
+            state: "Telangana",
+            companyName: "ABC Technologies",
+            role: "Developer"
+        },
+        {
+            userId: 102,
+            firstName: "Ram",
+            lastName: "Kumar",
+            age: 28,
+            email: "ram@gmail.com",
+            city: "Bangalore",
+            state: "Karnataka",
+            companyName: "XYZ Technologies",
+            role: "Tester"
+        }
+    ]
+}
+
+ans: function transformResponse(apiResponse) {
+
+    return {
+        success: apiResponse.status,
+
+        users: apiResponse.data.map(user => {
+
+            return {
+                userId: user.user_id,
+
+                firstName: user.first_name,
+                lastName: user.last_name,
+
+                age: user.user_details?.age ?? null,
+
+                email: user.user_details?.email_id ?? null,
+
+                city: user.user_details?.address?.city ?? null,
+
+                state: user.user_details?.address?.state ?? null,
+
+                companyName: user.company?.company_name ?? null,
+
+                role: user.company?.role ?? null
+            };
+
+        })
+    };
+}
+
+console.log(transformResponse(apiResponse));
+
+
+ Find the k-th largest element
+=================================
+
+function kthLargest(arr, k) {
+
+    let largest = [];
+
+    for (let i = 0; i < k; i++) {
+
+        let max = -Infinity;
+
+        for (let j = 0; j < arr.length; j++) {
+
+            if (arr[j] > max) {
+                max = arr[j];
+            }
+        }
+
+        if (max === -Infinity) {
+            return null;
+        }
+
+        largest.push(max);
+
+        for (let j = 0; j < arr.length; j++) {
+
+            if (arr[j] === max) {
+                arr[j] = -Infinity;
+                break;
+            }
+        }
+    }
+
+    return largest[k - 1];
+}
+
+console.log(kthLargest([10, 5, 20, 8, 15], 3));
+// 10
+
