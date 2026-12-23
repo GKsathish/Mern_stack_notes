@@ -50,13 +50,23 @@ Q12. How do you manage dependencies between features?
  
  Answer: I keep features independent where possible. Common functionality belongs in shared modules, and features communicate through clear interfaces or shared state when needed. I avoid circular dependencies and importing another feature’s private implementation.
 
-Q13. How do you decide whether a component should be shared? Answer: If a component is genuinely useful across multiple features and does not depend on feature-specific logic, I move it into shared components. Otherwise, I keep it inside its feature.
+Q13. How do you decide whether a component should be shared? 
 
-Q14. How do you design a reusable table? Answer: I accept data, column definitions, loading state and action callbacks through props. The table handles common presentation while the feature handles API calls, permissions and business logic. For large datasets, I use server-side pagination or virtualization where appropriate.
+Answer: If a component is genuinely useful across multiple features and does not depend on feature-specific logic, I move it into shared components. Otherwise, I keep it inside its feature.
 
-Q15. How does your architecture support scalability? Answer: New business modules can be added independently. Shared components and API services reduce duplication. Route-level lazy loading helps control initial bundle size as features grow.
+Q14. How do you design a reusable table? 
 
-Q16. What are the disadvantages of hybrid architecture? Answer: Without clear conventions, it can lead to inconsistent folder structures, unnecessary abstractions and complex dependencies. I would address this with clear ownership, naming conventions and code reviews.
+ Answer: I accept data, column definitions, loading state and action callbacks through props. The table handles common presentation while the feature handles API calls, permissions and business logic. For large datasets, I use server-side pagination or virtualization where appropriate.
+
+
+Q15. How does your architecture support scalability? 
+ 
+ Answer: New business modules can be added independently. Shared components and API services reduce duplication. Route-level lazy loading helps control initial bundle size as features grow.
+
+Q16. What are the disadvantages of hybrid architecture? 
+
+ Answer: Without clear conventions, it can lead to inconsistent folder structures, unnecessary abstractions and complex dependencies. I would address this with clear ownership, naming conventions and code reviews.
+ 
 
 Q17. What architecture challenges did you face? Sample answer: One common challenge is deciding what should remain feature-specific and what should be shared. I would keep business-specific code inside its feature and extract only genuinely reusable functionality. Use a real challenge from your project when answering.
 
