@@ -1841,3 +1841,39 @@ function kthLargest(arr, k) {
 console.log(kthLargest([10, 5, 20, 8, 15], 3));
 // 10
 
+
+Chunk array into size n
+===========================
+
+function chunkArray(arr, n) {
+    let result = [];
+
+    for (let i = 0; i < arr.length; i += n) {
+        let temp = [];
+
+        for (let j = i; j < i + n && j < arr.length; j++) {
+            temp.push(arr[j]);
+        }
+
+        result.push(temp);
+    }
+
+    return result;
+}
+
+console.log(chunkArray([1, 2, 3, 4, 5, 6, 7], 3));
+
+function chunkArray(arr, n) {
+    let result = [];
+    let i = 0;
+
+    while (i < arr.length) {
+        result.push(arr.slice(i, i + n));
+        i += n;
+    }
+
+    return result;
+}
+
+console.log(chunkArray([1, 2, 3, 4, 5, 6, 7], 3));
+
